@@ -1,0 +1,8 @@
+/* The painted wheel is round. Near misses in the corners snap to its rim. */
+.fj-stage .fj-plate { width:min(73cqw,70cqh); aspect-ratio:1; border-radius:0 }
+.fj-painted { transition:rotate .45s ease-out }
+.fj-test>svg { animation:fj-rotate 5s infinite linear }
+.fj-knob { width:21%; height:21%; padding:2%; background:white; border-radius:50%; box-shadow:0 1cqmin #8e5925 }
+.fj-plate.fj-loop { width:57cqmin; animation:fj-loop 4s infinite ease-in-out }
+@keyframes fj-rotate { to { rotate:360deg } }
+@keyframes fj-loop { 25% {transform:translate(21%,0)} 50% {transform:translate(0,-20%)} 75% {transform:translate(-21%,0)} }

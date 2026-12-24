@@ -1,0 +1,9 @@
+.fj-stage .fj-soil { height:76%; border-radius:2cqmin; overflow:visible }
+.fj-plant-badge { width:13cqmin; height:13cqmin; border-radius:50%; background:#fff8ce; outline:.75cqmin solid #bc7931 }
+.fj-worm { pointer-events:none; transition:left .24s,top .24s }
+.fj-worm:has(.fj-sparkles)::before {
+  content:""; position:absolute; inset:50% 24% -32%; border-radius:50%; background:linear-gradient(#3eb5ff,#7efffc00);
+}
+.fj-watered svg { opacity:.9 }
+.fj-flow { animation:fj-flow 1s linear infinite }
+@keyframes fj-flow { to { stroke-dashoffset:-18 } }

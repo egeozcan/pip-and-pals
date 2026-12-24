@@ -24,7 +24,8 @@ await page.addInitScript(() => {
 page.setDefaultTimeout(5000)
 const button = name => page.getByRole('button', { name, exact: true })
 const cards = page.locator('[data-game]')
-const pictureHints = new Set(['dragon-dance', 'bridge-crew', 'splash-lab', 'moon-wheels', 'safari-snap'])
+const pictureHints = new Set(['dragon-dance', 'bridge-crew', 'splash-lab', 'moon-wheels', 'safari-snap',
+  'magnet-bay', 'season-spin', 'shadow-zoo', 'walnut-wiggle', 'spin-paint', 'glass-glow', 'honey-hive', 'star-seats'])
 const goHome = async () => {
   await button('Home').tap()
   await cards.first().waitFor()
@@ -36,9 +37,9 @@ try {
   const games = await cards.evaluateAll(els => els.map(el => ({
     id: el.dataset.game, title: el.ariaLabel, category: el.dataset.category,
   })))
-  assert.equal(new Set(games.map(g => g.id)).size, 40)
-  assert.equal(new Set(games.map(g => g.title)).size, 40)
-  assert.equal(games.length, 40)
+  assert.equal(new Set(games.map(g => g.id)).size, 60)
+  assert.equal(new Set(games.map(g => g.title)).size, 60)
+  assert.equal(games.length, 60)
   assert.equal(await page.locator('.star-count strong').innerText(), '0')
   await page.evaluate(() => Promise.all([...document.images].map(img => {
     img.loading = 'eager'
@@ -47,8 +48,8 @@ try {
 
   for (const category of ['Puzzles', 'Create', 'Numbers', 'Explore']) {
     await button(category).tap()
-    assert.equal(await cards.count(), 10)
-    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 10)
+    assert.equal(await cards.count(), 15)
+    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 15)
   }
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await page.locator('.choices[data-pinned=true]').waitFor()
@@ -58,9 +59,9 @@ try {
   assert.equal(await page.locator('main').getAttribute('data-category'), 'Explore')
   await goHome()
   assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Surprise me')
-  assert.equal(await cards.count(), 10)
+  assert.equal(await cards.count(), 15)
   await button('All games').tap()
-  assert.equal(await cards.count(), 40)
+  assert.equal(await cards.count(), 60)
   assert.equal(await page.evaluate(() => window.scrollY), 0)
 
   for (const { id, title } of games) {
@@ -84,7 +85,7 @@ try {
     await goHome()
     assert.equal(await page.evaluate(() => document.activeElement.dataset.game), id)
   }
-  console.log('Passed all 40 menu entries, hints, filters, Surprise me, restarts and return focus')
+  console.log('Passed all 60 menu entries, hints, filters, Surprise me, restarts and return focus')
 
   await button('Turn sound off').tap()
   await page.reload()
@@ -119,7 +120,7 @@ try {
   }, games.slice(1).map(g => g.id))
   await page.reload()
   await page.locator('.star-count strong').waitFor()
-  assert.equal(await page.locator('.star-count strong').innerText(), '39')
+  assert.equal(await page.locator('.star-count strong').innerText(), '59')
   await button('Surprise me').tap()
   await page.getByRole('heading', { name: games[0].title }).waitFor()
   await goHome()
@@ -170,9 +171,36 @@ try {
   }
   console.log('Passed Fish Trails drawing and completion without scrolling')
 
+  // Chromium can treat a fast finger stroke as a fling and silently consume
+  // the next tap. A mouse drag or touchscreen.tap() alone won't exercise it.
+  if (browser.browserType().name() === 'chromium') {
+    const session = await page.context().newCDPSession(page)
+    await page.setViewportSize({ width: 440, height: 320 })
+    for (const [id, draw, undo] of [
+      ['kite-club', 'Draw ribbon', 'Undo ribbon'],
+      ['spin-paint', 'Paint a streak', 'Undo pour'],
+      ['worm-world', 'Dig a tunnel', 'Undo tunnel'],
+    ]) {
+      await page.goto(base + '#/' + id)
+      await button('Restart').tap()
+      const box = await button(draw).boundingBox()
+      const point = y => ({ x: box.x + box.width / 2, y: box.y + box.height * y })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(.8)] })
+      for (const y of [.65, .5, .35, .2]) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(y)] })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await button(undo).tap()
+      assert.ok(await button(undo).isDisabled(), id + ' should undo the stroke on the first tap')
+    }
+    await session.detach()
+    console.log('Passed first tap after fast touch drawings')
+  }
+
   // Switching from touch to arrow keys should reveal the drawing position
   // immediately, even when the browser still thinks the child uses a pointer.
-  for (const id of ['fish-trails', 'clay-cafe', 'sparkle-sky', 'butterfly-paint']) {
+  for (const id of ['fish-trails', 'clay-cafe', 'sparkle-sky', 'butterfly-paint',
+    'kite-club', 'spin-paint', 'worm-world']) {
     await page.goto(base + '#/' + id)
     await page.getByRole('heading', { name: games.find(game => game.id === id).title }).waitFor()
     await button('Restart').tap()

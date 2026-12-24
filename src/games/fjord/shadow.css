@@ -1,0 +1,16 @@
+.fj-zoo-screen { width:min(94cqw,68cqh); aspect-ratio:128/112 }
+.fj-puppet { display:block; filter:drop-shadow(.6cqmin .8cqmin .6cqmin #56305240) }
+.fj-guest { display:block; aspect-ratio:1; border-radius:50%; background:#fff9dc }
+.fj-book { width:32cqmin; display:flex; gap:1.6cqmin }
+.fj-book.fj-spread { width:min(97%,114cqh) }
+.fj-frame {
+  position:relative; flex:1; aspect-ratio:1; border-radius:28%;
+  background:radial-gradient(#fffdf1,#ffecbd); border:.85cqmin solid #cf864a;
+  box-shadow:0 .7cqmin #9743474f,inset 0 0 0 .65cqmin #fff;
+}
+.fj-frame .fj-puppet { inset:6% 3%; height:88%; width:94% }
+.fj-spread .fj-frame { rotate:-5deg; animation:fj-pop .6s both }
+.fj-spread .fj-frame:last-child { rotate:5deg; animation-delay:.1s }
+.fj-hinges { gap:9cqmin }
+.fj-hinges .fj-tile:not(.fj-go) { background:radial-gradient(white 40%,#ffce4d 45%,#ca7130); color:#814132; border-radius:50% }
+.fj-hinges .fj-tile:not(.fj-go)>svg { width:88%; height:88% }

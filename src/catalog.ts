@@ -2,9 +2,16 @@ import { acorn } from './games/acorn'
 import { bloom } from './games/bloom'
 import { cedar } from './games/cedar'
 import { dune } from './games/dune'
+import { ember } from './games/ember'
+import { fjord } from './games/fjord'
 
 // Mix categories, characters and colours across each row on the shelf.
 const order = [
+  'kite-club', 'shell-chain', 'pizza-party', 'skate-lab',
+  'bubble-cave', 'honey-hive', 'walnut-wiggle', 'spin-paint',
+  'pillow-pairs', 'sand-palace', 'worm-world', 'star-seats',
+  'chomp-pond', 'glass-glow', 'magnet-bay', 'picnic-pack',
+  'season-spin', 'shadow-zoo', 'happy-lift', 'stitch-pals',
   'ribbon-rescue', 'fish-trails', 'star-bowling', 'moon-wheels',
   'puppet-show', 'frog-bounce', 'safari-snap', 'marble-falls',
   'dragon-dance', 'paws-clinic', 'ferry-jam', 'clay-cafe',
@@ -17,5 +24,5 @@ const order = [
   'magic-mix', 'tall-tails', 'panda-party', 'firefly-count',
 ]
 
-export const games = [...cedar, ...dune, ...acorn, ...bloom]
+export const games = [...ember, ...fjord, ...cedar, ...dune, ...acorn, ...bloom]
   .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))

@@ -201,9 +201,11 @@ footer { display: flex; justify-content: center; padding: 32px 0 26px }
   overflow: hidden;
   container-type: inline-size;
 }
+/* Keep the touch target mounted when the first stroke replaces the guide. */
+.board button:has(.aim-cursor) * { pointer-events: none }
 .board button:focus-visible .aim-cursor,
 .board[data-aiming=true] button:focus .aim-cursor { display: block }
-.board[inert] :is(.ce-hint, .du-hand) { display: none }
+.board[inert] :is(.ce-hint, .du-hand, .em-hand, .fj-hand) { display: none }
 .game-done, .advance { color: white; background: var(--teal); box-shadow: 0 4px 0 #006a62 }
 .game-done { border-radius: 50%; width: 58px; height: 58px }
 .game-done:disabled { opacity: .46; filter: grayscale(.7) }
@@ -388,7 +390,7 @@ button.raised:active, .game-card:active, .game-done:enabled:active { transform: 
   .advance { height: 46px; font-size: 17px; padding-inline: 14px; gap: 6px }
   .board-slot { grid-area: 1 / 2 / span 2 }
   .board { min-width: 388px }
-  .board:has(.du-scene) { min-width: 264px }
+  .board:has(.du-scene, .em-scene, .fj-scene) { min-width: 264px }
 }
 @media (max-width: 459px) and (orientation: landscape) {
   .room { width: calc(100% - 12px); grid-template-columns: 134px minmax(0, 1fr); column-gap: 6px }

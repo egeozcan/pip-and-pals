@@ -1,0 +1,17 @@
+.fj-banquet { display:flex; gap:2.6cqmin; justify-content:center }
+.fj-banquet>span { display:block; width:14cqmin; height:14cqmin; position:relative; padding:.75cqmin; background:#fffce3; border-radius:50%; box-shadow:0 .7cqmin #8e403d56 }
+.fj-banquet.fj-feast { width:95cqmin; flex-wrap:wrap; gap:9cqmin 4cqmin }
+.fj-feast>span { width:28cqmin; height:28cqmin }
+.fj-banquet .fj-diner { position:absolute; top:-17%; left:-8%; width:61%!important; height:61%!important }
+.fj-pizza { width:55cqmin; aspect-ratio:1; filter:drop-shadow(0 1.4cqmin .5cqmin #6a42204a) }
+.fj-sprinkle { pointer-events:none }
+.fj-wedge { width:19cqmin; height:19cqmin }
+.fj-wedge img { filter:drop-shadow(0 .55cqmin white) drop-shadow(0 -.55cqmin white) }
+.fj-stage .fj-serving { border-radius:50% }
+.fj-stage .fj-serving>svg { position:absolute; width:10cqmin; height:10cqmin; bottom:-9%; left:-5%; border-radius:50%; background:#fff; stroke-width:3 }
+.fj-pizza-plate { background:radial-gradient(#fff7df 40%,white); border-radius:50%; border:.75cqmin solid white; box-shadow:0 .6cqmin #98380a57,0 0 0 .45cqmin #52a6be; display:block }
+.fj-chef svg { position:absolute; left:15%; width:70%; top:-46% }
+.fj-cut { width:35%; height:35%; left:54%; animation:fj-cut .53s linear forwards }
+.fj-cut.fj-across { top:46%; animation-name:fj-cut-side }
+@keyframes fj-cut { from {top:3%} to {top:94%} }
+@keyframes fj-cut-side { from {left:4%} to {left:96%} }

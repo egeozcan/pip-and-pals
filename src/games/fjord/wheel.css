@@ -1,0 +1,20 @@
+.fj-wheel { width:73cqmin; aspect-ratio:1; transition:top .45s }
+.fj-rotor,.fj-wheel .fj-cabin { transition:rotate .74s cubic-bezier(.33,.1,.33,1) }
+.fj-wheel .fj-cabin { width:27%; height:27%; border-radius:36% }
+.fj-pod {
+  border-radius:50% 50% 30% 30%; border:.75cqmin solid #6e3753;
+  box-shadow:inset 0 1cqmin #fff7,inset 0 -1.6cqmin #68234247,0 .65cqmin .4cqmin #422e6442;
+  display:grid; place-items:center;
+}
+.fj-pod>span { width:78%; height:68%; background:#fff4db; border-radius:50% 50% 36% 36%; border:.55cqmin solid #6e3753; display:flex }
+.fj-gate-star,.fj-rim-arrow,.fj-operator,.fj-step-bead { pointer-events:none }
+.fj-rim-arrow { width:12cqmin; height:8cqmin; background:white; border-radius:6cqmin; box-shadow:0 .6cqmin #5b4088 }
+.fj-operator { width:25%; aspect-ratio:1; border-radius:50%; background:#ffdf4a; padding:2%; border:.85cqmin solid #a34a25 }
+.fj-operator img { display:block }
+.fj-step-bead { display:block; border-radius:50%; width:5.5cqmin; height:5.5cqmin; background:radial-gradient(at 40% 14%,#fdfaf2,#14b9e3 38%,#136bc0); border:.55cqmin solid #194a85 }
+.fj-ticket { display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; background:#fffde8; border:1cqmin dashed #ef9234; width:32cqmin; height:19cqmin; border-radius:2cqmin }
+.fj-ticket span { display:flex; align-items:center; justify-content:center; gap:1cqmin; width:100% }
+.fj-ticket span svg { width:8cqmin; height:8cqmin }
+.fj-ticket b { font:800 9cqmin/1 var(--display) }
+.fj-wheel-spin { animation:fj-rotate 10s infinite linear }
+.fj-wheel-upright { animation:fj-rotate 10s infinite linear reverse }

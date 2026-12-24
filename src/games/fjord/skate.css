@@ -1,0 +1,16 @@
+.fj-park { width:99%; height:76% }
+.fj-skater { width:21%; height:31%; translate:-50% -96%; transform-origin:center bottom; transition:top .3s }
+.fj-ghost { opacity:.43; filter:grayscale(1) drop-shadow(0 0 .4cqmin white) }
+.fj-stop { display:grid; place-items:center; padding:1cqmin; background:#fffce3a6; border:1cqmin dashed white; border-radius:50% }
+.fj-stop.fj-aimed { border:1cqmin solid #ef7d23; background:#fffbcd; box-shadow:0 0 0 .55cqmin white }
+.fj-stop>i { position:absolute; width:70%; height:25%; bottom:-33%; border-radius:50%; background:#4a3250 }
+.fj-banner { display:flex; gap:1.75cqmin; border-top:1cqmin solid #963a33 }
+.fj-banner span { width:15cqmin; height:18cqmin; background:#fffbeddd; padding:1.7cqmin 1.4cqmin 3cqmin; clip-path:polygon(0 0,100% 0,95% 80%,50% 100%,5% 80%) }
+.fj-banner span:has(img) { background:#ffc539 }
+.fj-carpet { width:78%; height:63%; border-radius:24%; border:.75cqmin solid #315580; background:#89ced8 }
+.fj-ribbed { background:repeating-linear-gradient(90deg,#ff918c 0 1.5cqmin,#fa5983 1.5cqmin 3cqmin) }
+.fj-trick { animation:fj-trick .8s both }
+.fj-victory { scale:1.38 }
+@media (prefers-reduced-motion:no-preference) { .fj-victory { animation:fj-victory 2.6s infinite both } }
+@keyframes fj-victory { from {left:16%} 90%,100% {left:82%} 50% {top:68%} }
+@keyframes fj-trick { 35% {transform:translateY(-28%) rotate(-12deg)} 65% {transform:translateY(-13%) rotate(9deg)} }

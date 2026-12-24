@@ -1,0 +1,81 @@
+.fj-scene {
+  position:relative; isolation:isolate; container-type:size;
+  height:clamp(355px,69cqw,578px); background:#d3f0e2;
+  user-select:none; -webkit-user-select:none;
+}
+.fj-stage {
+  width:min(100%,117cqh); height:100%; margin:auto; position:relative; container-type:size;
+  --tile:18.8cqmin; --ink:#343457; --sun:#ffc335;
+}
+@media (max-height:716px) and (orientation:landscape) {
+  .fj-scene { height:min(100dvh - 40px,578px) }
+}
+@container (max-width:330px) {
+  .fj-stage { --tile:19cqmin }
+}
+.fj-scene > .game-backdrop { object-fit:fill }
+.fj-stage svg { display:block; width:100%; height:100%; overflow:visible }
+.fj-stage button { border-radius:25%; transition:scale .15s, box-shadow .2s }
+.fj-stage button:focus-visible { outline:4px solid #264ace; outline-offset:-2px; z-index:8 }
+.fj-stage button:enabled:active:not(.fj-draw) { scale:.96 }
+@media(hover:hover) {
+  .fj-stage button:enabled:hover:not(.fj-draw) { filter:brightness(1.05) }
+}
+.fj-at { position:absolute; translate:-50% -50% }
+.fj-full { position:absolute; inset:0; width:100%; height:100% }
+.fj-center { display:grid; place-items:center }
+.fj-shade { filter:drop-shadow(0 1cqmin .5cqmin #43265342) }
+.fj-row { display:flex; align-items:center; justify-content:center; gap:2.6cqmin }
+.fj-tray { position:absolute; left:50%; top:87%; translate:-50% -50%; gap:1.1cqmin; display:flex; align-items:center; justify-content:center }
+.fj-stage .fj-tile {
+  display:flex; align-items:center; justify-content:center;
+  height:var(--tile); width:var(--tile); border-radius:32%; color:var(--ink);
+  background:linear-gradient(170deg,#fff,#fff6da); border:.75cqmin solid white;
+  box-shadow:inset 0 -1.1cqmin #ecc993,0 .95cqmin #7a403640,0 .7cqmin 2cqmin #5430312b;
+}
+.fj-stage .fj-tile > svg { width:68%; height:68%; stroke-width:2.6 }
+.fj-stage .fj-tile > img { max-width:80%; max-height:80% }
+.fj-stage .fj-tile[aria-pressed=true],.fj-stage .fj-ring {
+  outline:1cqmin solid #ffa40c; outline-offset:-.65cqmin; background-color:#fffbc3;
+  box-shadow:0 0 0 .45cqmin white,0 .8cqmin 2cqmin #8f4e3d39;
+}
+.fj-stage .fj-go {
+  background:linear-gradient(#2cdfa5,#00a588); color:white; border-radius:50%;
+  box-shadow:inset 0 -1cqmin #007c6c,0 .75cqmin #34635259;
+}
+.fj-stage .fj-tile.fj-go > svg { stroke-width:3.5 }
+.fj-stage .fj-tile:disabled { filter:grayscale(.85); opacity:.63 }
+.fj-stage .fj-tick {
+  position:absolute; bottom:-2%; right:0; width:6.5cqmin; height:6.5cqmin; display:grid;
+  background:#048963; color:white; border:.5cqmin solid white; border-radius:50%; z-index:2;
+}
+.fj-hand {
+  display:block; position:absolute; width:11cqmin; height:11cqmin; pointer-events:none; z-index:6;
+  top:55%; left:51%; rotate:-20deg; animation:fj-tap 1.4s infinite ease-in-out;
+  filter:drop-shadow(-.3cqmin -.3cqmin white) drop-shadow(.3cqmin .3cqmin white) drop-shadow(0 .8cqmin .5cqmin #52304957);
+}
+.fj-hand.fj-left { left:auto; right:51%; rotate:22deg }
+.fj-hand.fj-later { opacity:0 }
+@media(prefers-reduced-motion:no-preference) {
+  .fj-hand.fj-later { animation:fj-tap 1.4s infinite ease-in-out, fj-show .3s 3s forwards }
+  .room:has(.picture-hint[aria-pressed=true]) .fj-hand.fj-later { animation:fj-tap 1.4s infinite ease-in-out }
+}
+@media(prefers-reduced-motion:reduce) { .fj-hand.fj-later {opacity:1} }
+.fj-bob { animation:fj-bob 1.9s ease-in-out infinite }
+.fj-pop { animation:fj-pop .4s cubic-bezier(.15,.55,.3,1.42) both }
+.fj-wiggle { animation:fj-wiggle .5s both }
+.fj-sparkles { pointer-events:none; position:absolute; inset:0 }
+.fj-sparkles i {
+  position:absolute; width:2.5cqmin; height:4cqmin; left:48%; top:50%;
+  background:#ffdf4a; clip-path:polygon(50% 0,68% 32%,100% 50%,68% 68%,50% 100%,32% 68%,0 50%,32% 32%);
+  animation:fj-spark .82s ease-out both;
+}
+.fj-sparkles i:nth-child(odd) { background:white }
+.fj-stage .fj-draw { touch-action:none }
+.fj-aim { display:none; color:#152373; filter:drop-shadow(0 0 1px white) drop-shadow(0 0 2px white); pointer-events:none; z-index:7 }
+@keyframes fj-spark { from { transform:translateY(-4cqmin) } 60% {opacity:1} to {transform:translateY(-21cqmin); opacity:0} }
+@keyframes fj-tap { 45% {transform:translateY(-20%) scale(.9)} }
+@keyframes fj-show { to {opacity:1} }
+@keyframes fj-pop { from { scale:.15; opacity:.2 } to { scale:1; opacity:1 } }
+@keyframes fj-wiggle { 20%,60% {rotate:-8deg} 40%,80% {rotate:8deg} }
+@keyframes fj-bob { 50% { transform:translateY(-4%) rotate(2deg) } }

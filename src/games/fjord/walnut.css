@@ -1,0 +1,20 @@
+.fj-nut-memory { display:flex; align-items:center; gap:1cqmin; padding:1cqmin 3cqmin; background:#fff4d8e6; border-radius:9cqmin; box-shadow:0 1cqmin #65412e35 }
+.fj-nut-memory>span,.fj-nut-gift { width:12cqmin; height:12cqmin; border-radius:50%; padding:.7cqmin }
+.fj-nut-gift { background:#fff2ba }
+.fj-nut-memory .fj-nut-target { width:29cqmin; height:15cqmin; display:flex; margin-right:1cqmin; border-right:1cqmin dashed #b96839; border-radius:0 }
+.fj-nut-target svg,.fj-nut-target img { max-width:49% }
+.fj-nut-memory .fj-match { background:white; outline:.75cqmin solid #ff9a19 }
+.fj-shell { filter:drop-shadow(.4cqmin 1cqmin .4cqmin #5b33224d); transition:transform .35s }
+.fj-shell.fj-open { transform:translateY(-56%) rotate(9deg) }
+.fj-nut-shadow { position:absolute; top:70%; width:98%; height:24%; border-radius:50%; background:#4d2a274a }
+.fj-swap { animation:fj-cross 2.15s both }
+.fj-juggle { animation:fj-juggle 1.8s infinite ease-in-out }
+@keyframes fj-cross {
+  0%,14% {left:var(--start)}
+  14%,55%,100% {top:53%}
+  34% {top:calc(53% + var(--lift1))}
+  55%,58% {left:var(--middle)}
+  78% {top:calc(53% + var(--lift2))}
+  100% {left:var(--end)}
+}
+@keyframes fj-juggle {50%{transform:translateY(-72%) rotate(25deg)}}

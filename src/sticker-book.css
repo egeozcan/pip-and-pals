@@ -1,0 +1,138 @@
+.star-count .book-icon { color: var(--teal); margin-left: 5px }
+html:has(.sticker-book[open]) { overflow: hidden }
+.sticker-book {
+  width: min(708px, 96vw, 118dvh);
+  max-width: none;
+  padding: 0;
+  max-height: 97dvh;
+  color: var(--ink);
+  border: none;
+  border-radius: clamp(20px, 4vw, 36px);
+  background: #ffe4a6;
+  box-shadow: 0 5px #ecb458, 0 12px 45px #092f5859;
+  overscroll-behavior: contain;
+}
+.sticker-book::backdrop { background: #142449a8 }
+.book-paper {
+  display: grid;
+  padding: 0 clamp(8px, 2vw, 16px) 6px;
+  background: var(--cream);
+  border-radius: inherit;
+  border-bottom: 4px solid #fff;
+}
+.book-paper header, .book-paper nav {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  height: clamp(64px, 10dvh, 76px);
+  font: 800 clamp(20px, 4vw, 27px)/1 var(--display);
+}
+.book-paper header > svg { width: 30px; height: 30px; color: var(--teal) }
+.book-paper h2 { font: inherit; margin: 0; font-size: clamp(23px, 5vw, 35px) }
+.book-paper small { display: block; font-size: .73em; color: #576789 }
+.book-paper :is(header, nav) button { width: 46px; height: 46px; border-radius: 50% }
+.book-paper nav button { background: var(--teal); color: white; box-shadow: 0 4px #006a62 }
+.book-paper nav button:active { transform: translateY(3px); box-shadow: 0 1px #006a62 }
+.book-paper nav svg { width: 32px; height: 32px }
+.book-page {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  height: min(470px, 94vw, 70dvh);
+  padding: clamp(6px, 2vmin, 18px) clamp(2px, 1vw, 13px);
+  background: #b7eeff center / cover;
+  border-radius: clamp(12px, 2vw, 22px);
+  box-shadow: inset 0 2px 6px #26385b26;
+}
+.book-page button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  min-height: 0;
+  gap: 5px;
+  padding: 5% 2%;
+  border-radius: 20px;
+}
+.sticker {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  max-width: 88%;
+  max-height: 100%;
+  align-self: center;
+  filter: drop-shadow(0 3px 1px #4752694d);
+}
+.sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-width: 0;
+  transition: transform .18s ease;
+}
+.sticker[data-earned=false] img { filter: grayscale(.85); opacity: .8 }
+.sticker svg {
+  position: absolute;
+  bottom: 1%;
+  right: -3%;
+  width: 29%;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 21px;
+  min-height: 21px;
+  padding: 3%;
+  background: white;
+  border-radius: 50%;
+  color: var(--teal);
+}
+.sticker[data-earned=true] svg { width: 31%; padding: 1% }
+.sticker-name {
+  background: white;
+  color: var(--ink);
+  padding: .23em .55em;
+  border-radius: 14px;
+  font: 800 clamp(13px, 2.8vw, 19px)/1.07 var(--display);
+  box-shadow: 0 2px 0 #26385b26;
+  text-wrap: balance;
+}
+.reward .sticker { width: 52px; height: 52px }
+.reward .sticker svg { height: 40%; width: 40% }
+@media (hover: hover) {
+  .book-page button:hover img { transform: rotate(-6deg) scale(1.09) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker-book[open] { animation: game-arrival .2s ease-out }
+  .sticker[data-earned=true] img { animation: sticker-pop .45s cubic-bezier(.15,1.7,.3,1) }
+}
+@keyframes sticker-pop { from { scale: .58; rotate: -13deg } }
+@media (max-width: 760px) {
+  .star-count .book-icon { width: 20px; margin-left: 2px }
+  .reward .sticker { width: 41px; height: 41px }
+}
+@media (max-width: 540px) {
+  .book-page { height: min(93vw, calc(97dvh - 146px)) }
+  .book-page button { grid-template-rows: minmax(0, 1fr) 38px }
+  .book-paper h2 { font-size: clamp(21px, 6vw, 28px) }
+  .sticker-name { font-size: clamp(13px, 3.65vw, 17px); padding: .2em .4em }
+}
+@media (max-width: 365px) {
+  .star-count span { display: none }
+  .reward .sticker { width: 35px; height: 35px }
+}
+@media (max-height: 545px) {
+  .book-paper { padding-bottom: 0 }
+  .book-paper :is(header, nav) { height: 54px; font-size: 19px }
+  .book-paper :is(header, nav) button { width: 44px; height: 44px }
+  .book-paper h2 { font-size: 23px }
+  .book-page { height: min(95vw, calc(97dvh - 116px)); padding: 2px }
+  .book-page button { gap: 2px; padding: 3px; grid-template-rows: minmax(0, 1fr) auto }
+  .sticker-name { font-size: 13px }
+  .reward .sticker { width: 35px; height: 35px }
+}
+@media (max-width: 370px) and (orientation: portrait) {
+  .book-page button { grid-template-rows: minmax(0, 1fr) 36px }
+}

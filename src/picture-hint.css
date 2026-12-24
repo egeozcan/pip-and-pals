@@ -18,7 +18,7 @@
 }
 .clue-tank img:first-child { transform: translateY(-6px) }
 .clue-sink { transform: translateY(9px) }
-.room:has(.picture-hint[aria-pressed=true]) .du-hand {
+.room:has(.picture-hint[aria-pressed=true]) :is(.du-hand, .em-hand, .fj-hand) {
   opacity: 1;
   filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ffb000);
   scale: 1.22;
@@ -34,3 +34,24 @@
 @keyframes clue-fit { 0%, 15%, 100% { translate: 0 -12px } 50%, 80% { translate: 0 0 } }
 @keyframes clue-dive { 0%, 15%, 100% { translate: 0 -18px } 50%, 80% { translate: 0 0 } }
 @keyframes clue-drive { 0%, 15%, 100% { translate: -10px } 50%, 80% { translate: 39px } }
+
+.clue-ear { transform-origin: 23px 22px; rotate: -25deg }
+.clue-nut { translate: 0 -18px }
+.clue-projection { opacity: .6; transform: skewX(-17deg) scaleY(.67) translateY(8px) }
+@media (prefers-reduced-motion: no-preference) {
+  .clue-pull { animation: clue-pull 2.4s ease infinite }
+  .clue-season { animation: clue-season 4s ease infinite }
+  .clue-ear { animation: clue-lift 2.4s ease infinite }
+  .clue-nut { animation: clue-peek 2.8s ease infinite }
+  .clue-swirl { animation: clue-spin 2.4s linear infinite; transform-origin: center }
+  .clue-projection { animation: clue-project 2.8s ease infinite }
+  .clue-pour { animation: clue-pour 2.8s ease infinite }
+  .clue-badge { transform-box: fill-box; transform-origin: center }
+}
+@keyframes clue-pull { 0%, 20%, 100% { translate: 0 8px } 38%, 75% { translate: 0 -1px } }
+@keyframes clue-season { 0%, 25%, 100% { scale: .8 } 12% { scale: 1.4 } }
+@keyframes clue-lift { 0%, 15%, 100% { rotate: -128deg } 50%, 80% { rotate: -25deg } }
+@keyframes clue-peek { 0%, 30%, 100% { translate: 0 0 } 55%, 85% { translate: 0 -18px } }
+@keyframes clue-spin { to { rotate: 360deg } }
+@keyframes clue-project { 0%, 15%, 100% { opacity: 0; translate: -38px 0 } 50%, 80% { opacity: .62; translate: 5px 0 } }
+@keyframes clue-pour { 0%, 20% { translate: -49px -3px } 50%, 85% { translate: 0 0; opacity: 1 } 95%,100% { opacity: 0 } }

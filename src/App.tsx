@@ -1,12 +1,13 @@
 import { asset } from './assets'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  ArrowRight, ChevronUp, Compass, Dices, House, LayoutGrid, Palette,
+  ArrowRight, BookOpen, ChevronUp, Compass, Dices, House, LayoutGrid, Palette,
   Play, Puzzle, RotateCcw, Star, Volume2, VolumeX,
 } from 'lucide-react'
 import './styles.css'
 import { games } from './catalog'
 import { PictureHint } from './PictureHint'
+import { StickerBook, Sticker, lastPage } from './StickerBook'
 import type { Game } from './kit'
 import { Confetti, Scenery } from './scenery'
 import { play, silence, speak, stopHint } from './sounds'
@@ -29,7 +30,7 @@ function save(key: string, value: string) {
 
 function loadStars() {
   const saved = read('stars')?.split(',') ?? []
-  return new Set(games.filter(g => saved.includes(g.id)).map(g => g.id))
+  return new Set(saved.filter(id => games.some(game => game.id === id)))
 }
 
 function currentGame() {
@@ -57,11 +58,13 @@ type MenuProps = {
   stars: Set<string>
   filter: Filter
   setFilter: (filter: Filter) => void
-  open: (game: Game, surprise?: boolean) => void
+  open: (game: Game, source?: 'book' | 'surprise') => void
+  book: number | null
+  setBook: (page: number | null) => void
   sound: React.ReactNode
 }
 
-function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
+function Menu({ stars, filter, setFilter, open, sound, book, setBook }: MenuProps) {
   const visible = games.filter(g => filter === 'All games' || filter === g.category)
   const heading = useRef<HTMLHeadingElement>(null)
   const [pinned, setPinned] = useState(false)
@@ -73,17 +76,19 @@ function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
   const surprise = () => {
     const unplayed = visible.filter(g => !stars.has(g.id))
     const pool = unplayed.length ? unplayed : visible
-    open(pool[Math.floor(Math.random() * pool.length)], true)
+    open(pool[Math.floor(Math.random() * pool.length)], 'surprise')
   }
   return (
     <main className="menu">
       <header className="menu-top">
         <Brand />
         <div className="menu-actions">
-          <div className="star-count raised" aria-label={stars.size + ' of ' + games.length + ' stars earned'} role="status">
+          <button className="star-count raised" aria-haspopup="dialog" onClick={() => setBook(lastPage(stars))}
+            aria-label={`My sticker book, ${stars.size} of ${games.length} stars earned`}>
             <Star size={30} fill="#ffce3d" color="#f4a81f" strokeWidth={2.2} />
             <strong>{stars.size}</strong><span> / {games.length}</span>
-          </div>
+            <BookOpen className="book-icon" size={25} strokeWidth={2.6} />
+          </button>
           {sound}
         </div>
       </header>
@@ -129,6 +134,8 @@ function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
           <ChevronUp strokeWidth={3} /> Back to top
         </button>
       </footer>
+      {book !== null && <StickerBook page={book} stars={stars} turn={setBook}
+        close={() => setBook(null)} open={game => open(game, 'book')} />}
     </main>
   )
 }
@@ -151,7 +158,19 @@ function Board({ won, children }: { won: boolean; children: React.ReactNode }) {
     observer.observe(element)
     observer.observe(slot)
     resize()
-    return () => observer.disconnect()
+    // A fast drawing stroke can start a browser fling that eats the next
+    // tap, even with touch-action: none. React's touch listeners are passive.
+    function keepDrawing(event: TouchEvent) {
+      if (event.cancelable && event.target instanceof Element &&
+          event.target.closest('button')?.querySelector('.aim-cursor')) {
+        event.preventDefault()
+      }
+    }
+    element.addEventListener('touchmove', keepDrawing, { passive: false })
+    return () => {
+      observer.disconnect()
+      element.removeEventListener('touchmove', keepDrawing)
+    }
   }, [])
 
   return (
@@ -230,7 +249,7 @@ function Room({ game, earn, exit, sound, muted }: RoomProps) {
       <div className="guide" aria-live="polite">
         {showReward ? (
           <div className="reward">
-            <span><Star fill="#ffce3d" color="#e99816" size={35} />Great job!</span>
+            <span><Sticker id={game.id} earned />Great job!</span>
             <button className="advance raised" aria-label="Next round" ref={next} onClick={() => restart(true)}>
               Next round <ArrowRight size={25} strokeWidth={3.5} />
             </button>
@@ -256,6 +275,7 @@ export default function App() {
   const [filter, setFilter] = useState<Filter>('All games')
   const [muted, setMuted] = useState(() => read('muted') === 'yes')
   const [stars, setStars] = useState(loadStars)
+  const [book, setBook] = useState<number | null>(null)
   const returnTo = useRef<{ y: number; target: string } | null>(null)
 
   useEffect(() => {
@@ -279,8 +299,9 @@ export default function App() {
 
   useEffect(() => { save('stars', [...stars].join(',')) }, [stars])
 
-  function open(selected: Game, surprise = false) {
-    const target = surprise ? '.surprise' : `[data-game="${selected.id}"]`
+  function open(selected: Game, source?: 'book' | 'surprise') {
+    const target = source === 'surprise' ? '.surprise'
+      : source === 'book' ? `[data-sticker="${selected.id}"]` : `[data-game="${selected.id}"]`
     returnTo.current = { y: window.scrollY, target }
     history.pushState({ fromMenu: true }, '', '#/' + selected.id)
     if (!muted && !selected.pictureHint) speak(selected.id)
@@ -315,7 +336,8 @@ export default function App() {
     }}>
       <Scenery />
       {game ? <Room key={game.id} game={game} earn={earn} exit={exit} sound={sound} muted={muted} />
-        : <Menu stars={stars} filter={filter} setFilter={setFilter} open={open} sound={sound} />}
+        : <Menu stars={stars} filter={filter} setFilter={setFilter} open={open} sound={sound}
+            book={book} setBook={setBook} />}
     </div>
   )
 }

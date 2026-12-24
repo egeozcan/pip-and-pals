@@ -73,3 +73,83 @@ Top left: Underwater blue lagoon, sunbeams through water, small pink coral reef 
 ### bridge-crew, splash-lab, moon-wheels, safari-snap backgrounds
 
 Top left: top-down view of a wide light blue river flowing vertically through a lush forest, rocky cliff edges along the extreme left and right, open light blue water in the middle. Top right: sunny outdoor swimming pool patio with pale peach tiles and sunny soft blue sky, a parasol on the far upper right and palm leaves at edges, no pool. Bottom left: looking down at empty pale lavender silver moon surface with craters at the edges, clear center, no horizon or sky. Bottom right: bright yellow-green and gold safari savanna with acacia trees and tufts of grass at the far margins, blue sky and open grassy ground. No animals.
+
+## Games 41–60
+
+The next five sets use the same two prompts as the previous sets. The first paragraph under each heading completes the menu prompt. The second completes the painted play area prompt.
+
+### shell-chain, pillow-pairs, picnic-pack, kite-club
+
+Top left: adorable coral pink baby octopus in a turquoise lagoon holding two domino-like seashell tiles, with bright starfish and pearl motifs on the tiles, colorful reef and bubbles. Top right: sleepy fluffy orange and cream kitten with a tiny night cap and a second matching baby kitten, peeking out of a beautiful patchwork quilt under a crescent moon in a blue and lavender nursery, glowing stars. Bottom left: big open honey brown woven picnic basket with a gingham cloth and colorful strawberries, green apple, and baguette packed inside, sunny grassy orchard with daisies. Bottom right: one big smiling classic diamond-shaped paper kite made with red, yellow, turquoise, and tangerine quarters and little rosy cheeks, tilted in the breeze, streaming long looping ribbon tail with many tiny rainbow bows flying against a sunny clear blue sky with puffy clouds, low green hill and wildflowers.
+
+Top left: Looking down on an empty underwater turquoise lagoon floor with subtle rippling light caustics on the sand, glowing bubbles and tiny bits of colorful coral tucked in the outer corners. Top right: Dreamy luminous periwinkle moonlit nursery, framed by star-sprinkled curtains at far sides, a small window with crescent moon in the top left corner, warm plush carpet at bottom. Bottom left: Top-down view of open fresh spring green orchard grass flecked with tiny daisies at corners, apple blossoms on the edges, a hint of gingham picnic cloth in lower left corner. Bottom right: A luminous warm sunny blue sky, tiny puffy white clouds in far corners, very low rolling bright green hills along bottom edge.
+
+### sand-palace, stitch-pals, chomp-pond, happy-lift
+
+Top left: beautiful chunky turreted golden sandcastle with a coral pennant, arched doorway and starfish on a sparkling beach and a small blue sand bucket beside it, rolling aqua waves. Top right: adorable plush pink stuffed bunny with visible contrasting colorful stitching and a heart patch, a ball of yarn and a loop of thread on a lavender craft table with buttons. Bottom left: cheerful bright green baby alligator on the left with a big open mouth and cute tiny triangular white teeth leaning toward a large red strawberry and a few small blueberries on a lily pad, rippling blue pond. Bottom right: big smiling golden yellow baby chick in the open door of a bright red treehouse elevator cabin rising through a cutaway tree trunk in a sunlit forest with leaves and flowers, pulley rope and big wooden buttons.
+
+Top left: Wide open warm golden sand beach with distant sea and small gentle ripples of surf at the very top, bits of seashells in the bottom corners, smooth soft cream sand in the middle. Top right: From above, cozy peach sewing table with a warm woven texture, small spools of bright yarn, buttons and thread in the extreme corners. Bottom left: Sunlit soft blue river surrounded by warm lush green tropical riverbanks only on outside edges, green leaves at corners, sun sparkles on the broad calm water. Bottom right: Looking inside a whimsical woodland treehouse with honey-colored wooden side walls, branches and green leaves at edges, open very pale yellow center with no furniture or visible platforms, tiny hanging lanterns high in corners.
+
+### magnet-bay, season-spin, shadow-zoo, walnut-wiggle
+
+Top left: chunky bright red horseshoe magnet with a happy face, white and silver tips pointing down, lifting a big golden key with sparkles, little screws, and gears on a soft aqua workbench. Top right: a single big friendly apple tree with face and blushing cheeks, left half in full pink spring blossom with green leaves and right half frosted in blue and white winter snow, little snowflakes, sunny hills. Bottom left: a cute dark purple rabbit silhouette puppet in profile with one ear bent and a single bright eye and whiskers, assembled from rounded pieces in the warm circle of light of a shadow theater, violet curtains and paper stars. Bottom right: sweet chipmunk peeking out from under a ridged upside down half walnut shell balanced like a hat on its head, other walnut shells on a tree stump, fresh lime green forest with oak leaves and tiny acorns.
+
+Top left: Empty toy workshop table scattered with a few bright gears and tiny screws at the very edges, pale lemon colored work surface. Top right: peaceful open meadow with distant hazy blue mountains, warm light blue gradient sky and yellow wildflowers at the edges, simple short pale green grass across bottom quarter, empty landscape, no tree. Bottom left: glow of a mint-white shadow puppet screen, violet theater curtains gathered at the extreme sides with gold tassels, pale bright center. Bottom right: overhead view of an open sunlit round oak stump filling all of the view, very soft golden flat woodgrain, few acorns, ferns and warm leaves at the outer edges only.
+
+### spin-paint, glass-glow, honey-hive, star-seats
+
+Top left: dynamic close-up of round spinning white art plate with gorgeous swirls of wet rainbow spiral paint and bright multicolored paint splashes emanating from it like a pinwheel, chunky paint brush angled in, peach tabletop. Top right: gorgeous symmetrical stained glass butterfly window ornament with jewel-like segmented pink, violet, amber, turquoise and green glass wings outlined in blue, sunlight filtering through, golden glowing window. Bottom left: large round fluffy yellow and black bumblebee with a happy face hovering above a round clear glass jar of golden honey with three big golden honey drops and a honey dipper resting on the rim, white and yellow daisies against mint and sky blue. Bottom right: cute panda holding a single golden star-shaped ticket and waving from inside an open bright red gondola at the front of a big rainbow Ferris wheel with colorful seats. Pink cotton candy sunset sky, fairground tents and pennants far below.
+
+Top left: straight down at an empty pale sky blue art studio table, colorful little dabs of paint and bristle brushes arranged in the extreme corners. Top right: softly glowing warm pastel frosted window, a few vines and pale honey woodwork framing the edges, creamy light through the pane with a hint of rainbow refraction, no center lines. Bottom left: sunny open meadow, very light sunny sky at center, bee hive in upper right corner, white and yellow daisies in low corners. Bottom right: soft pink cotton-candy sky above a fairground, tiny striped circus tents barely seen at the very bottom, colorful pennants in the upper corners.
+
+### pizza-party, bubble-cave, worm-world, skate-lab
+
+Top left: cute little gray mouse chef in a white chef hat proudly lifting one slice of a round golden cheese pizza with tomatoes, melted cheese stretching from the slice, warm coral red gingham pizzeria. Top right: friendly chubby yellow submarine with red periscope, round blue porthole and smile making glowing sonar rings and bubbles toward a curious orange seahorse in a magical deep teal and indigo sea cave, glowing reef along the edges. Bottom left: a sweet smiling bright pink earthworm in a curved tunnel in delicious chocolate-brown soil next to a vibrant green two-leaf seedling with visible spreading cream roots and a strip of sunny blue sky, pebbles. Bottom right: adorable happy little grey raccoon in bright orange safety helmet and knee pads riding a bright turquoise toy skateboard up a curved honey wood ramp, arms extended, action swooshes, bright powder blue sky, distant pennants and trees.
+
+Top left: overhead view of an empty mint green pizzeria tabletop, red gingham cloth folded in the corner, tiny fresh basil leaves and tomatoes at far sides only. Top right: magical dark teal glowing cave underwater with luminous blue open water in middle, indigo rock edges lined with delicate purple glowing corals, rays of turquoise sunlight at the top. Bottom left: soil cross section, warm rich smooth chocolate brown earth filling nearly whole image, thin strip of green grass roots along very top, a few round stones and roots visible around the edges. Bottom right: empty sunny skate park on a beautiful day with a bright blue sky and a flat smooth pale apricot ground along bottom, trees and colorful bunting at the edges.
+
+## Sticker book
+
+The [stickers](../public/art/stickers) use ten transparent sheets of six illustrations each. Each sticker was extracted from its sheet and encoded as WebP, up to 360 pixels on the longest side. The sheets use this common prompt followed by the six subjects for each page.
+
+Create a landscape 3:2 transparent PNG game art SPRITE SHEET with EXACTLY SIX cute collectible die-cut stickers in an invisible evenly spaced 3 column by 2 row grid. Six equal square cells, each with a separate completely isolated silhouette centered in its cell with generous transparent padding all around. Each sticker occupies at most 78% of its cell in both width and height. Keep a wide gap between neighboring stickers. No touching, no floating extras or background, no cast shadows. A thick crisp solid WHITE die-cut outline hugging EACH sticker individually. Colorful premium modern children's picture book, painted with lush soft opaque gouache, subtle crayon strokes and paper grain, bold simplified shapes, crisp clean edges, soft painted highlights for volume. Saturated candy colors, charming and chubby with shiny black oval eyes, big smiles and peach blush. Clear readable silhouettes, beautifully art-directed and polished. No text letters numbers labels or logos anywhere.
+
+### Up in the sky
+
+Top left: a smiling diamond-shaped paper kite made with red, yellow, turquoise, and tangerine quarters and short looping ribbon tail with rainbow bows. Top center: a hot air balloon with red and cream stripes and a little bear in a basket. Top right: a big colorful exploding firework with a smiling gold star at the center. Bottom left: a little orange moon buggy with three chunky wheels and happy eyes in a dark blue windshield. Bottom center: a retro bright red rocket with fins and a big blue round window, angled to the right. Bottom right: a happy glowing yellow and green firefly with big glossy eyes and delicate turquoise wings.
+
+### Under the sea
+
+Top left: a smiling chubby pink octopus holding a white scallop shell with a pearl. Top center: a yellow toy submarine with red periscope, blue porthole and smile. Top right: a lilac jellyfish with a frilly bell, round blue spots and curly ribbons. Bottom left: a smiling orange tropical fish with yellow fins and turquoise stripes. Bottom center: a plump blue whale spouting water. Bottom right: a golden sandcastle with a coral pennant and a starfish.
+
+### Little chefs
+
+Top left: a gray mouse in a big white chef hat holding a triangular slice of delicious pizza. Top center: an open wicker picnic basket with red gingham cloth and fruit. Top right: a glass pot of golden honey with dipper and little fluffy bee on rim. Bottom left: a pair of smiling ripe bright red strawberries with their cheeks touching. Bottom center: a glass sundae of pink and mint ice cream with sprinkles and cherry. Bottom right: a white floppy-eared bunny holding an oversized carrot.
+
+### Forest friends
+
+Top left: a smiling russet chipmunk wearing a walnut half as a hat. Top center: a friendly round apple tree, pink blossoms on its left, snow on its right. Top right: a happy pink earthworm curled up by a small green sprout. Bottom left: a little sitting orange fox with white cheeks and a big bushy tail. Bottom center: a cinnamon bear covering one eye with a paw and smiling. Bottom right: a yellow and teal camping tent and a little lantern.
+
+### Make it shine
+
+Top left: a rainbow paint spiral on a ceramic plate with a paintbrush. Top center: a six petal stained glass flower with jewel-like colored panes edged in blue. Top right: a beautiful small round terracotta pot with turquoise painted trim and yellow dots. Bottom left: a pink purple and yellow butterfly with big black shiny eyes. Bottom center: a symmetrical light blue six pointed lacy snowflake with a tiny smiling face. Bottom right: a little glass potion bottle with cork and sparkly lavender liquid inside.
+
+### Play day
+
+Top left: a grey raccoon wearing an orange safety helmet on a turquoise skateboard. Top center: a miniature Ferris wheel with rainbow cabins. Top right: a bowling pin and a blue bowling ball with a gold star. Bottom left: a happy baby panda with a party hat. Bottom center: a smiling hand puppet with a gold paper crown, curly brown hair and a blue costume. Bottom right: a cheerful Chinese parade dragon head in red and gold with curled whiskers.
+
+### Sleepy village
+
+Top left: an orange kitten in a blue night cap hugging a patchwork pillow. Top center: a stuffed pink bunny with stitched seams and a red heart patch. Top right: a round yellow lantern with a deep violet bunny silhouette in the middle. Bottom left: a sweet white puppy with one brown ear and a heart shaped bandage on its paw. Bottom center: a yellow chick emerging from a turquoise polka-dot eggshell. Bottom right: a mint gift box with a very large red ribbon bow.
+
+### Busy builders
+
+Top left: a golden baby chick in a red wooden elevator cabin with an open door. Top center: a happy red horseshoe magnet with silver tips lifting a silver key. Top right: a little brown beaver hugging a short log. Bottom left: a classic toy steam locomotive in red yellow and blue. Bottom center: a yellow school bus with a puppy looking out. Bottom right: a large glossy sky blue toy marble with a rainbow swirled core and tiny sparkles.
+
+### By the river
+
+Top left: a cute smiling green baby crocodile with a strawberry in its mouth. Top center: a tiny red sailboat with a bright striped triangle sail. Top right: a blue and white ferry with round windows and a tiny red car on board. Bottom left: a round green frog sitting on a lily pad. Bottom center: a yellow rubber duck in bubbles. Bottom right: a cuddly baby penguin in a red striped scarf.
+
+### Wild wonders
+
+Top left: a cute cub lion with an orange mane wearing a small camera. Top center: a friendly mint green long-neck baby dinosaur with teal dots. Top right: a yellow baby giraffe with brown patches. Bottom left: a very fluffy round purple monster with two tiny yellow horns and big smiling eyes. Bottom center: a plump happy bumble bee with little blue wings and tiny feet. Bottom right: a cheerful white cloud raining on a bright yellow sunflower.

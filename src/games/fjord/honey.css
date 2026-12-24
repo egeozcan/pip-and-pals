@@ -1,0 +1,25 @@
+.fj-drop { display:block; position:relative; width:100%; height:100% }
+.fj-cell-mark { color:#85411f }
+.fj-stage .fj-cell-mark>svg { scale:.68 }
+.fj-cell-mark>.fj-mark { opacity:.58 }
+.fj-stage .fj-cell-mark>.fj-cell-return { width:95%; height:95%; border-radius:50%; color:#61321f; background:#fff1b7; stroke-width:3 }
+.fj-worker { pointer-events:none; transition:left .38s,top .38s }
+.fj-stage .fj-jar {
+  display:block; width:38cqmin; height:37cqmin;
+  background:linear-gradient(110deg,#fff3a7,#fff 15%,#ffedab 40%,#ffc129);
+  border:1cqmin solid #fff; border-radius:24% 24% 20% 20%;
+  box-shadow:inset 0 -2cqmin #f9ac2a,0 1cqmin 1cqmin #8c4c364d,0 0 0 .65cqmin #b77030;
+}
+.fj-jar-lid {
+  display:grid; place-items:center; position:absolute; width:92%; height:24%; top:-4%; left:4%;
+  background:repeating-linear-gradient(90deg,#ff7754 0 2cqmin,#e85139 2cqmin 3cqmin);
+  border-radius:2cqmin; border:.7cqmin solid #9a3326; color:white
+}
+.fj-stage .fj-jar-lid>svg,.fj-jar-lid>.fj-drop { position:absolute; width:7cqmin; height:7cqmin; stroke-width:4 }
+.fj-ready .fj-jar-lid { background:#05aa81; border-color:#01775a }
+.fj-drops { display:flex; flex-wrap:wrap; width:90%; height:76%; position:absolute; left:5%; top:21%; align-content:center; justify-content:center }
+.fj-drops .fj-drop { width:42%; height:49% }
+.fj-bee-crown { width:32%; height:32%; background:#fff3b8; border-radius:50%; padding:2% }
+.fj-honey-stick { display:flex; padding:1cqmin; background:#fff7ca; border:.7cqmin solid #bb632d; border-radius:6cqmin }
+.fj-honey-stick i { width:8cqmin; height:8cqmin; padding:.7cqmin; border-radius:24% }
+.fj-honey-stick i svg { background:white; border-radius:50% }

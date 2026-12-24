@@ -1,0 +1,83 @@
+# Ten games about making and testing
+
+These are toys for children aged four and up. A pointing hand, outlined action and a clear picture of the goal introduce each new operation. After a successful example the hand gives the child time to try, returning on difficulty or a pause. A static cue always works without motion. A child can play everything with single taps or with Tab and Enter on generously spaced buttons. Large drawing surfaces also accept arrow keys. The smallest layout allows at least about a finger's width per button, with at most five in one row. No reading, color names, dragging, speed or sound required. Errors leave the work in place. Every win keeps the result visible through the celebration. Restart repeats the same challenge. Next round changes the toys.
+
+## 51 · Shadow Zoo · Puzzles
+
+**Layer the shapes to make a shadow animal!**
+
+A little paper bunny with folded ears is pinned to a glowing screen. A butterfly balances above one pin, and a tiny bird hovers to the side. Two dotted ear outlines reach up and sideways, each with a little perch at its tip. Two big brass hinge controls below, one per side, show a paper ear and a curved arrow. Tap a hinge and see the paper fan out around that pin, changing the actual combined shadow. One ear unrolls upward to tickle a butterfly into opening its wings. Another tap swings it sideways, where the bird hops on and starts flapping. The butterfly flutters back up. Either pose works. The chosen guest sits directly on its perch even when motion is reduced. Each button shows the next pose. The hand moves to the folded ear while an open eye means the other can stay.
+
+Once both ears are up a check lights up a tiny spotlight. Keep trying new guests and combinations, or tap the light to reveal the full-color paper puppet with its two chosen passengers. A picture joins a two-frame souvenir. The second puppet introduces a third diagonal reach toward a beetle. Tiny guest markings match across the targets and controls. The first portrait keeps its poses as the child makes the next. The finale brings both animals bouncing together under their four chosen guests. Replay changes the partners to a kitten with pointed ears and a bear with round ones, reverses which stops come first and varies the patterned paper and flying friends.
+
+## 52 · Walnut Wiggle · Puzzles
+
+**Watch the shells and find the chipmunk!**
+
+A chipmunk peeks from a tipped walnut shell. Each chunky shell carries its own relief carving. A big button showing two shells swapping places starts a slow crossing. The inhabited shell closes, the two exchanging shells glide on separate arcs and both settle. All choices wait until then. Track the shell by movement or compare its carving with the one in the chipmunk's thought bubble. A replay arrow repeats the exact hide and swap from the beginning with the original shell tipped. Reduced motion retains the marked shell cue and a strip showing the original order beside the settled order.
+
+Pick an empty shell to reveal a little surprise such as a mushroom underneath. It stays open, and the chipmunk peeks beneath the right one. Pick the occupied shell and the chipmunk springs out. A choice between two illustrated snacks determines the carving on its next hiding place and the decoration it takes to its picnic. The last choice decorates the picnic too. Three discoveries pile up all three gifts for the chipmunk to juggle. Start with two shells, add a third, then a second crossing. Later plays shift the first hiding place, change gift sets, and introduce the longer crossing earlier. Pausing between actions costs nothing.
+
+## 53 · Spin Paint · Create
+
+**Spin the wheel and splash on paint!**
+
+A ceramic disc on a painter's wheel has a dashed sample arc and a hand on its rim. Tap anywhere to squirt a glossy curved streak starting right there. Drag for a long ribbon. Every stroke turns the plate under the brush, carrying earlier marks with it. Holding still draws a circle, moving inward draws a spiral. A tap does a short turn on its own. Arrow keys move a brush cursor and Enter pours a streak. The cursor and all taps snap into a broad band between the hub and rim, so even a dead-center tap or a corner touch leaves a visible arc clear of the topper. Pointer capture keeps turning if a finger drifts out. Lift anywhere to end the pour. Three illustrated paint bottles leave different textures such as a chain of pearls, a continuous ribbon or a dotted stripe. A bright rim and a check mark the chosen bottle. A big double-arrow control flips the spin direction and changes the sample arc. One undo removes the whole last pour and returns the plate to its earlier angle.
+
+After even one stroke the check invites a spin test. The plate lifts out onto a toy spinner, and the child sees their painted rings whirl on a spindle. A back arrow lets them change the art. A choice of two pictured tops adds a shape to the hub, sets a matching trail and launches the finished spinner on a looping trip, with the actual design always visible. Reduced motion shows the complete painted strokes and the spinner surrounded by its trail. New wheels offer short, half and three-quarter turns per tap, different paint textures, body glazes and tops.
+
+## 54 · Glass Glow · Create
+
+**Fill the glass and shine a light!**
+
+Build a stained-glass suncatcher in a brass frame. Six large panes form two wings around a smiling butterfly body. Each pane has a sturdy dark border. Tap one to fit a beveled jewel, with a little echo of its very pattern projected below on a frosted strip. Glass buttons show three different embossed patterns. One is picked and checked to start. Tap a different glass then a pane to replace the old jewel. The curved arrow undoes any fit, including a replacement. Empty panes remain frosted. The hand demonstrates the first empty pane. With even one filled the sun button glows, leaving room for both minimal and busy designs.
+
+Press the sun to see the butterfly suspended from a hook. Tap one of three big suns along an arc. As the sun moves, a full translucent copy with the same glass panes and patterns falls on the opposite side and stretches with the angle. A hand models moving the sun then points at the check. The child can try all angles, return to fitting glass or choose their favorite light for the finale. The ornament sways above the exact projection, with patterned glints in the chosen direction. Replay changes the brass layout and palette, from a butterfly to a six-petalled bloom and a six-point star.
+
+## 55 · Honey Hive · Numbers
+
+**Fill the honey jars with little bees!**
+
+A bee tends a comb of four, five or six honey cells in two rows. Each drop carries a different big mark drawn from a flower, heart, star, crescent moon, triangle and cross. A glass jar has one, two or three matching empty drop shapes. A hand shows a full cell. Tapping drains the cell into the jar, stamping its flower or other mark onto the drop. The bee moves to that cell. The cells have unique marks within each comb. Empty cells keep the faint mark and a return arrow. Touch one to draw that particular drop back from the jar. Undo the whole selection this way, or trade drops freely. A full jar wears a check on its lid. Another full cell then points back to the lid and the return arrows. Tapping a jar too early highlights its open slots and a useful cell.
+
+Close the lid to keep this recipe. Its cells get wax caps and a padlock in place of the return arrow. Tapping them highlights the next open cell or the lid when full. The remaining honey stays in its original cells. A new jar has as many sockets as there are full cells left. A hand shows the first remaining cell and the second lid gets its own check when full. Tap that lid to serve. A side-by-side pair of jars and the empty wax show how one whole comb split into two quantities. Choose the pouring order freely. The bee crowns two baby bees with the first mark of each jar and pours two different striped treats in the exact sequences the child collected. Later rounds vary the comb, cut point and mix of marks. Split four as one and three, five as two and three, and six as three and three or two and four on return. Both jars have separate spaces under the two-row comb, with at most four drops in a two-by-two arrangement. The lid sits above the drops, clear of their marks.
+
+## 56 · Star Seats · Numbers
+
+**Find your seat on the big wheel!**
+
+A Ferris wheel operator holds up a ticket showing a little gold star, an arrow, then one to four beads and a numeral. A big matching star hangs at the gate. Trace the arrow from the gate along the rim, one step per cabin including occupied ones. The first ticket shows one bead. The first rim segment lights up, the bead appears beside its cabin and a hand points there. Tapping a cabin brings it down to the gate. Its passenger boards. The cabins turn around a common center and riders stay upright. The next ticket starts from the same gate with the newly turned wheel.
+
+Three waiting animals take turns riding. Pick which to board next from their portraits before each trip. Any order works. A fat arrow from the star permanently points toward the first counted cabin. A separate little bead marks that cabin, while the gate cabin is tagged with a star instead. This remains true when the count direction reverses. For each new ticket, list empty cabins in that direction at distances one through one less than the wheel size from the current gate. Choose a distance from that list. With four or five cabins, at most two occupied and the gate already occupied after each turn, this always leaves a choice without counting a full turn. Wrong or occupied taps keep the wheel still. A missed cabin shows a string of beads counting out the ticket along the rim, ending in a hand on the right cabin. No need to see the count in motion. Each boarding changes the constellation of riders, who wave as the wheel spins with the child’s particular seating arrangement. Later visits vary four or five cabins, introduce a longer count and reverse the arrow and rim trail together, with a fresh animal cast.
+
+## 57 · Pizza Party · Numbers
+
+**Cut the pizza and share the slices!**
+
+A little mouse chef sets a whole pizza on a board. Three ingredient stamps dress the entire pizza with evenly spaced toppings. Tap another to change the topping. A pizza wheel shows the next cut on a dashed diameter. Touch the wheel to roll it across and see two halves pull apart. If the order needs quarters the other diameter and its wheel appear. A check marks one ready topping. The hand models choosing a topping then points directly to the pizza wheel, which can also start the cut immediately. A guest's empty round plate has a strong dashed outline for the fraction requested. With all cuts made each wedge has a chunky button at its center. Each wedge has a different bonus ingredient at its broad end, such as a big tomato, basil leaf, pepper ring or mushroom. Tap any wedge to send it across. It turns to exactly fit the first open piece of the outline and leaves its own gap in the pizza. Tap the whole plate to put the last piece back.
+
+When the requested sector is full a big check lights. Early checks outline the next empty sector and a spare piece. Extra wedges bounce in their places. Confirm and the guest takes their plate into a keepsake row. Every slice has a guest. Two pizzas make a party, each with a fresh topping choice. Start with halves then two quarters per friend. Try a single quarter and three quarters, or three friends receiving one, one and two quarters. Replays change the orders, cutting needs and toppings. Each guest's actual portion with all its bonus ingredients stays beside their smiling face in the final banquet.
+
+## 58 · Bubble Cave · Explore
+
+**Send bubbles to find hidden sea friends!**
+
+A yellow submarine rests on the sandy floor below a coral arch. A sleepy silhouette high above waits for a signal. Between them float two small bubbles on a dotted trail. A big hand models tapping a bubble. It inflates to twice its radius on the spot. When two bubbles touch, a silver collar connects them. Tapping again shrinks it, making room to test the link both ways. A bright blue glow spreads through every bubble already connected to the sub. Gaps stay dotted. Tap the sub itself with its big horn and a pulse travels up only the touching bubbles. If it stops early, little ripples mark the gap, the last bubble glows and a hand points to the first small bubble on a path to the top, then the next if both sides of a gap need growing. A child who keeps inflating bubbles also sees a hand on the horn as soon as the path reaches the silhouette.
+
+When the pulse reaches the coral arch, the outline wakes into a colorful sea friend. It sends a shimmering echo back along the child's exact chain, riding a bubble down to a porthole. The next arch has a fork. Both branches reach the same friend but each carries a different treasure such as a shell or a star. Link one or both branches to give the friend one or both treasures. The third arch bends the route by putting one shared bubble before the fork. On a square field 100 units wide each bubble grows from radius eight to sixteen. Neighbor centers on each branch are 25 to 31 apart, so a link always forms with both big. The sub and arch have permanent 15-unit receiving rings 24 to 31 units from their nearest bubbles. These rings light up on contact just like the bubbles. Branches are at least 33 apart from each other. Only a complete branch from sub to arch earns a treasure. Its treasure gets a bright check the moment the whole branch lights. A half-linked branch keeps its unearned treasure in outline. No bubble ever bursts and all centers have generous fixed tap areas, even when inflated borders overlap. Three successful echoes launch the sub with the actual passengers and treasures. New dives change creature sets, arch spacing, branch shapes and treasures, and introduce the fork earlier. Static illuminated links and a solid outline at the goal show the same connections without motion.
+
+## 59 · Worm World · Explore
+
+**Dig tunnels to help roots grow!**
+
+A cross section of earth shows three thirsty little roots. A friendly worm peeks out of an underground spring. Tap anywhere in the soil to tunnel there from the worm's nose. Drag to carve a winding passage. Arrow keys move a cursor and Enter digs to it. A sample chain of crumbs and a hand lead from the spring to a root. Wide contact zones catch near misses, and every tunnel remains open. Crossing a buried leaf or shell collects it as a little hat on the worm. The child can deliberately visit these treasures on the way. A curved arrow removes the last tunnel, restoring root and treasure states.
+
+A root reached by a tunnel grows a tiny sprout. Water seeps along all connected passages. With three roots reached a big spring button invites a flood. Touch it to fill the child's whole network with blue water and watch all three sprouts burst into flower. Each wears the treasure the worm wore when it first reached that root. The worm rises in a fountain from its last location. Three gardens vary depth and spacing, treasure positions and crops, including flowers, strawberries and mushrooms. Digging elsewhere never costs water or blocks a root.
+
+## 60 · Skate Lab · Explore
+
+**Change the ramp and roll your skater!**
+
+A helmeted raccoon stands on a curved ramp above a flat track with three chalk circles and three prizes. The ramp has three broad illustrated height controls showing its actual profile. A step raises or lowers the skater, reshapes the chute and places a faint landing ghost by the corresponding prize. A giant rolling skateboard releases the skater. The skater crouches, accelerates down the actual curve and coasts to a stop. A prize goes onto the helmet and leaves a bright wheel print. A hand demonstrates the first launch, then a useful height. A repeated ride earns a trick and keeps all stickers. No missed landings.
+
+Collect the three prizes in any order. The first sticker also sets the tail of the child's skateboard. Next visits introduce an optional surface lever. Flipping it swaps smooth paving for ribbed carpet, shortening all rolls by one stop down to the first. The ghost moves with the result. A marker of the last stop stays visible to compare. Switching to smooth restores every distance. The hand shows the lever when needed, then a fitting height, then launch. The third park starts on carpet and uses different prizes and rider. The finished skater makes a victory run beneath a ribbon of the actual stickers in collection order.

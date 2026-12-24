@@ -12,7 +12,7 @@ export function Example({ round, win }: GameProps) {
 
 ## Adding a board
 
-1. Register the component in the game list in a collection under `src/games/`. Choose Puzzles, Create, Numbers or Explore. Add the slug to the ordering in [catalog.ts](../src/catalog.ts).
+1. Register the component in the game list in a collection under `src/games/`. Choose Puzzles, Create, Numbers or Explore. Add the slug to the ordering in [catalog.ts](../src/catalog.ts) and to one themed page in [StickerBook.tsx](../src/StickerBook.tsx). Add a transparent sticker in `public/art/stickers/<slug>.webp`. The book and game menu use the same set of earned game IDs.
 2. Provide a cover in `public/art/<slug>.webp` and an English instruction in `public/hints/<slug>.mp3`. For a replayable picture demonstration instead, set `pictureHint: true` and supply the example in [PictureHint.tsx](../src/PictureHint.tsx). For a painted setting, place a WebP in `public/art/scenes/` named after the slug and use `<Backdrop id="slug" />` inside a positioned, isolated board. Use the shared `asset()` helper for file references within a game so that offline copies work.
 3. Use the shared [Art component](../src/kit.tsx) for named illustrations. List every Fluent Emoji key used across all rounds in the game's folder in `art.json`. The development server can return any illustration in the collection. The static build includes only listed keys.
 4. Scope styling to the board. The white frame uses container queries and clips overflow. Check narrow screens and short landscape screens with touch and keyboard. Keep the task clear without relying on motion, reading or sound.
