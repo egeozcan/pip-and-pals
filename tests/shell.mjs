@@ -37,9 +37,9 @@ try {
   const games = await cards.evaluateAll(els => els.map(el => ({
     id: el.dataset.game, title: el.ariaLabel, category: el.dataset.category,
   })))
-  assert.equal(new Set(games.map(g => g.id)).size, 60)
-  assert.equal(new Set(games.map(g => g.title)).size, 60)
-  assert.equal(games.length, 60)
+  assert.equal(new Set(games.map(g => g.id)).size, 80)
+  assert.equal(new Set(games.map(g => g.title)).size, 80)
+  assert.equal(games.length, 80)
   assert.equal(await page.locator('.star-count strong').innerText(), '0')
   await page.evaluate(() => Promise.all([...document.images].map(img => {
     img.loading = 'eager'
@@ -48,8 +48,8 @@ try {
 
   for (const category of ['Puzzles', 'Create', 'Numbers', 'Explore']) {
     await button(category).tap()
-    assert.equal(await cards.count(), 15)
-    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 15)
+    assert.equal(await cards.count(), 20)
+    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 20)
   }
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await page.locator('.choices[data-pinned=true]').waitFor()
@@ -59,9 +59,9 @@ try {
   assert.equal(await page.locator('main').getAttribute('data-category'), 'Explore')
   await goHome()
   assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Surprise me')
-  assert.equal(await cards.count(), 15)
+  assert.equal(await cards.count(), 20)
   await button('All games').tap()
-  assert.equal(await cards.count(), 60)
+  assert.equal(await cards.count(), 80)
   assert.equal(await page.evaluate(() => window.scrollY), 0)
 
   for (const { id, title } of games) {
@@ -85,7 +85,7 @@ try {
     await goHome()
     assert.equal(await page.evaluate(() => document.activeElement.dataset.game), id)
   }
-  console.log('Passed all 60 menu entries, hints, filters, Surprise me, restarts and return focus')
+  console.log('Passed all 80 menu entries, hints, filters, Surprise me, restarts and return focus')
 
   await button('Turn sound off').tap()
   await page.reload()
@@ -120,7 +120,7 @@ try {
   }, games.slice(1).map(g => g.id))
   await page.reload()
   await page.locator('.star-count strong').waitFor()
-  assert.equal(await page.locator('.star-count strong').innerText(), '59')
+  assert.equal(await page.locator('.star-count strong').innerText(), '79')
   await button('Surprise me').tap()
   await page.getByRole('heading', { name: games[0].title }).waitFor()
   await goHome()
@@ -200,7 +200,7 @@ try {
   // Switching from touch to arrow keys should reveal the drawing position
   // immediately, even when the browser still thinks the child uses a pointer.
   for (const id of ['fish-trails', 'clay-cafe', 'sparkle-sky', 'butterfly-paint',
-    'kite-club', 'spin-paint', 'worm-world']) {
+    'kite-club', 'spin-paint', 'worm-world', 'stamp-post', 'comet-cars']) {
     await page.goto(base + '#/' + id)
     await page.getByRole('heading', { name: games.find(game => game.id === id).title }).waitFor()
     await button('Restart').tap()

@@ -29,7 +29,6 @@ html:has(.sticker-book[open]) { overflow: hidden }
   height: clamp(64px, 10dvh, 76px);
   font: 800 clamp(20px, 4vw, 27px)/1 var(--display);
 }
-.book-paper header > svg { width: 30px; height: 30px; color: var(--teal) }
 .book-paper h2 { font: inherit; margin: 0; font-size: clamp(23px, 5vw, 35px) }
 .book-paper small { display: block; font-size: .73em; color: #576789 }
 .book-paper :is(header, nav) button { width: 46px; height: 46px; border-radius: 50% }
@@ -135,4 +134,85 @@ html:has(.sticker-book[open]) { overflow: hidden }
 }
 @media (max-width: 370px) and (orientation: portrait) {
   .book-page button { grid-template-rows: minmax(0, 1fr) 36px }
+}
+
+/* The same page can hold a child's own arrangement of stickers. */
+.book-paper .decorate, .pip-paint .sticker svg {
+  background: #ffe478;
+  color: #713e72;
+}
+.pip-paint .sticker-name { color: white; background: #8440af }
+.scene-tools, .scene-tray {
+  display: flex;
+  gap: clamp(4px, 1.25vw, 14px);
+  align-items: center;
+  justify-content: center;
+  height: clamp(64px, 10dvh, 76px);
+}
+.scene-tools button, .scene-tray button {
+  flex: 0 1 clamp(48px, 7vmin, 60px);
+  min-width: 44px;
+  max-height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.scene-tools button:disabled { opacity: .46 }
+.scene-tools svg { stroke-width: 2.8 }
+.scene-tools [aria-pressed=true] { background: #ffe478 }
+.scene-tools .scene-done { color: white; background: var(--teal); box-shadow: 0 3px #006a62 }
+.scene-tray button { background: #fff; box-shadow: 0 2px 0 #c9b28a; border-radius: 25% }
+.scene-tray button[aria-pressed=true] { box-shadow: inset 0 0 0 3px #ffae21; background: #fff3bb }
+.scene-tray img { height: 83%; width: 83%; object-fit: contain; pointer-events: none }
+.scene-tray svg {
+  background: var(--teal);
+  color: white;
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  padding: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.scene-paper {
+  container-type: size;
+  display: block;
+  position: relative;
+  padding: 0;
+  touch-action: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.scene-paper * { pointer-events: none }
+.scene-paper:focus-visible { outline-offset: -4px }
+.scene-paper img {
+  position: absolute;
+  translate: -50% -50%;
+  max-height: 29cqmin;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 1px #49265b38);
+}
+.scene-preview { opacity: .6; display: none }
+.scene-preview[data-first=true],
+.scene-paper:not([data-dance=true]):is(:focus-visible, [data-aiming=true]) .scene-preview { display: block }
+.scene-preview img { outline: 3px dashed #613e71; outline-offset: 3px; border-radius: 25% }
+.scene-preview svg { position: absolute; width: 14cqmin; height: auto; top: 56%; left: 55% }
+.scene-paper[data-dance=true] img { filter: drop-shadow(0 0 6px #ffea68) }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-paper > img { animation: sticker-pop .28s ease-out }
+  .scene-paper[data-dance=true] > img { animation: sticker-hop 1.2s ease-in-out infinite }
+  .scene-paper[data-dance=true] > img:nth-child(even) { animation-delay: -.6s }
+  .scene-preview svg { animation: sticker-tap 1.8s ease-in-out infinite }
+}
+@keyframes sticker-hop {
+  25% { transform: translateY(-12%) rotate(9deg) }
+  60% { transform: translateY(3%) scaleY(.95) rotate(-8deg) }
+}
+@keyframes sticker-tap {
+  0%, 90%, 100% { transform: translate(20%,20%) }
+  55% { transform: translate(-12%,-12%) scale(.91) }
+}
+@media (max-height: 545px) {
+  .scene-tools, .scene-tray { height: 54px }
+  .scene-tools button, .scene-tray button { flex-basis: 44px }
 }

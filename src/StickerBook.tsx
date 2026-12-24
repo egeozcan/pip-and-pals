@@ -1,11 +1,20 @@
-import { useLayoutEffect, useRef } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, Play, Star, X } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Palette, ChevronLeft, ChevronRight, Play, Star, X } from 'lucide-react'
+import { StickerScene } from './StickerScene'
 import { asset } from './assets'
 import { games } from './catalog'
 import type { Game } from './kit'
 import './sticker-book.css'
 
-const pages = [
+const pages: { title: string; scene: string; ids: string[]; guide?: string }[] = [
+  { title: 'Treetop town', scene: 'snail-mail', guide: 'pip-post',
+    ids: ['owl-inn', 'snail-mail', 'beak-buffet', 'stamp-post', 'cuckoo-cottage'] },
+  { title: 'Market day', scene: 'snack-stack', guide: 'pip-chef',
+    ids: ['snack-stack', 'yak-salon', 'popcorn-pals', 'bag-detective', 'bunny-buns'] },
+  { title: 'Showtime', scene: 'cog-circus', guide: 'pip-show',
+    ids: ['magic-loom', 'pop-up-park', 'seal-scales', 'prism-party', 'cog-circus'] },
+  { title: 'Off we go', scene: 'duck-drain', guide: 'pip-pilot',
+    ids: ['duck-drain', 'comet-cars', 'fountain-fox', 'cuttle-club', 'crystal-forge'] },
   { title: 'Up in the sky', scene: 'kite-club',
     ids: ['kite-club', 'wind-riders', 'sparkle-sky', 'moon-wheels', 'space-builder', 'firefly-count'] },
   { title: 'Under the sea', scene: 'shell-chain',
@@ -52,7 +61,19 @@ type BookProps = {
 
 export function StickerBook({ page, turn, stars, close, open }: BookProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const { title, scene, ids } = pages[page]
+  const { title, scene, ids, guide } = pages[page]
+  const [editing, edit] = useState(false)
+  const origin = useRef<string | null>(null)
+  function decorate(selector: string) {
+    origin.current = selector
+    edit(true)
+  }
+  useLayoutEffect(() => {
+    if (!editing && origin.current) {
+      dialog.current?.querySelector<HTMLElement>(origin.current)?.focus({ preventScroll: true })
+      origin.current = null
+    }
+  }, [editing])
   const move = (offset: number) => turn((page + pages.length + offset) % pages.length)
 
   useLayoutEffect(() => {
@@ -65,39 +86,63 @@ export function StickerBook({ page, turn, stars, close, open }: BookProps) {
   }, [])
 
   return (
-    <dialog className="sticker-book" ref={dialog} aria-label="My sticker book" onCancel={close}
-      onClick={event => { if (event.target === event.currentTarget) close() }}
+    <dialog className="sticker-book" ref={dialog} aria-label="My sticker book"
+      onCancel={event => {
+        if (editing && event.cancelable) {
+          event.preventDefault()
+          edit(false)
+        } else close()
+      }}
+      onClick={event => { if (event.target === event.currentTarget) editing ? edit(false) : close() }}
       onKeyDown={event => {
+        if (editing) {
+          // Repeated native dialog cancellations can become non-cancelable.
+          // Handle Escape inside the editor so the book stays open.
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            edit(false)
+          }
+          return
+        }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault()
           move(event.key === 'ArrowLeft' ? -1 : 1)
         }
       }}>
       <div className="book-paper">
-        <header>
-          <BookOpen strokeWidth={2.6} />
-          <h2>My sticker book</h2>
-          <button className="raised" aria-label="Close sticker book" onClick={close}><X strokeWidth={3} /></button>
-        </header>
-        <div className="book-page" style={{ backgroundImage: `url("${asset('art/scenes/' + scene + '.webp')}")` }}>
-          {ids.map((id, slot) => {
-            const game = games.find(game => game.id === id)!
-            const earned = stars.has(id)
-            // Keep the focused button in the same position as the page turns.
-            return (
-              <button key={slot} data-sticker={id} aria-label={`Play ${game.title}${earned ? ', sticker earned' : ''}`}
-                onClick={() => open(game)}>
-                <Sticker key={id} id={id} earned={earned} />
-                <span className="sticker-name">{game.title}</span>
-              </button>
-            )
-          })}
-        </div>
-        <nav aria-label="Sticker pages">
-          <button aria-label="Previous page" onClick={() => move(-1)}><ChevronLeft strokeWidth={3} /></button>
-          <div aria-live="polite" aria-atomic="true">{title}<small>{page + 1} / {pages.length}</small></div>
-          <button aria-label="Next page" onClick={() => move(1)}><ChevronRight strokeWidth={3} /></button>
-        </nav>
+        {editing ? <StickerScene {...pages[page]} stars={stars} close={() => edit(false)} /> : <>
+          <header>
+            <button className="raised decorate" aria-label="Decorate this page"
+              onClick={() => decorate('.decorate')}><Palette strokeWidth={2.6} /></button>
+            <h2>My sticker book</h2>
+            <button className="raised" aria-label="Close sticker book" onClick={close}><X strokeWidth={3} /></button>
+          </header>
+          <div className="book-page" style={{ backgroundImage: `url("${asset('art/scenes/' + scene + '.webp')}")` }}>
+            {[...ids, ...(guide ? [guide] : [])].map((id, slot) => {
+              if (id === guide) return (
+                <button key={slot} className="pip-paint" onClick={() => decorate('.pip-paint')} aria-label="Make a sticker picture">
+                  <span className="sticker"><img alt="" src={asset(`art/stickers/${id}.webp`)} /><Palette /></span>
+                  <span className="sticker-name">Decorate!</span>
+                </button>
+              )
+              const game = games.find(game => game.id === id)!
+              const earned = stars.has(id)
+              // Keep the focused button in the same position as the page turns.
+              return (
+                <button key={slot} data-sticker={id} aria-label={`Play ${game.title}${earned ? ', sticker earned' : ''}`}
+                  onClick={() => open(game)}>
+                  <Sticker key={id} id={id} earned={earned} />
+                  <span className="sticker-name">{game.title}</span>
+                </button>
+              )
+            })}
+          </div>
+          <nav aria-label="Sticker pages">
+            <button aria-label="Previous page" onClick={() => move(-1)}><ChevronLeft strokeWidth={3} /></button>
+            <div aria-live="polite" aria-atomic="true">{title}<small>{page + 1} / {pages.length}</small></div>
+            <button aria-label="Next page" onClick={() => move(1)}><ChevronRight strokeWidth={3} /></button>
+          </nav>
+        </>}
       </div>
     </dialog>
   )

@@ -390,7 +390,7 @@ button.raised:active, .game-card:active, .game-done:enabled:active { transform: 
   .advance { height: 46px; font-size: 17px; padding-inline: 14px; gap: 6px }
   .board-slot { grid-area: 1 / 2 / span 2 }
   .board { min-width: 388px }
-  .board:has(.du-scene, .em-scene, .fj-scene) { min-width: 264px }
+  .board:has(.du-scene, .em-scene, .fj-scene, .gr-scene, .hb-scene) { min-width: 264px }
 }
 @media (max-width: 459px) and (orientation: landscape) {
   .room { width: calc(100% - 12px); grid-template-columns: 134px minmax(0, 1fr); column-gap: 6px }

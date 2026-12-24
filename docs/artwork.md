@@ -153,3 +153,57 @@ Top left: a cute smiling green baby crocodile with a strawberry in its mouth. To
 ### Wild wonders
 
 Top left: a cute cub lion with an orange mane wearing a small camera. Top center: a friendly mint green long-neck baby dinosaur with teal dots. Top right: a yellow baby giraffe with brown patches. Bottom left: a very fluffy round purple monster with two tiny yellow horns and big smiling eyes. Bottom center: a plump happy bumble bee with little blue wings and tiny feet. Bottom right: a cheerful white cloud raining on a bright yellow sunflower.
+
+## Games 61–80
+
+The five sets below use the same menu and painted play area prompts as games 41–60. Each pair of paragraphs supplies the subjects for those two prompts, in that order.
+
+### owl-inn, snack-stack, snail-mail, yak-salon
+
+Top left: two fluffy tawny baby owls with sleepy eyelids, one in a periwinkle nightcap, tucked snugly under a star quilt in a round lighted window in a tree trunk inn, brass wall switch, dreamy indigo twilight forest and glowing fireflies. Top right: short round smiling raccoon chef in white hat reaching around a delicious towering toasted sandwich with stacked rainbow layers of tomato, lettuce, cheese and cucumber. Sunlit mint-green gingham picnic kitchen. Bottom left: cute little golden snail postman with vermilion spiral shell, deep blue mail carrier cap, envelope tucked under arm, delivering a big golden key at a turquoise mailbox on sunny wildflower cottage lane. Bottom right: one shaggy creamy caramel baby yak, tiny horns, deep warm eyes, wavy bangs, a pink bow and two colorful rollers in the hair, comb, sparkles, bright turquoise cozy hair salon.
+
+Top left: evening forest with rich periwinkle gradient sky and tiny golden stars, very distant purple forest, branches in corners framing a wide blue clearing. Top right: pale green and white checkered kitchen table, a few basil leaves and tomato at the far corners, very faint fabric pattern. Bottom left: sunny garden lane, cream pathway and soft mint grass, cottage rooftops and blossoms in the outer corners. Bottom right: cozy turquoise hair salon, very subtle vertical wallpaper stripes, small colorful curlers, brushes and ribbons tucked in corners.
+
+### magic-loom, pop-up-park, seal-scales, popcorn-pals
+
+Top left: big friendly round mouse with big pink ears wearing a tiny purple waistcoat, sitting up on a richly patterned red and gold woven flying carpet, a ball of yarn rolling along, sailing over domed rooftops in an apricot and hot pink sunset. Top right: off-white open three dimensional pop-up book with a big red paper slide, folded trees and laughing orange squirrel popping up from the paper pages. Powder blue craft table. Bottom left: two happy chubby pale gray baby seals facing each other on a bright yellow perfectly level seesaw balanced on a rock. Turquoise sunny rocky northern seaside, splashes. Bottom right: one fluffy golden guinea pig wearing red blue 3D cinema glasses holding a huge red white striped popcorn tub, happy delighted look, buttery popcorn fluffy pieces popping upwards, red velvet theater curtains and golden lights.
+
+Top left: warm sunset over distant domes, mostly peach and pink sky with soft clouds and tiny gold stars, little rooftops in the far lower corners. Top right: light powder blue papercraft table viewed from directly above, curled paper scraps, tape roll and pencils at the corners. Bottom left: tranquil bright cool shallow sea, ice blue sky above, low rocks framing bottom corners and gentle ripple streaks. Bottom right: warm lively theater with rich scarlet curtains only at very far sides, illuminated light peach stage with gold trim at edges, rows of glowing bulbs along the top.
+
+### prism-party, beak-buffet, cog-circus, bag-detective
+
+Top left: one big furry smiling moth with feathery antennae and glowing rainbow wings, in overlapping pools of red, green and blue light on a dreamy dark indigo midsummer night garden with sparkles. Top right: a teal and green hummingbird hovering with its long beak at a large pink trumpet flower and a smiling yellow duckling peeking out of the pond. Lush tropical lagoon. Bottom left: adorable round blue-gray circus seal in a tiny red cap balancing one big shiny brass cogwheel on its nose, little colorful cogs, warm striped circus big top and bunting. Bottom right: an adorable brown otter detective with tiny plaid cap examining a coral red spotting suitcase full of toys with a magnifying glass in a mint green train station luggage office.
+
+Top left: deep blue midnight garden with glowing magical sparks and tiny pastel wildflowers in the bottom corners, smooth dark navy center with no stars. Top right: warm tropical lagoon with open pale blue space and subtle ripples, big green leaves and pink flowers at very edges. Bottom left: buttercream circus big top interior lit by soft beams, striped awning and a few small brass cogs tucked in corners. Bottom right: sunny mint green train station parcel office with only traces of wood panel and leather suitcases at margins, smooth pale jade wall in middle.
+
+### stamp-post, bunny-buns, duck-drain, cuckoo-cottage
+
+Top left: an adorable plump navy blue and white swallow in mail carrier cap holding up a large charming postcard of a hand stamped daisy with a small red heart stamp on the corner, wooden sunny garden art desk with ink pad and rubber stamp. Top right: fluffy white bunny in apricot baker's apron with flour on nose proudly showing off a golden brown bread roll in the shape of a smiling bear face, glowing cozy bakery. Bottom left: a big glossy smiling yellow rubber duck in a sparkling splash of water, zooming down a bright turquoise spiral water slide with a pink rim. Sunny pastel water park with a few bubbles and palm leaves. Bottom right: a baby blue cuckoo bird with open wings popping from the little red roof doors of a carved honey colored alpine wooden cuckoo clock with a star pendulum, clock dial has dots and clock hands only, no numbers. Sunlit soft green background.
+
+Top left: straight down onto pale honey wood porch desk with tiny daisies and envelopes in the corners, specks of ink. Top right: warm baking table with a warm apricot wall in back, little jars, eggs and baking items in very far corners only. Bottom left: aqua blue sunny splash park with very subtle pale tiles and a few translucent bubbles near edges, sparkling clear smooth gradient open center. Bottom right: sunlit clockmaker's workshop with mountain scenery barely visible in topmost corners, golden blonde pine panels with a few very subtle wood knots and little carved evergreen sprigs at edges.
+
+### comet-cars, fountain-fox, cuttle-club, crystal-forge
+
+Top left: little mint-green alien with two bobble antennae racing a big flame orange and yellow toy car along a curving luminous cyan race track in a deep violet starry outer space sky with tiny ringed planets, comet trails. Top right: delightful red-orange fox cub with white cheeks reaches to touch one shiny rainbow beach ball floating atop a powerful bright blue vertical fountain water jet. Garden court with flowers, golden sunshine and splashes. Bottom left: a single big baby cuttlefish with bright pink rounded body, yellow and aqua spots, big shiny eyes, tiny curling tentacles and frills, hiding beside matching spotted coral in a luminous turquoise reef with bubbles. Bottom right: large friendly orange baby dragon cuddling a split rock with luminous violet amethyst crystals growing inside it. Tiny dark horns, little gold wings, peach sky and glowing warm volcanic island in the distance.
+
+Top left: luminous deep indigo space with violet nebula fading at edges, one far distant ringed planet in upper right, little stars at edges only. Top right: royal garden courtyard, bright azure sky fading to white at horizon and pale peach stone floor at bottom, flowering rose bushes and topiaries at edges. Bottom left: beautiful clear sunlit undersea lagoon of pale turquoise, waving plants and bits of pink and orange spotted coral at corners only. Bottom right: fantastical warm volcanic island at sunset, broad smooth soft peach sky and mauve rock work surface filling lower third, distant volcano on horizon on left and a few small amethyst crystals in far bottom corners.
+
+## Four more sticker pages
+
+These four sheets continue the transparent sticker prompt above. The first five stickers on each sheet belong to the games on that page. The sixth shows Pip dressed for the occasion. The four costumes are available to decorate pictures from the start.
+
+### Treetop town
+
+Top left: a fluffy tan baby owl wearing a blue starry nightcap. Top center: a happy yellow snail mailman with red spiral shell carrying a little gold key. Top right: a mint green hummingbird with a long slender beak and pink belly sipping from a trumpet flower. Bottom left: a cheerful blue and white swallow carrying a daisy postcard with a red heart stamp. Bottom center: a blue baby bird popping from a sweet wooden cuckoo clock with a red roof and a star pendant, no numbers. Bottom right: one adorable orange fox cub with white cheeks and huge fluffy white tipped tail wearing a blue mail carrier cap, holding an envelope.
+
+### Market day
+
+Top left: a tall triangular toasted sandwich with layers of tomato cheese cucumber and lettuce and a happy face. Top center: a shaggy creamy caramel baby yak with tiny horns, a big pink bow and curly bangs. Top right: a golden guinea pig wearing red blue cinema glasses holding a tub of buttery popcorn. Bottom left: a baby otter detective with plaid cap holding up a magnifying glass in front of one eye. Bottom center: a white bunny in baker apron holding a brown bear shaped bun. Bottom right: one adorable orange fox cub with white cheeks and huge fluffy white tipped tail in a white chef hat holding a wooden spoon.
+
+### Showtime
+
+Top left: a little gray mouse with big pink ears sitting on a red and gold flying carpet. Top center: a paper pop up book with playground slide, green folded trees and little squirrel emerging. Top right: two round fluffy baby seals on a yellow seesaw. Bottom left: a magical furry moth with beautiful glowing rainbow wings, big fluffy antennae, big bright black eyes, pink cheeks. Bottom center: a smiling blue baby circus seal in a red cap balancing one big brass gear on its nose. Bottom right: one adorable orange fox cub with white cheeks and huge fluffy white tipped tail, purple magician top hat and star wand.
+
+### Off we go
+
+Top left: a yellow rubber duck in a spiral turquoise slide covered in water splashes. Top center: a mint green alien with two bobble antennae racing an orange toy car. Top right: a little orange fox balancing a blue water jet with a colorful beach ball at the top. Bottom left: a baby cuttlefish with bright pink rounded body, yellow and aqua spots, curling tentacles. Bottom center: a little winged orange dragon hugging a huge purple crystal geode. Bottom right: one adorable orange fox cub with white cheeks and huge fluffy white tipped tail wearing a leather pilot cap, teal goggles on forehead and flowing red scarf.

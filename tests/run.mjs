@@ -13,6 +13,8 @@ try {
   await import('./dune.mjs')
   await import('./ember.mjs')
   await import('./fjord.mjs')
+  await import('./grove.mjs')
+  await import('./harbor.mjs')
 } finally {
   await server.close()
 }

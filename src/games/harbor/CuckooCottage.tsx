@@ -1,0 +1,253 @@
+import { useState } from 'react'
+import { RotateCw, RotateCcw } from 'lucide-react'
+import { Art, type GameProps } from '../../kit'
+import { Scene, Tile, Dock, Hand, Tick, Face, pos, seq, dyes } from './shared'
+const orders = [
+  [1, 3, 2],
+  [2, 4, 1],
+  [3, 2, 5],
+]
+function Chick({ hue, left = hue, right = hue }: { hue: number; left?: number; right?: number }) {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden className="hb-pop">
+      <g strokeWidth="2" stroke="#674059" strokeLinejoin="round">
+        <path d="M25 14Q13 -1 28 8Q39 -3 35 13" fill={dyes[hue]} />
+        <rect x="10" y="12" width="40" height="41" rx="18" fill={dyes[hue]} />
+        {[left, right].map((c, i) => (
+          <g key={i} transform={i ? 'translate(60) scale(-1 1)' : ''}>
+            <path d={c % 2 ? 'M14 31Q6 28 2 17Q-1 48 16 42Z' : 'M14 31C-4 24 1 49 15 43Z'} fill={dyes[c]} />
+            <path d="M20 50l-5 5h10" stroke="#cf752b" strokeLinecap="round" />
+          </g>
+        ))}
+        <ellipse cx="30" cy="43" rx="12" ry="7" stroke="none" fill="#fff1d2" />
+        {hue % 2 ? (
+          <path d="M23 41h14m-12 4h10" />
+        ) : (
+          <>
+            <circle cx="26" cy="43" r="1.8" />
+            <circle cx="34" cy="43" r="1.8" />
+          </>
+        )}
+      </g>
+      <Face x={30} y={26} s={0.88} />
+      <path d="M24 28H36L30 35Z" fill="#ffb61d" stroke="#95442e" strokeWidth="1.3" />
+    </svg>
+  )
+}
+function Dial({ hour }: { hour: number }) {
+  return (
+    <svg viewBox="-50 -50 100 100" className="hb-shade" aria-hidden>
+      <circle r="47" fill="#ffda86" stroke="#924129" strokeWidth="5" />
+      <circle r="42" stroke="#cf7f31" strokeWidth="2" fill="#fff9df" />
+      {seq(12).map((i) => (
+        <text
+          key={i}
+          y={4 - Math.cos((i * Math.PI) / 6) * 34}
+          x={Math.sin((i * Math.PI) / 6) * 34}
+          textAnchor="middle"
+          fontSize="13"
+          fill={i === hour ? '#cf3850' : '#433557'}
+        >
+          {i || 12}
+        </text>
+      ))}
+      <path d="M0 0V-26" stroke="#493758" strokeWidth="4" strokeLinecap="round" />
+      <path
+        d="M0 0V-15H-4L0 -23L4 -15H0"
+        fill="#f36563"
+        stroke="#c53d48"
+        strokeWidth="4"
+        strokeLinejoin="round"
+        style={{ transform: 'rotate(' + hour * 30 + 'deg)', transition: 'transform .43s' }}
+      />
+      <circle r="4" fill="#f9ba32" stroke="#974525" />
+    </svg>
+  )
+}
+export function CuckooCottage({ round, win }: GameProps) {
+  const n = round % 3
+  const goals = orders[n]
+  const [hour, turn] = useState(0)
+  const [out, hatch] = useState(false)
+  const [families, keep] = useState<number[]>([])
+  const [hue, dye] = useState(-1)
+  const [open, toggle] = useState<number[]>([])
+  const [miss, mistake] = useState(0)
+  const stage = families.length
+  const goal = goals[stage]
+  const palette = [0, 1].map((i) => (stage * 2 + i + n * 2) % 6)
+  const active = seq(3).filter((i) => open.includes(i))
+  // Recompute in door order so closing a family removes only its own beads.
+  const beads = active.flatMap((i) => seq(goals[i]).map(() => families[i]))
+  return (
+    <Scene id="cuckoo-cottage">
+      <div className="hb-cottage" style={pos(50, 42, 90, 70)} />
+      {stage === 3 ? (
+        <>
+          {goals.map((v, i) => (
+            <button
+              key={i}
+              aria-label={'Door ' + (i + 1)}
+              className="hb-card"
+              aria-pressed={open.includes(i)}
+              style={pos(20 + 30 * i, 20, 27, 23)}
+              onClick={() => toggle(open.includes(i) ? open.filter((j) => j !== i) : [...open, i])}
+            >
+              {seq(v).map((j) => (
+                <span
+                  key={j}
+                  style={pos(
+                    50 + 31 * ((j % 3) - (Math.min(v - j + (j % 3), 3) - 1) / 2),
+                    v <= 3 ? 50 : j < 3 ? 27 : 73,
+                    34,
+                    41,
+                  )}
+                >
+                  {open.includes(i) ? (
+                    <Chick hue={families[i]} />
+                  ) : (
+                    <span
+                      style={{
+                        ...pos(50, 50, 78),
+                        background: dyes[families[i]],
+                        borderRadius: '50%',
+                        border: '.7cqmin solid #905636',
+                      }}
+                    />
+                  )}
+                </span>
+              ))}
+              {active.length < 2 && seq(3).find((k) => !active.includes(k)) === i && <Hand />}
+            </button>
+          ))}
+          <span style={{ ...pos(50, 47, 10, 34 + beads.length * 0.65), background: '#ffbd39' }} />
+          <span className="hb-card" style={pos(50, 45, 56, 22)}>
+            {seq(10).map((i) => (
+              <span
+                key={i}
+                style={{
+                  ...pos(14 + (i % 5) * 18, i < 5 ? 28 : 72, 14, 36),
+                  borderRadius: '50%',
+                  border: '.6cqmin solid #97503d',
+                  background: i < beads.length ? dyes[beads[i]] : '#e0d3bd',
+                }}
+              >
+                {beads[i] % 2 === 1 && <span style={{ ...pos(50, 50, 85, 23), background: 'white' }} />}
+              </span>
+            ))}
+          </span>
+          <span
+            className="hb-card hb-count hb-bob"
+            style={{ ...pos(50, 63 + beads.length * 0.37, 21), borderRadius: '50%', background: '#ffca41' }}
+          >
+            {beads.length}
+          </span>
+          {active.length >= 2 && (
+            <span style={pos(79, 65, 21)}>
+              <Chick hue={1} left={families[active[0]]} right={families[active[1]]} />
+              <span
+                style={{ ...pos(50, 90, 89, 32), background: '#fff4c2', borderRadius: '0 0 9cqmin 9cqmin' }}
+              />
+            </span>
+          )}
+          <Dock>
+            <Tile name="Ring bell" disabled={active.length < 2} hint go act={win}>
+              <Art name="bell" />
+            </Tile>
+          </Dock>
+        </>
+      ) : (
+        <>
+          <button
+            className="hb-card"
+            aria-label={'Hatch ' + goal}
+            disabled={out}
+            style={pos(50, 18, 77, 24)}
+            onClick={() => (hour === goal ? hatch(true) : mistake(miss + 1))}
+          >
+            {seq(Math.max(goal, hour)).map((i) => (
+              <span key={i} style={{ height: '15cqmin', width: '14cqmin', position: 'relative' }}>
+                {out ? (
+                  <Chick hue={hue < 0 ? palette[0] : hue} />
+                ) : (
+                  <span
+                    style={{
+                      ...pos(50, 50, 77, 88),
+                      borderRadius: '55% 55% 52% 52% / 65% 65% 38% 38%',
+                      border:
+                        '.9cqmin ' +
+                        (i >= goal ? 'solid #d63149' : i < hour ? 'solid #a2672a' : 'dashed #86422d'),
+                      background:
+                        i < hour
+                          ? 'radial-gradient(#9b5b28 14%,transparent 17%) 0 0/4cqmin 4cqmin #ffc658'
+                          : '#e0dbcc',
+                    }}
+                  />
+                )}
+              </span>
+            ))}
+            {hour === goal && !out && (
+              <>
+                <Tick />
+                <Hand />
+              </>
+            )}
+          </button>
+          {[-1, 1].map((d) => (
+            <span
+              key={d}
+              className="hb-shutter"
+              style={{ ...pos(50 + d * (out ? 42 : 36), 18, 7, 23), rotate: (out ? d * 11 : 0) + 'deg' }}
+            />
+          ))}
+          <span
+            key={miss}
+            className={miss ? 'hb-shake' : ''}
+            style={pos(50, 54, 46)}
+            role="img"
+            aria-label={'Hour ' + (hour || 12)}
+          >
+            <Dial hour={hour} />
+          </span>
+          <Dock>
+            {out ? (
+              <>
+                {palette.map((v, i) => (
+                  <Tile
+                    key={i}
+                    name={'Feathers ' + (i + 1)}
+                    selected={hue === v}
+                    hint={!i && hue < 0}
+                    act={() => dye(v)}
+                  >
+                    <Chick hue={v} />
+                  </Tile>
+                ))}
+                <Tile
+                  go
+                  name="Tuck in"
+                  disabled={hue < 0}
+                  hint
+                  act={() => {
+                    keep([...families, hue])
+                    hatch(false)
+                    dye(-1)
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Tile name="Rewind" disabled={hour === 0} act={() => turn(hour - 1)} hint={hour > goal}>
+                  <RotateCcw />
+                </Tile>
+                <Tile name="Wind" disabled={hour === 5} act={() => turn(hour + 1)} hint={hour < goal}>
+                  <RotateCw />
+                </Tile>
+              </>
+            )}
+          </Dock>
+        </>
+      )}
+    </Scene>
+  )
+}

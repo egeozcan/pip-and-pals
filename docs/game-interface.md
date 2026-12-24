@@ -18,3 +18,7 @@ export function Example({ round, win }: GameProps) {
 4. Scope styling to the board. The white frame uses container queries and clips overflow. Check narrow screens and short landscape screens with touch and keyboard. Keep the task clear without relying on motion, reading or sound.
 5. Call `win()` once the child finishes. The frame disables board input, saves the star and leaves the finished scene in view. After 1.1 seconds it offers the next round. Both replay and next round remount the game, so clean up timers and listeners on unmount.
 6. Add a win path to the appropriate Playwright script in [tests](../tests). Cover a retry, replay, several rounds and any variable assets. When changing the size of the collection, update menu count assertions and documentation too.
+
+## Sticker pages
+
+Each page has six spaces for games or five games and a costumed Pip. Give each page a distinct, stable scene slug. [StickerScene.tsx](../src/StickerScene.tsx) uses that slug to save the child's picture even if the page order changes. The tray gives priority to stickers earned on that page, then includes a costume and recent favorites. Each earned sticker can always be used on its own page.
