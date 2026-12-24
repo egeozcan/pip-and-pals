@@ -1,0 +1,60 @@
+@import './puzzles.css';
+@import './create.css';
+@import './numbers.css';
+@import './explore.css';
+
+.bl-board {
+  position: relative;
+  height: clamp(418px, 62cqw, 560px);
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  background-color: #b6ecff;
+  color: var(--ink);
+  --lift: drop-shadow(0 5px 3px #1f446429);
+  --sky: linear-gradient(#85d6ff, #cefbff 65%);
+}
+.bl-board button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bl-board img, .bl-board svg { pointer-events: none; }
+.bl-board button:focus-visible { z-index: 3; outline: 4px solid #0054ab; box-shadow: 0 0 0 7px white; }
+.bl-board button:active:not(:disabled) { scale: .96; }
+.bl-sky, .bl-stars, .bl-hills, .bl-sparkle {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.bl-sky, .bl-stars, .bl-hills { z-index: -1; }
+.bl-stars i { position: absolute; background: #fffed1; aspect-ratio: 1; border-radius: 50%; opacity: .8; }
+.bl-stars i:nth-child(3n) { animation: bl-twinkle 2s alternate infinite; }
+.bl-sky img { position: absolute; filter: brightness(1.05); }
+.bl-sky img:first-child { top: 3%; left: -3%; }
+.bl-sky img:nth-child(2) { right: 3%; top: 4%; }
+.bl-sky img:last-child { right: 10%; top: 12%; }
+.bl-hills { height: 62%; top: auto; }
+.bl-sparkle img { position: absolute; max-width: 35%; left: -7%; top: -34%; animation: bl-pop .48s both; }
+.bl-sparkle img:last-child { left: auto; top: -18%; right: -9%; }
+.bl-pop { animation: bl-pop .45s both; }
+.bl-bob { animation: bl-bob 1s infinite alternate ease-in-out; }
+.bl-wiggle { animation: bl-wiggle .6s both; }
+.bl-hint { animation: bl-hint 1.25s infinite ease-in-out; filter: drop-shadow(0 0 8px #fff906); }
+:where(.bl-row) { display: flex; align-items: center; justify-content: center; }
+@keyframes bl-bob { to { translate: 0 -7px; } }
+@keyframes bl-twinkle { to { opacity: .32; scale: .6; } }
+@keyframes bl-pop { 0% { scale: .45; } 55% { scale: 1.14; } 83% { scale: .97; } 100% { scale: 1; } }
+@keyframes bl-wiggle { 20%,60% { rotate: 6deg; } 40%,80% { rotate: -6deg; } }
+@keyframes bl-hint { 50% { translate: 0 -9px; scale: 1.06; } }
+
+/* Pulse the light around an answer. Keep the tap target still. */
+button.bl-hint, button.bl-bob { animation: bl-light 1.3s infinite ease-in-out; }
+button.bl-bob > :first-child { animation: bl-bob 1s infinite alternate ease-in-out; }
+@keyframes bl-light {
+  0%, 100% { filter: drop-shadow(0 0 3px #fff906); }
+  50% { filter: drop-shadow(0 0 12px #fff906) brightness(1.05); }
+}
+@media (min-width: 460px) and (max-height: 450px) and (orientation: landscape) {
+  .bl-tabs button, .bl-meadow .bl-flower { min-width: 62px; }
+  .bl-towers button::after { content: ''; position: absolute; inset: 0 0 -28px; }
+}

@@ -1,0 +1,69 @@
+.bl-board.bl-space { background: radial-gradient(ellipse at bottom, #b680ec, #464992 52%, #282955); }
+.bl-planet { position: absolute; top: 6%; right: 6%; }
+.bl-satellite { position: absolute; top: 19%; left: 8%; rotate: -10deg; }
+.bl-tray { position: absolute; inset: auto 0 0; height: 28%; gap: clamp(8px, 3cqw, 32px); background: #d3deff; border-top: 6px solid #fff9; }
+.bl-tray button, .bl-tabs button { background: white; box-shadow: 0 6px #9caacd; border-radius: 22%; width: min(27%, clamp(93px, 13.5cqw, 124px)); aspect-ratio: 1; padding: 1%; }
+.bl-tray button > svg, .bl-cabin svg { display: block; width: 100%; }
+.bl-tray .bl-fire-button { color: white; background: #039a83; box-shadow: 0 6px #01695e; border-radius: 40px; width: min(50%, 198px); height: 68%; }
+.bl-fire-button > svg { max-width: 24%; }
+.bl-pad { position: absolute; width: min(68%, 366px); height: 5%; top: 66%; left: 50%; translate: -50%; border-radius: 30px; background: #c9dbff; box-shadow: 0 10px #6b739f; }
+.bl-ship { position: absolute; height: 62%; aspect-ratio: 160/253; top: 6%; left: 50%; translate: -50% 0; filter: var(--lift); }
+.bl-ship button { width: 100%; height: 30%; border-radius: 50%; display: flex; }
+.bl-ship button:first-child { height: 26.5%; }
+.bl-ship button:nth-child(2) { height: 43.5%; }
+.bl-ship button > span:not(.bl-outline), .bl-ship button svg { width: 100%; display: block; }
+.bl-ship button[aria-pressed=true]:enabled { filter: drop-shadow(0 0 10px #fff9a1); }
+.bl-cabin { display: block; width: 100%; position: relative; }
+.bl-cabin img { position: absolute; left: 30%; top: 28%; }
+.bl-outline { border: 3px dashed #e6ecff9c; background: #d9e3ff22; width: 64%; height: 96%; color: #fff378; display: flex; align-items: center; }
+.bl-part-2 { width: 55%; border-radius: 80% 80% 10px 10px; }
+.bl-part-0 { width: 94%; border-radius: 40px 40px 15px 15px; }
+.bl-ship button[aria-pressed=true] .bl-outline { border-color: #fff378; background: #fff37824; }
+.bl-jet { position: absolute; top: 88%; left: 25%; rotate: 180deg; z-index: -1; }
+.bl-ship.bl-launch { animation: bl-launch 1.1s both ease-in; }
+@keyframes bl-launch {
+  12% { rotate: 3deg; }
+  24% { rotate: -3deg; }
+  55% { translate: -50% -128%; scale: .68; }
+  56% { translate: -170% -128%; scale: .42; }
+  57% { translate: -170% 40%; rotate: 50deg; scale: .42; }
+  100% { translate: -50% 0; rotate: 50deg; scale: .65; }
+}
+.bl-in-orbit .bl-planet { scale: 1.24; top: 8%; }
+.bl-space-clouds { position: absolute; width: 120%; left: -10%; top: 34%; height: 48%; display: flex; justify-content: space-between; }
+.bl-space-clouds img { max-width: 39%; opacity: .8; }
+
+.bl-board.bl-party { background: repeating-linear-gradient(90deg, #f8b8cf 0 8%, #ffcadb 8% 16%); }
+.bl-party .bl-tray { background: #ffe4ad; }
+.bl-party .bl-tray button, .bl-tabs button { box-shadow: 0 5px #de96a3; }
+.bl-mirror { position: absolute; left: 57%; translate: -50%; top: 5%; height: 62%; width: min(71%, 370px); border-radius: 46% 46% 15% 15%; background: linear-gradient(120deg, #aae7fc, #e1fbff 45%, #bee6ff 46%); border: 8px solid white; box-shadow: 0 8px #db96a4; }
+.bl-model { width: min(84%, 222px); position: absolute; left: 50%; top: 57%; translate: -50% -50%; }
+.bl-panda { position: relative; display: block; aspect-ratio: 1; width: 100%; filter: var(--lift); }
+.bl-panda > img { display: block; }
+.bl-panda > span { position: absolute; display: block; aspect-ratio: 1; }
+.bl-acc-0 { width: 57%; top: -25%; left: 21.5%; }
+.bl-acc-1 { width: 73%; top: 19%; left: 13.5%; }
+.bl-acc-2 { width: 37%; bottom: -18%; left: 31.5%; }
+.bl-photo .bl-model { scale: .88; }
+.bl-tabs { position: absolute; display: flex; flex-direction: column; left: 4%; top: 0; height: 72%; justify-content: center; gap: 14px; }
+.bl-tabs button { width: clamp(48px, 14cqw, 84px); padding: 4px; }
+.bl-tabs button[aria-pressed=true] { outline: 4px solid #9546c3; }
+.bl-tabs .lucide { position: absolute; top: -5px; right: -5px; background: #00967a; color: white; border-radius: 50%; padding: 2px; }
+.bl-mirror.bl-photo { border-radius: 8%; rotate: 4deg; box-shadow: 0 0 0 6px white, 0 12px 0 #db96a4; }
+.bl-party-prop { position: absolute; left: 1%; top: 8%; }
+.bl-party-prop.bl-prop-3 { top: -10%; left: 33%; }
+.bl-guest { position: absolute; bottom: -5%; right: -5%; }
+.bl-camera { color: #974d79; }
+.bl-little-model { width: 69%; margin-top: 11%; }
+.bl-pose-button > img { position: absolute; right: -4%; top: 3%; }
+.bl-pose-bow { animation: bl-bow 1s both; }
+.bl-pose-jump { animation: bl-hint .5s infinite; }
+.bl-pose-tilt { rotate: 18deg; }
+.bl-pose-rabbit { rotate: -9deg; }
+.bl-pose-float { animation: bl-bob .6s infinite alternate; }
+.bl-pose-shimmy { animation: bl-wiggle .6s infinite; }
+@keyframes bl-bow { 50%, 75% { transform: translateY(10%) scaleY(.81); rotate: -12deg; } }
+@container (max-width: 360px) {
+  .bl-mirror { left: 60%; }
+  .bl-tabs { left: 3%; }
+}

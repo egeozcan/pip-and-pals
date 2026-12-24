@@ -1,0 +1,306 @@
+import { asset } from './assets'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  ArrowRight, ChevronUp, Compass, Dices, House, LayoutGrid, Palette,
+  Play, Puzzle, RotateCcw, Star, Volume2, VolumeX,
+} from 'lucide-react'
+import './styles.css'
+import { games } from './catalog'
+import type { Game } from './kit'
+import { Confetti, Scenery } from './scenery'
+import { play, silence, speak, stopHint } from './sounds'
+
+const filters = ['All games', 'Puzzles', 'Create', 'Numbers', 'Explore'] as const
+type Filter = typeof filters[number]
+const icons = { 'All games': LayoutGrid, Puzzles: Puzzle, Create: Palette, Numbers, Explore: Compass }
+
+function Numbers() {
+  return <span aria-hidden="true" className="numbers-icon">123</span>
+}
+
+function read(key: string) {
+  try { return localStorage.getItem('pip.' + key) } catch { return null }
+}
+
+function save(key: string, value: string) {
+  try { localStorage.setItem('pip.' + key, value) } catch { /* Private browsing can be memory-only. */ }
+}
+
+function loadStars() {
+  const saved = read('stars')?.split(',') ?? []
+  return new Set(games.filter(g => saved.includes(g.id)).map(g => g.id))
+}
+
+function currentGame() {
+  return games.find(g => location.hash === '#/' + g.id)
+}
+
+function Brand() {
+  return (
+    <div className="brand" role="img" aria-label="Pip and Pals">
+      <img src={asset('fox.svg')} alt="" width="68" height="61" />
+      <div aria-hidden="true"><span>Pip</span> <b>&amp;</b> Pals</div>
+    </div>
+  )
+}
+
+function Sunburst() {
+  return (
+    <svg viewBox="0 0 42 46" fill="none" strokeLinecap="round" strokeWidth="7" stroke="#ffb430" aria-hidden="true">
+      <path d="M37 15L28 4M26 27L6 19M23 39L11 42" />
+    </svg>
+  )
+}
+
+type MenuProps = {
+  stars: Set<string>
+  filter: Filter
+  setFilter: (filter: Filter) => void
+  open: (game: Game) => void
+  sound: React.ReactNode
+}
+
+function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
+  const visible = games.filter(g => filter === 'All games' || filter === g.category)
+  const surprise = () => {
+    const unplayed = visible.filter(g => !stars.has(g.id))
+    const pool = unplayed.length ? unplayed : visible
+    open(pool[Math.floor(Math.random() * pool.length)])
+  }
+  return (
+    <main className="menu">
+      <header className="menu-top">
+        <Brand />
+        <div className="menu-actions">
+          <div className="star-count raised" aria-label={stars.size + ' of ' + games.length + ' stars earned'} role="status">
+            <Star size={30} fill="#ffce3d" color="#f4a81f" strokeWidth={2.2} />
+            <strong>{stars.size}</strong><span> / {games.length}</span>
+          </div>
+          {sound}
+        </div>
+      </header>
+      <h1 className="invitation"><Sunburst />Pick a game!<Sunburst /></h1>
+      <div className="choices">
+        <nav className="filters" aria-label="Game categories">
+          {filters.map(name => {
+            const Icon = icons[name]
+            return (
+              <button key={name} data-category={name} className="filter raised"
+                aria-label={name} aria-pressed={name === filter} onClick={() => setFilter(name)}>
+                <Icon size={23} strokeWidth={2.7} />{name === 'All games' ? <span>All<span className="full-label"> games</span></span> : name}
+              </button>
+            )
+          })}
+        </nav>
+        <button className="surprise raised" onClick={surprise} aria-label="Surprise me">
+          <Dices size={26} strokeWidth={2.6} /><span>Surprise me!</span>
+        </button>
+      </div>
+      <section className="games" key={filter} aria-label={filter}>
+        {visible.map((game, i) => {
+          const finished = stars.has(game.id)
+          return (
+            <button key={game.id} data-game={game.id} aria-label={game.title}
+              data-category={game.category} onClick={() => open(game)} className="game-card">
+              <span className="artwork">
+                <img alt="" src={asset(`art/${game.id}.webp`)} width="760" height="502"
+                  loading={i < 8 ? 'eager' : 'lazy'} draggable={false} />
+                {finished && <span className="earned" title="Star earned">
+                  <Star fill="#ffce3d" color="#f4a81f" size={28} strokeWidth={2}/>
+                </span>}
+              </span>
+              <span className="card-title">{game.title}
+                <span className="play-dot"><Play fill="currentColor" size={17} strokeWidth={3} /></span>
+              </span>
+            </button>
+          )
+        })}
+      </section>
+      <footer>
+        <button className="back-top" onClick={() => { window.scrollTo(0, 0); document.querySelector<HTMLElement>('.filters [aria-pressed=true]')?.focus({ preventScroll: true }) }}>
+          <ChevronUp strokeWidth={3} /> Back to top
+        </button>
+      </footer>
+    </main>
+  )
+}
+
+// On a short landscape screen there is no spare room below the board.
+// Scale its actual content height so a drawing gesture can never trap a
+// player above the controls. Container units still use the natural width.
+function Board({ won, children }: { won: boolean; children: React.ReactNode }) {
+  const board = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = board.current!
+    const slot = element.parentElement!
+    const resize = () => {
+      const ratio = Math.min(1, slot.clientHeight / element.offsetHeight, slot.clientWidth / element.offsetWidth)
+      element.style.setProperty('--fit', String(ratio))
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    observer.observe(slot)
+    resize()
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div className="board-slot">
+      <div className="board" ref={board} inert={won}>{children}</div>
+    </div>
+  )
+}
+
+type RoomProps = {
+  game: Game
+  earn: (id: string) => void
+  exit: () => void
+  sound: React.ReactNode
+  muted: boolean
+}
+
+function Room({ game, earn, exit, sound, muted }: RoomProps) {
+  const [round, setRound] = useState(0)
+  const [attempt, setAttempt] = useState(0)
+  const [won, setWon] = useState(false)
+  const [showReward, setShowReward] = useState(false)
+  const title = useRef<HTMLHeadingElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const win = useCallback(() => setWon(true), [])
+
+  useEffect(() => () => silence(), [])
+
+
+  function restart(advance: boolean) {
+    setShowReward(false)
+    setWon(false)
+    silence()
+    if (advance) setRound(r => r + 1)
+    setAttempt(a => a + 1)
+  }
+
+  useLayoutEffect(() => {
+    title.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [attempt])
+
+  useEffect(() => {
+    if (!won) return
+    stopHint()
+    earn(game.id)
+    const timer = window.setTimeout(() => setShowReward(true), 1100)
+    return () => clearTimeout(timer)
+  }, [won, earn, game.id])
+
+  useEffect(() => {
+    if (!showReward) return
+    if (!muted) play('win')
+    next.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [showReward])
+
+  return (
+    <main className="room" data-category={game.category}>
+      <header className="room-top">
+        <button className="raised round-button home" onClick={exit} aria-label="Home">
+          <House size={28} strokeWidth={2.7} />
+        </button>
+        <h1 ref={title} tabIndex={-1}>{game.title}</h1>
+        <div className="room-actions">
+          <button className="raised round-button" onClick={() => restart(false)} aria-label={showReward ? 'Play again' : 'Restart'}>
+            <RotateCcw size={25} strokeWidth={2.7} />
+          </button>
+          {sound}
+        </div>
+      </header>
+      <div className="guide" aria-live="polite">
+        {showReward ? (
+          <div className="reward">
+            <span><Star fill="#ffce3d" color="#e99816" size={35} />Great job!</span>
+            <button className="advance raised" aria-label="Next round" ref={next} onClick={() => restart(true)}>
+              Next round <ArrowRight size={25} strokeWidth={3.5} />
+            </button>
+          </div>
+        ) : muted || won ? <p>{game.hint}</p> : (
+          <button className="spoken-hint" onClick={() => speak(game.id)} aria-label={'Hear hint. ' + game.hint}>
+            <Volume2 size={21} strokeWidth={2.6} />{game.hint}
+          </button>
+        )}
+      </div>
+      <Board won={won}>
+        <game.Play key={attempt} round={round} win={win} />
+      </Board>
+      {showReward && <Confetti />}
+    </main>
+  )
+}
+
+export default function App() {
+  const [game, setGame] = useState(currentGame)
+  const [filter, setFilter] = useState<Filter>('All games')
+  const [muted, setMuted] = useState(() => read('muted') === 'yes')
+  const [stars, setStars] = useState(loadStars)
+  const returnTo = useRef<{ y: number; target: string } | null>(null)
+
+  useEffect(() => {
+    history.scrollRestoration = 'manual'
+    function navigate() { setGame(currentGame()) }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  useLayoutEffect(() => {
+    document.title = game ? game.title + ' · Pip & Pals' : 'Pip & Pals'
+    if (game || !returnTo.current) return
+    const { target, y } = returnTo.current
+    window.scrollTo(0, y)
+    document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
+  }, [game])
+
+  const earn = useCallback((id: string) => {
+    setStars(previous => previous.has(id) ? previous : new Set([...previous, id]))
+  }, [])
+
+  useEffect(() => { save('stars', [...stars].join(',')) }, [stars])
+
+  function open(selected: Game) {
+    const active = document.activeElement as HTMLElement
+    const target = active.closest('.surprise') ? '.surprise' : `[data-game="${selected.id}"]`
+    returnTo.current = { y: window.scrollY, target }
+    history.pushState({ fromMenu: true }, '', '#/' + selected.id)
+    if (!muted) speak(selected.id)
+    setGame(selected)
+  }
+
+  function exit() {
+    if (history.state?.fromMenu) history.back()
+    else {
+      history.replaceState(null, '', location.pathname + location.search)
+      setGame(undefined)
+    }
+  }
+
+  function toggle() {
+    if (muted) play('tap')
+    else silence()
+    save('muted', muted ? 'no' : 'yes')
+    setMuted(!muted)
+  }
+
+  const SoundIcon = muted ? VolumeX : Volume2
+  const sound = (
+    <button className="raised round-button sound" aria-label={muted ? 'Turn sound on' : 'Turn sound off'} onClick={toggle}>
+      <SoundIcon size={26} strokeWidth={2.7} />
+    </button>
+  )
+
+  return (
+    <div className="app" onClickCapture={e => {
+      if (!muted && (e.target as Element).closest('button:not(.sound, .spoken-hint):not(:disabled)')) play('tap')
+    }}>
+      <Scenery />
+      {game ? <Room key={game.id} game={game} earn={earn} exit={exit} sound={sound} muted={muted} />
+        : <Menu stars={stars} filter={filter} setFilter={setFilter} open={open} sound={sound} />}
+    </div>
+  )
+}

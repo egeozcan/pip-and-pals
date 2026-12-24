@@ -1,0 +1,45 @@
+.bl-board.bl-ice { background: linear-gradient(#96d7fc, #e1fbff 45%, #68b7f5 46%, #80d5f8); }
+.bl-ice .bl-hills { top: 21%; height: 25%; }
+.bl-example { position: absolute; top: 5%; left: 50%; translate: -50%; border-radius: 100px; background: #fffc; padding: 8px 14px; gap: 5px; box-shadow: 0 5px #76bad96b; }
+.bl-example img, .bl-example span { width: clamp(40px, 7cqw, 62px) !important; height: clamp(40px, 7cqw, 62px) !important; }
+.bl-example span { display: block; outline: 4px solid #009b84; border-radius: 50%; margin-inline: 5px; animation: bl-hint 1.6s infinite; }
+.bl-floes { position: absolute; justify-content: space-evenly; inset: 30% 0 33%; }
+.bl-floes button { width: min(31%, 203px); padding: 0 2%; height: 100%; border-radius: 40%; }
+.bl-floes button::before { content: ''; position: absolute; inset: 79% 0 0; border-radius: 50%; background: #fff; box-shadow: 0 6px #c5f7ff, 0 12px #61b1ed, 0 18px #42a4df; }
+.bl-floes button > span { display: block; position: absolute; bottom: 10%; width: 85%; }
+.bl-penguin { position: relative; display: block; filter: var(--lift); }
+.bl-penguin svg { width: 100%; display: block; }
+.bl-penguin img { position: absolute; left: 21%; }
+.bl-penguin .bl-hat { top: -34%; rotate: -7deg; }
+.bl-penguin .bl-prop { bottom: 0; }
+.bl-slide { animation: bl-slide .65s both ease-in; }
+@keyframes bl-slide { 45% { translate: 0 -12%; rotate: -10deg; } 100% { translate: 0 88%; scale: .2; rotate: 360deg; opacity: 0; } }
+.bl-parade { position: absolute; inset: 77% 0 0; background: #e5fcff; border-top: 6px solid #fff; border-radius: 50% 50% 0 0/24% 24% 0 0; gap: 3%; }
+.bl-parade > div { width: min(15%, 71px); aspect-ratio: 1; background: #c4eaf8; border-radius: 50%; }
+.bl-parade .bl-penguin { animation: bl-bob .6s infinite alternate; }
+.bl-march > div { animation: bl-march .85s both; }
+@keyframes bl-march { 50% { translate: 28% -15%; rotate: 12deg; } 100% { translate: 58% 0; rotate: -10deg; } }
+
+.bl-board.bl-camp { background: linear-gradient(#38336c, #7570ba 47%, #ffbca4 80%); }
+.bl-camp::before, .bl-camp::after { content: ''; position: absolute; bottom: -5%; left: -20%; width: 140%; height: 44%; border-radius: 55% 55% 0 0; background: #276574; z-index: -1; }
+.bl-camp::after { bottom: -15%; background: #388579; }
+.bl-camp .bl-moon { position: absolute; top: 6%; left: 4%; }
+.bl-treetops { position: absolute; inset: 30% -9% 19%; display: flex; justify-content: space-between; opacity: .8; z-index: -1; }
+.bl-treetops img { max-width: 24%; }
+.bl-campsite { position: absolute; top: 4%; width: 100%; gap: 4%; }
+.bl-pitch { position: relative; width: min(15%, 84px); aspect-ratio: 1.16; border-radius: 50%; background: #fff2; border: 2px dashed #fff8; }
+.bl-pitch:has(.bl-tent) { background: transparent; border: 0; }
+.bl-pitch .bl-lantern { position: absolute; right: -14%; top: -9%; }
+.bl-pitch .bl-decor { position: absolute; right: -17%; bottom: -9%; }
+.bl-tent, .bl-tent > svg { position: relative; width: 100%; display: block; }
+.bl-tent > img { position: absolute; border-radius: 50%; filter: var(--lift); }
+.bl-tent .bl-badge { left: 29.5%; top: 51%; background: #fff8db; }
+.bl-tent .bl-camper { left: 23%; bottom: 0; }
+.bl-request, .bl-owl { position: absolute; top: 20%; height: 35%; gap: 24px; width: 100%; }
+.bl-owl { width: 30%; left: 35%; }
+.bl-request > div { position: relative; background: white; width: clamp(104px, 24cqw, 156px); border-radius: 35%; padding: 5px 13px 10px; box-shadow: 0 5px #48478b52; }
+.bl-request > div::before, .bl-request > div::after { content: ''; position: absolute; bottom: 19%; width: 16px; height: 16px; left: -12px; border-radius: 100%; background: white; }
+.bl-request > div::after { bottom: 13%; left: -23px; width: 9px; height: 9px; }
+.bl-tents { position: absolute; inset: 53% 0 2%; gap: 2%; }
+.bl-tents button { width: min(31%, 210px); border-radius: 28px; filter: var(--lift); }
+.bl-tents button > span { width: 100%; }
