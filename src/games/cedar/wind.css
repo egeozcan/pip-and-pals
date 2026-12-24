@@ -1,0 +1,45 @@
+.ce-air { position: absolute; width: min(100%, 125cqh); height: 100%; left: 50%; translate: -50% }
+.ce-level {
+  position: absolute; height: 12%; inset-inline: 5%; translate: 0 -50%;
+  display: flex; align-items: center; justify-content: flex-end;
+}
+.ce-level::before { content: ''; position: absolute; left: 0; width: 92%; border-top: 3px dashed #3278a76b }
+.ce-level-now::before { border-color: #fffcd0 }
+.ce-level .ce-sticker, .ce-level .ce-cloud { position: relative; aspect-ratio: 1; height: 96%; filter: var(--ce-shadow) }
+.ce-level .ce-sticker { background: #fffaf4; border: 3px dashed #e7974b; padding: 1%; border-radius: 50% }
+.ce-level .ce-cloud { opacity: .8 }
+.ce-updrafts { position: absolute; top: 71%; width: 100% }
+.ce-updrafts svg { position: absolute; bottom: -3cqh; width: 14%; translate: -50%; transition: height .44s }
+.ce-updrafts path { filter: drop-shadow(0 1px 3px #548ad6a3); animation: ce-puff .62s linear infinite }
+.ce-flight { position: absolute; width: 100%; height: 16%; translate: 0 -50%; transition: top .5s cubic-bezier(.15,1.3,.52,1) }
+.ce-glider { position: absolute; height: 100%; left: 62%; width: 31%; translate: -50%; filter: var(--ce-shadow); animation: ce-bank .6s }
+.ce-toy-1 { animation-name: ce-warm }
+.ce-toy-2 { animation-name: ce-bob }
+.ce-passengers { position: absolute; left: 48%; width: 30%; height: 48%; bottom: -8%; display: flex; justify-content: center; align-items: end }
+.ce-passengers span { width: 32%; height: 100%; filter: drop-shadow(0 2px 2px #12395468) }
+.ce-tail { position: absolute; right: 51%; height: 100%; width: 47%; display: flex; justify-content: flex-end; gap: 1%; align-items: center }
+.ce-pennon {
+  position: relative; aspect-ratio: 1; width: 23%; max-width: 10cqh;
+  padding: 1.8%; border: 2px solid #fff9d8; border-radius: 18% 18% 45% 45%; box-shadow: 0 3px 4px #38679446;
+}
+.ce-pennon:nth-child(odd) { translate: 0 -7%; rotate: -8deg }
+.ce-pennon:nth-child(even) { translate: 0 7%; rotate: 8deg }
+.ce-pennon > span { position: absolute; right: -9%; top: -25%; width: 55% }
+.ce-switches { position: absolute; inset: auto 2% 2%; height: 24%; display: flex; justify-content: space-around; align-items: center }
+.ce-fan { position: relative; height: 100%; width: 30%; border-radius: 50% }
+.ce-fan-case { position: absolute; height: 100%; max-width: 100%; aspect-ratio: 100/116; filter: var(--ce-shadow) }
+.ce-fan-badge { width: 27%; top: 43%; left: 50% }
+.ce-rider { width: 40%; top: 17%; left: 85%; border-radius: 50%; background: #fffac9; border: 2px solid white }
+.ce-switch { width: 42%; height: 18%; left: 50%; top: 90%; border-radius: 30px; background: #7a5770; border: 2px solid white }
+.ce-switch i { position: absolute; left: 6%; top: 8%; height: 84%; aspect-ratio: 1; border-radius: 50%; background: white; transition: left .3s }
+.ce-fan[aria-pressed=true] .ce-switch { background: #008872 }
+.ce-fan[aria-pressed=true] .ce-switch i { left: 53% }
+.ce-fan[aria-pressed=true] .ce-rotor { transform-origin: 50px 50px; animation: ce-rotor 1.44s linear infinite }
+.ce-fan[aria-pressed=true] .ce-rider { background: #93edcc }
+.ce-away { animation: ce-sail-sky 1.55s .52s ease-in-out }
+@keyframes ce-puff { to { stroke-dashoffset: -33 } }
+@keyframes ce-bank { 47% { transform: rotate(-15deg) translateX(7%) } }
+@keyframes ce-warm { 47% { filter: drop-shadow(0 0 15px #fff263) } }
+@keyframes ce-rotor { to { transform: rotate(360deg) } }
+@keyframes ce-sail-sky { 44% { transform: translateX(17%) rotate(-5deg) } 71% { transform: translateX(-3%) rotate(5deg) } }
+.ce-pennon > img { background: #fffce5; border-radius: 50% }

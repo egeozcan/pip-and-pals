@@ -1,0 +1,31 @@
+.ce-book {
+  position: absolute; width: min(91%, 95cqh); height: 65%; top: 4%; left: 50%; translate: -50%; border-radius: 12% 9% 9% 13%;
+  background: linear-gradient(90deg, #ead5a9, #fff5d8 10%, #fff8df 82%, #ffeabc);
+  border: 5px solid #fff9e0; box-shadow: -4px 2px #c09961, 0 7px #efbb7f, 0 9px #fff5c3, 0 14px #924431, 0 17px 14px #41200358;
+}
+.ce-book::after { content: ''; position: absolute; bottom: -11%; right: 9%; width: 7%; height: 14%; background: #d93d44; clip-path: polygon(0 0,100% 0,100% 100%,50% 70%,0 100%) }
+.ce-page {
+  position: absolute; inset: 3% 3% auto; width: 94%; height: 68%; border-radius: 19% 13% 17% 12%;
+  background: radial-gradient(ellipse at 50% 106%,#95cb77 32%,#d1eca1 33% 44%,transparent 45%), linear-gradient(#ace5eb,#fcf7cf);
+}
+.ce-big-egg, .ce-setting, .ce-nest, .ce-chips { position: absolute; aspect-ratio: 1 }
+.ce-big-egg { height: 87%; max-width: 77%; bottom: 8% }
+.ce-ghost { opacity: .63 }
+.ce-setting { inset: auto auto 8% 2%; width: 25% }
+.ce-nest { width: 65%; height: 18%; bottom: 4%; background: #82573442; border-radius: 50% }
+.ce-chips { right: 9%; top: 12%; width: 17% }
+.ce-story-strip { position: absolute; inset: 75% 2% 2%; display: flex; align-items: center; justify-content: center; gap: 1.7% }
+.ce-story-strip > span { width: 15.5%; aspect-ratio: 1; max-width: 9cqh; position: relative; border-radius: 25%; background: #fae7ad; border: 2px dashed #bb8053 }
+.ce-story-strip > svg { width: 10%; color: #885a3d }
+.ce-story-strip .ce-page-next { background: white; box-shadow: 0 0 0 3px #fbbd37; border-color: #9c5e0c }
+.ce-page-next .ce-egg { opacity: .5 }
+.ce-egg { display: block; position: absolute; inset: 1% }
+.ce-egg svg, .ce-egg img { position: absolute; inset: 0 }
+.ce-egg .ce-hatchling { transform: translateY(-14%) scale(.78) }
+.ce-egg:has(.ce-final-prop) .ce-baby { transform: translateX(-19%) scale(.88) }
+.ce-final-prop { position: absolute; right: -14%; top: 21%; width: 44%; aspect-ratio: 1 }
+.ce-cards { position: absolute; inset: auto 0 4%; display: flex; align-items: center; justify-content: center; gap: min(3cqw, 3cqh) }
+.ce-cards .ce-tile { width: min(21cqw, 20cqh) }
+.ce-cards button:disabled { opacity: .42; transform: scale(.85); filter: grayscale(.5) }
+.ce-cards .ce-egg { inset: 6% }
+.ce-cards .ce-hint { left: 41%; top: 43% }

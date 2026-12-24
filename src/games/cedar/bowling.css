@@ -1,0 +1,29 @@
+.ce-alley { position: absolute; width: min(100%, 112cqh); height: 100%; left: 50%; translate: -50% }
+.ce-lane {
+  position: absolute; inset: 20% -16% 0; clip-path: polygon(16% 0,84% 0,100% 100%,0 100%);
+  background: repeating-linear-gradient(90deg, transparent 0 10%, #84452824 10% 10.5%, transparent 10.5% 13%), linear-gradient(#e19d49, #ffdb8d 55%, #efad5f);
+  border-top: 1cqh solid #95553a;
+}
+.ce-scores { position: absolute; top: 3%; inset-inline: 0; display: flex; justify-content: center; gap: 4% }
+.ce-scores span { position: relative; border: 3px dashed #fff8cc; background: #663253; color: #fff6cf; border-radius: 50%; width: 12cqh; aspect-ratio: 1; padding: 1cqh; filter: var(--ce-shadow) }
+.ce-pins { position: absolute; left: 6%; width: 88%; height: 28%; bottom: 55%; display: flex; gap: 3% }
+.ce-cluster { display: flex; justify-content: center; position: relative }
+.ce-cluster::before { content:''; position: absolute; inset: 88% -2% -2%; border-radius: 50%; background: #80463380 }
+.ce-pin { position: relative; flex: 1; max-width: 14cqh; display: flex; justify-content: center }
+.ce-pin > span { position: absolute; inset: 0; filter: var(--ce-shadow) }
+.ce-pin svg { position: absolute; bottom: 0; height: auto; max-height: 100% }
+.ce-down > span { animation: ce-fall-pin .48s .26s ease-in both; transform-origin: 50% 88% }
+.ce-hit-star { position: absolute; bottom: -7%; max-height: 58%; animation: ce-enter .45s .45s backwards }
+@keyframes ce-fall-pin { to { opacity: 0; transform: translateY(36%) rotate(122deg) scale(.66) } }
+.ce-alley .ce-aim-lines { position: absolute; left: 6%; width: 88%; height: 23%; bottom: 28% }
+.ce-rack { position: absolute; bottom: 6%; left: 3%; width: 94%; height: 21%; display: flex; justify-content: space-around; align-items: center }
+.ce-ball, .ce-rolling { width: min(24cqw, 21cqh); aspect-ratio: 1; border-radius: 50%; filter: var(--ce-shadow) }
+.ce-rolling { position: absolute; bottom: 6%; translate: -50%; animation: ce-roll-ball .56s ease-in-out both; pointer-events: none }
+@keyframes ce-roll-ball { 58% { opacity: 1; transform: translateY(-165%) rotate(245deg) scale(.7) } to { opacity: 0; transform: translateY(-250%) rotate(420deg) scale(.45) } }
+.ce-answer { width: 30%; height: 89%; aspect-ratio: auto; border-radius: 19%; padding: 2% 1%; display: flex; background: #ffdfa3; border-color: #fff8dd }
+.ce-answer svg, .ce-ghost-pins svg { flex: 1 1 0; min-width: 0; max-width: 8cqh }
+.ce-answer .ce-hint svg, .ce-ball .ce-hint svg { max-width: none }
+.ce-ghost-pins { position: absolute; left: 30%; width: 40%; top: 49%; height: 18%; display: flex; justify-content: center; opacity: .8 }
+.ce-trophy { position: absolute; left: 30%; width: 40%; height: 45%; bottom: 4%; display: grid; place-items: center; filter: var(--ce-shadow) }
+.ce-trophy div { position: absolute; bottom: 0; height: 8cqh; width: 100%; display: flex; justify-content: center }
+.ce-trophy div svg { width: 8cqh }

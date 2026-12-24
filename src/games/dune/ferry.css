@@ -1,0 +1,26 @@
+.du-ferry-jam { background-color: #59cadf }
+.du-passengers { display: flex; gap: 1.5cqmin }
+.du-passengers span { width: 10cqmin; height: 10cqmin; padding: 1cqmin; background: #fffde8; border-radius: 50%; box-shadow: 0 .65cqmin #75433148 }
+.du-channel {
+  width: 98%; height: 24%;
+  background: #006daa45;
+  border-block: .8cqmin dashed white;
+  display: flex; justify-content: space-evenly; align-items: center;
+}
+.du-channel svg { width: 9cqmin; height: 9cqmin; color: white; stroke-width: 4; opacity: .8 }
+.du-pier { width: 11%; height: 23%; background: repeating-linear-gradient(#edb273 0 4cqmin,#ad653c 4cqmin 4.7cqmin); border-radius: 15% }
+.du-pier img { position: absolute; bottom: 60%; right: 3%; filter: drop-shadow(0 2px 0 white) }
+.du-boat, .du-ferry { width: 18cqmin; height: 25cqh }
+.du-boat.du-side { width: 24cqmin; height: 18cqmin }
+.du-berth { border-radius: 42%; border: .8cqmin dashed #fffc; background: #fff3 }
+.du-stage .du-boat { transition: top .36s ease, left .36s ease }
+.du-hull { position: absolute; width: 18cqmin; height: 25cqmin; left: 50%; top: 50%; translate: -50% -50%; rotate: 90deg }
+.du-deck { background: white; border-radius: 50%; padding: .5cqmin; box-shadow: 0 .45cqmin 0 #71553540 }
+.du-deck svg { width: 8cqmin; height: 8cqmin }
+.du-stage .du-guide-boat { outline: .8cqmin dashed white; background: #fff7; border-radius: 50% }
+.du-stage .du-ferry { width: 29cqmin; height: 20cqmin; transition: left .85s ease-in-out }
+.du-ferry .du-hull { width: 20cqmin; height: 31cqmin }
+.du-sail::before { content: ''; position: absolute; width: 60%; left: -45%; height: 45%; border-block: .8cqmin dashed white; border-radius: 80% }
+.du-cargo { position: absolute; left: -11%; top: -5%; filter: drop-shadow(0 2px 0 white) }
+.du-welcome { display: flex; gap: 2cqmin; pointer-events: none }
+.du-welcome span { width: 12cqmin; height: 18cqmin; rotate: 90deg }

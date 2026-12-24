@@ -1,0 +1,34 @@
+.du-safari-snap { background: #e4d798 }
+.du-album { width: 84%; height: 24%; display: flex; justify-content: center; gap: 3cqmin }
+.du-print {
+  position: relative; display: grid; place-items: center;
+  aspect-ratio: .92; width: min(30%, 21cqmin);
+  align-self: center; padding: 1.2cqmin 1.2cqmin 2.8cqmin;
+  border-radius: 2cqmin; border: .6cqmin solid white;
+  box-shadow: 0 1cqmin 1cqmin #73432440; background: white;
+}
+.du-print > svg:first-child { width: 50%; height: 50%; color: white; stroke-width: 3 }
+.du-print.du-raised { scale: 1.28; z-index: 1 }
+.du-portrait { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 1cqmin; isolation: isolate; background: #ffeeaf }
+.du-model, .du-portrait .game-backdrop { transition: height .32s, width .32s, scale .32s }
+.du-portrait .du-model img:first-child { display: block }
+.du-complete { width: 95%; height: 80%; flex-wrap: wrap; align-content: center; gap: 1cqmin 3cqmin }
+.du-complete .du-print { width: 39cqmin }
+.du-subject > span:not(.du-hand), .du-pose svg, .du-print > svg.du-pos { background: #fff; padding: 1.4cqmin; border-radius: 50%; box-shadow: 0 .6cqmin .5cqmin #47384266 }
+.du-subject > span > svg { width: 100%; height: 100%; stroke-width: 3 }
+.du-view { border: 1.2cqmin solid #234460; background: #234460; border-radius: 4cqmin; box-shadow: 0 0 0 .65cqmin white,0 1.6cqmin #0003 }
+.du-view > svg:not(.du-pos) { position: absolute; inset: 0; width: 100%; height: 100%; color: white; stroke-width: 1; filter: drop-shadow(0 .35cqmin .2cqmin #19255466) }
+.du-view.du-good > svg { color: #ffda36; filter: drop-shadow(0 .4cqmin .4cqmin #67391899); fill: #ffdf57 }
+.du-view .du-portrait { border-radius: 3cqmin }
+.du-view.du-good > svg:not(.du-pos) { fill: none; color: #1ceca3 }
+.du-ghost { opacity: .48; filter: brightness(2.4) drop-shadow(0 0 .6cqmin white) }
+.du-lens-meter { display: flex; align-items: center; padding: 1.4cqmin; gap: 1cqmin; background: #264360; border-radius: 8cqmin }
+.du-lens-meter span { display: grid; place-items: center; background: #fffeee; border-radius: 50%; width: 6cqmin; height: 6cqmin; color: #264360 }
+.du-lens-meter svg { width: 80%; height: 80%; stroke-width: 3 }
+.du-lens-meter .du-current { background: #ffcd36; color: #483222 }
+.du-stage .du-pose { padding: .5cqmin; border: .75cqmin solid white; background: white; border-radius: 2cqmin }
+.du-pose[aria-pressed=true] { border-color: #048568 }
+.du-pose svg { color: white; background: #008971; stroke-width: 4; padding: 1cqmin }
+.du-zoom > svg { position: absolute; width: 43%; height: 43%; bottom: -3%; right: -7%; border-radius: 50%; background: #284365; color: white }
+.du-stage .du-shutter:not(.du-go) { border-radius: 50%; background: #ef654d; box-shadow: 0 1cqmin #843138; color: white }
+.du-stage .du-pose { min-width: 48px; min-height: 48px }

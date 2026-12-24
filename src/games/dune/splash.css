@@ -1,0 +1,27 @@
+.du-splash-lab { background: #d3f0fc }
+.du-tank, .du-glass {
+  pointer-events: none;
+  position: absolute;
+  inset: 23% 6% 33%;
+  border-radius: 2cqmin 2cqmin 8cqmin 8cqmin;
+}
+.du-tank { background: linear-gradient(#bdf8ff77 24%, #55deff 24%,#2baae9 82%, #ffdc8a 83%, #e6a457); overflow: hidden; box-shadow: 0 2cqmin 1.8cqmin #46375830 }
+.du-glass { border: 1.1cqmin solid #ecffff; border-top-width: 1.6cqmin; box-shadow: inset 1.4cqmin 0 #fff6,inset -2cqmin 0 #04759944; background: linear-gradient(113deg, transparent 10%,#ffffff38 10% 12%,transparent 12% 16%, #ffffff38 16% 20%, transparent 20%) }
+.du-waterline { position: absolute; width: 100%; top: 24%; border-top: 1cqmin solid white }
+.du-tank i { position: absolute; width: 3cqmin; height: 3cqmin; bottom: 14%; background: #fff3; border: 2px solid white; border-radius: 50%; animation: du-air 3s linear infinite }
+.du-prediction { background: #fff6; border: .7cqmin dashed white; border-radius: 50%; padding: 1cqmin; opacity: .8; filter: grayscale(.6) }
+.du-lab-item { transition: top .65s ease-in, left .6s }
+.du-floats { animation: du-dip .9s both }
+.du-sinks { animation: du-sink .8s both }
+.du-notes { display: flex; gap: .5cqmin }
+.du-notes > span { width: 12cqmin; height: 12cqmin; padding: 1cqmin; border-radius: 2.5cqmin; background: white; box-shadow: 0 .7cqmin #6d595443 }
+.du-mini-tank { position: relative; display: block; width: 100%; height: 100%; border-radius: 20%; background: linear-gradient(#fffeec 32%,#4fd9f8 32%,#32b6f6 86%,#ffb74d 86%); overflow: hidden }
+.du-mini-tank b { position: absolute; inset: 32% 0 15%; border-top: .5cqmin solid white; background: #1caaf236 }
+.du-stage .du-predict { width: 30cqmin; height: 26cqmin; padding: 1.5cqmin }
+.du-stage .du-next-test { width: 28cqmin; height: 20cqmin; color: #008971 }
+.du-next-test > svg { width: 36% }
+.du-drift { animation: du-drift 2.8s infinite alternate ease-in-out }
+@keyframes du-drift { to { transform: translateX(30%) rotate(9deg) } }
+@keyframes du-air { from { opacity: 0 } 15%,75% { opacity: .9 } to { opacity: 0; bottom: 70%; scale: .5 } }
+@keyframes du-dip { 0% { top: 12% } 48% { top: 40% } 74% { top: 30% } 100% { top: 33% } }
+@keyframes du-sink { from { top: 12%; rotate: -10deg } 45% { top: 35% } to { top: 56%; rotate: 0deg } }

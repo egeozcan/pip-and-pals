@@ -1,0 +1,22 @@
+.ce-pottery { position: absolute; width: min(100%, 89cqh); height: 79%; top: 0; left: 50%; translate: -50% }
+.ce-checklist { position: absolute; left: 50%; top: 3%; translate: -50%; display: flex; gap: 2.5cqh }
+.ce-checklist > span { width: 9cqh; aspect-ratio: 1; position: relative; border-radius: 50%; padding: 9%; background: #fff5db; color: #935c39; filter: var(--ce-shadow); border: 2px solid #efae63 }
+.ce-checklist .ce-tick { width: 56%; top: -9%; right: -15% }
+.ce-wheel { position: absolute; bottom: 8%; left: 50%; width: 76%; height: 18%; translate: -50%; border-radius: 50%; background: radial-gradient(ellipse, #bb7142 43%, #e39551 45% 51%, #ab5a33 53% 55%, #ffc984 58%); box-shadow: 0 1cqh #b76135, 0 2cqh #854133, 0 3cqh #573134, 0 4cqh 1cqh #70372152 }
+.ce-clay { position: absolute; width: min(60%, 52cqh); aspect-ratio: 200/220; left: 50%; translate: -50%; bottom: 10%; border-radius: 28% }
+.ce-clay svg { position: absolute; inset: 0; filter: drop-shadow(0 3px 2px #623c2959) }
+.ce-clay path, .ce-clay ellipse { transition: d .33s ease, rx .33s ease }
+.ce-squeeze { position: absolute; width: min(18%, 15cqh); z-index: 1; border-radius: 50%; padding: 1%; color: #743d34 }
+.ce-squeeze-0 { left: 2%; bottom: 55% }
+.ce-squeeze-1 { right: 2%; bottom: 23% }
+.ce-squeeze > svg:is(:first-child,:nth-child(3)) { width: 32%; stroke-width: 4px }
+.ce-squeeze > svg:nth-child(2) { width: 56% }
+.ce-squeeze::before { pointer-events: none; content: ''; position: absolute; height: 8px; width: 50%; background: #fff0be; right: -50%; clip-path: polygon(0 0,100% 50%,0 100%) }
+.ce-squeeze-1::before { transform: rotate(180deg); left: -50% }
+.ce-impression { width: 16%; transition: left .35s }
+.ce-impression svg { filter: drop-shadow(0 2px #57222e87) }
+.ce-stamp, .ce-stamp[aria-pressed=true] { padding: .8%; background: #935c45; box-shadow: 0 5px #663e33 }
+.ce-plant { position: absolute; width: 46%; height: 34%; bottom: 90%; left: 27% }
+.ce-plant > span { position: absolute; inset: 0; transform-origin: center bottom }
+.ce-glazed { height: auto; transform-origin: 50% 100%; transform: scale(.83); animation: ce-fire .84s ease-in-out }
+@keyframes ce-fire { from { transform: none } 52% { transform: scale(.83) rotateY(180deg) } to { transform: scale(.83) rotateY(360deg) } }

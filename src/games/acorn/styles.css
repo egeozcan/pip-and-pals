@@ -163,7 +163,6 @@
 .ac-sample { animation: ac-sample 1.65s both infinite; }
 @keyframes ac-sample { 0%, 88%, 100% { opacity: .15; } 49% { opacity: .72; } }
 .ac-cursor { display: none; }
-.ac-paint-board:focus-visible .ac-cursor { display: block; }
 .ac-palette { gap: clamp(7px, 2cqw, 18px); }
 .ac-palette .ac-tile { width: clamp(48px, 11cqw, 62px); aspect-ratio: 1; border-radius: 50%; }
 .ac-flutter { animation: ac-flutter .38s infinite alternate; }
@@ -392,7 +391,7 @@
 }
 
 /* Leave larger targets when the whole scene is fitted to a short phone. */
-@media (min-width: 460px) and (max-height: 450px) and (orientation: landscape) {
+@media (max-height: 450px) and (orientation: landscape) {
   .ac-stage .ac-undo, .ac-stage .game-done { width: 70px; height: 70px; }
   .ac-palette .ac-tile { width: 68px; }
   .ac-palette { gap: 7px; }

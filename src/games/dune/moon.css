@@ -1,0 +1,14 @@
+.du-moon-wheels { background: #d3caec }
+.du-gems { display: flex; padding: 1cqmin 3cqmin; gap: 2cqmin; background: #23315c; border-radius: 8cqmin; box-shadow: inset 0 -.8cqmin #151f45,0 .6cqmin #38287144 }
+.du-gems > span { position: relative; display: block; width: 9.5cqmin; height: 9.5cqmin; border-radius: 50% }
+.du-gems > span:not(.du-powered) { filter: grayscale(1); opacity: .46 }
+.du-powered { background: #fff5; box-shadow: 0 0 2cqmin #fffe89 }
+.du-stage .du-moon-tile { width: 19cqmin; height: 18cqmin; border-radius: 32%; background: #ffffff52; border: .6cqmin dashed #ffffffab }
+.du-stage .du-near { background: #fff9d6cb; border: .7cqmin solid white; box-shadow: 0 .7cqmin 0 #755e9d55 }
+.du-moon-tile i { width: 2cqmin; height: 2cqmin; border-radius: 50%; background: #6d65925a }
+.du-waypoint { position: absolute; width: 8cqmin; height: 8cqmin; background: #029a86; color: white; stroke-width: 3.8; padding: .8cqmin; border-radius: 50%; left: -9%; top: -9% }
+.du-tracks { width: 38%; height: 85%; border-inline: 1.5cqmin dashed #8074a580; rotate: -20deg }
+.du-hole { width: 92%; height: 66%; border-radius: 46%; background: #927da6; border: 1cqmin solid #bca9ce; box-shadow: inset 0 2cqmin #48395470,0 .9cqmin #fff7 }
+.du-buggy { pointer-events: none; transition: top .28s, left .28s }
+.du-lift { animation: du-lift 1.15s ease-out both }
+@keyframes du-lift { to { scale: 1.3; translate: 0 -21%; rotate: 14deg } }

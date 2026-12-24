@@ -1,0 +1,83 @@
+/* Every board measures artwork against the shorter side of its play area. */
+.du-scene {
+  height: clamp(396px, 67cqw, 580px);
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  background: #d3efe9;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.du-stage {
+  width: min(100%, 148cqh);
+  height: 100%;
+  margin: auto;
+  position: relative;
+  container-type: size;
+}
+@media (max-height: 716px) and (orientation: landscape) {
+  .du-scene { height: min(100dvh - 40px, 584px) }
+}
+.du-stage svg { display: block }
+.du-pos { position: absolute; translate: -50% -50% }
+.du-fill { position: absolute; inset: 0; width: 100%; height: 100% }
+.du-stage button { border-radius: 30%; -webkit-tap-highlight-color: transparent; transition: scale .14s, box-shadow .14s }
+.du-stage button:enabled:active { scale: .96 }
+@media (hover: hover) {
+  .du-stage button:enabled:hover { scale: 1.035 }
+}
+.du-stage button:focus-visible { outline: 4px solid #1342b4; outline-offset: -2px; z-index: 4 }
+.du-stage .du-btn {
+  width: 18cqmin;
+  height: 18cqmin;
+  border-radius: 32%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(white, #fffcf4);
+  border: .7cqmin solid white;
+  box-shadow: inset 0 -1cqmin #f2e0cc, 0 1.1cqmin #604e7235, 0 .35cqmin 1.7cqmin #49315c22;
+}
+.du-btn > svg { width: 64%; height: 64%; stroke-width: 2.8 }
+.du-stage .du-btn.du-go {
+  background: linear-gradient(#2edba3, #00a484);
+  box-shadow: inset 0 -1cqmin 0 #008273, 0 .9cqmin 0 #19507847;
+  color: white;
+  border-radius: 50%;
+}
+.du-stage .du-btn.du-go svg { stroke-width: 3.8 }
+.du-btn:disabled { filter: grayscale(.85); opacity: .63 }
+.du-stage .du-ring {
+  outline: 1cqmin solid #ffbd24;
+  outline-offset: .3cqmin;
+  box-shadow: 0 0 0 1.8cqmin white, 0 .4cqmin 4cqmin #ffbc00aa;
+}
+.du-shadow { filter: drop-shadow(0 .9cqmin .4cqmin #30377238) }
+.du-bob { animation: du-bob 1.8s ease-in-out infinite }
+.du-pop { animation: du-pop .42s both cubic-bezier(.27,.75,.35,1.4) }
+.du-jiggle { animation: du-jiggle .55s both }
+.du-hand {
+  position: absolute;
+  width: 11cqmin; height: 11cqmin;
+  left: 62%; top: 55%; pointer-events: none;
+  filter: drop-shadow(.2cqmin .45cqmin 0 white) drop-shadow(-.15cqmin -.25cqmin 0 white) drop-shadow(0 .4cqmin .6cqmin #46266277);
+  z-index: 6;
+  rotate: -27deg;
+  animation: du-tap 1.3s infinite ease-in-out;
+}
+.du-hand.du-left { left: auto; right: 62%; rotate: 27deg }
+.du-burst { position: absolute; inset: 0; pointer-events: none; z-index: 5 }
+.du-burst i {
+  position: absolute;
+  width: 1.6cqmin; height: 3.5cqmin;
+  left: 50%; top: 50%;
+  border-radius: 100%;
+  animation: du-burst .66s ease-out both;
+}
+@keyframes du-tap { 0%, 70%, 100% { transform: translateY(3%) } 45% { transform: translateY(-18%) scale(.93) } }
+@keyframes du-bob { 50% { transform: translateY(-5%) rotate(2deg) } }
+@keyframes du-jiggle { 20%, 60% { rotate: -7deg } 40%, 80% { rotate: 7deg } }
+@keyframes du-pop { 0% { scale: .35; opacity: .3 } 100% { scale: 1; opacity: 1 } }
+@keyframes du-burst { 0% { transform: translateY(-5cqmin) scale(.5) } 60% { opacity: 1 } 100% { transform: translateY(-20cqmin) scale(.3); opacity: 0 } }
+.du-scene > .game-backdrop { object-fit: fill }
+.du-quiet .du-hand { opacity: 0 }

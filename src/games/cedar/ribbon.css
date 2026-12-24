@@ -1,0 +1,25 @@
+.ce-parcel {
+  width: min(91cqw, 77cqh); aspect-ratio: 1; position: absolute; left: 50%; top: 56%;
+  translate: -50% -50%; border-radius: 12%; background: radial-gradient(circle, #ffca66 13%, #ec8137 70%);
+  box-shadow: inset 0 0 0 1.4cqh #ffd568, inset 0 0 0 2cqh #ce7039, 0 1.5cqh #b9543b, 0 2.5cqh 1.7cqh #5318295c;
+}
+.ce-parcel::before { content: ''; position: absolute; inset: 5%; background: radial-gradient(#fff5bd80 20%, transparent 22%) 0 0 / 11% 11%; border-radius: 15% }
+.ce-peek { position: absolute; width: 82%; inset: -2% auto auto 9%; filter: var(--ce-shadow); transition: translate .48s ease-out }
+.ce-loose { translate: 0 -7% }
+.ce-neck-bow { position: absolute; width: 41%; left: 30%; top: 86% }
+.ce-paw { position: absolute; top: 78%; width: 19%; height: 17%; border-radius: 55% 55% 42% 42%; display: flex; justify-content: center; gap: 5%; align-items: flex-end; background: linear-gradient(#ffeebe, #f8bc74); box-shadow: 0 4px #b15a34 }
+.ce-paw i { width: 5%; height: 37%; background: #d67537; margin: 0 4% }
+.ce-ribbon { position: absolute; width: 107%; height: 20%; translate: -50% -50%; border-radius: 12px }
+.ce-webbing {
+  position: absolute; inset: 0; border-radius: 12px; color: #fffce5; display: flex; align-items: center; justify-content: space-evenly;
+  background-image: linear-gradient(90deg, #0003, transparent 7%, #fff3 26%, transparent 72%, #0002);
+  box-shadow: inset 0 3px #ffffff42, inset 0 -4px #330d492d, 0 4px 5px #260b2757;
+}
+.ce-webbing::before { content: ''; position: absolute; inset: 11% 1%; border-block: 2px dashed #fff9 }
+.ce-webbing > svg { width: 9%; height: 55% }
+.ce-knot { width: 23%; filter: drop-shadow(0 3px 1px #25091866) }
+.ce-tab-guide { position: absolute; left: 0; height: 100%; width: 26% }
+.ce-stripped { pointer-events: none; animation: ce-pull .46s ease-in both; transform-origin: left center; opacity: 0 }
+.ce-bow-row { position: absolute; bottom: 101%; width: 100%; display: flex; justify-content: center }
+.ce-bow-row > span { width: 19%; filter: var(--ce-shadow) }
+@keyframes ce-pull { from { opacity: 1 } to { transform: translateX(-55%) scaleX(.1); opacity: 0 } }

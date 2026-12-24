@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import './styles.css'
 import { games } from './catalog'
+import { PictureHint } from './PictureHint'
 import type { Game } from './kit'
 import { Confetti, Scenery } from './scenery'
 import { play, silence, speak, stopHint } from './sounds'
@@ -56,16 +57,23 @@ type MenuProps = {
   stars: Set<string>
   filter: Filter
   setFilter: (filter: Filter) => void
-  open: (game: Game) => void
+  open: (game: Game, surprise?: boolean) => void
   sound: React.ReactNode
 }
 
 function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
   const visible = games.filter(g => filter === 'All games' || filter === g.category)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [pinned, setPinned] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting))
+    observer.observe(heading.current!)
+    return () => observer.disconnect()
+  }, [])
   const surprise = () => {
     const unplayed = visible.filter(g => !stars.has(g.id))
     const pool = unplayed.length ? unplayed : visible
-    open(pool[Math.floor(Math.random() * pool.length)])
+    open(pool[Math.floor(Math.random() * pool.length)], true)
   }
   return (
     <main className="menu">
@@ -79,14 +87,14 @@ function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
           {sound}
         </div>
       </header>
-      <h1 className="invitation"><Sunburst />Pick a game!<Sunburst /></h1>
-      <div className="choices">
+      <h1 ref={heading} className="invitation"><Sunburst />Pick a game!<Sunburst /></h1>
+      <div className="choices" data-pinned={pinned}>
         <nav className="filters" aria-label="Game categories">
           {filters.map(name => {
             const Icon = icons[name]
             return (
               <button key={name} data-category={name} className="filter raised"
-                aria-label={name} aria-pressed={name === filter} onClick={() => setFilter(name)}>
+                aria-label={name} aria-pressed={name === filter} onClick={() => { setFilter(name); window.scrollTo(0, 0) }}>
                 <Icon size={23} strokeWidth={2.7} />{name === 'All games' ? <span>All<span className="full-label"> games</span></span> : name}
               </button>
             )
@@ -125,11 +133,13 @@ function Menu({ stars, filter, setFilter, open, sound }: MenuProps) {
   )
 }
 
-// On a short landscape screen there is no spare room below the board.
+// On a short screen there is no spare room below the board.
 // Scale its actual content height so a drawing gesture can never trap a
 // player above the controls. Container units still use the natural width.
 function Board({ won, children }: { won: boolean; children: React.ReactNode }) {
   const board = useRef<HTMLDivElement>(null)
+  // After touch input Firefox may leave :focus-visible off on the first arrow key.
+  const [aiming, aim] = useState(false)
   useLayoutEffect(() => {
     const element = board.current!
     const slot = element.parentElement!
@@ -146,7 +156,11 @@ function Board({ won, children }: { won: boolean; children: React.ReactNode }) {
 
   return (
     <div className="board-slot">
-      <div className="board" ref={board} inert={won}>{children}</div>
+      <div className="board" ref={board} inert={won} data-aiming={aiming}
+        onKeyDown={event => { if (event.key.startsWith('Arrow')) aim(true) }}
+        onBlur={() => aim(false)} onPointerDownCapture={() => aim(false)}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -221,8 +235,10 @@ function Room({ game, earn, exit, sound, muted }: RoomProps) {
               Next round <ArrowRight size={25} strokeWidth={3.5} />
             </button>
           </div>
+        ) : game.pictureHint && !won ? (
+          <PictureHint key={attempt} game={game} />
         ) : muted || won ? <p>{game.hint}</p> : (
-          <button className="spoken-hint" onClick={() => speak(game.id)} aria-label={'Hear hint. ' + game.hint}>
+          <button className="hint spoken-hint" onClick={() => speak(game.id)} aria-label={'Hear hint. ' + game.hint}>
             <Volume2 size={21} strokeWidth={2.6} />{game.hint}
           </button>
         )}
@@ -263,12 +279,11 @@ export default function App() {
 
   useEffect(() => { save('stars', [...stars].join(',')) }, [stars])
 
-  function open(selected: Game) {
-    const active = document.activeElement as HTMLElement
-    const target = active.closest('.surprise') ? '.surprise' : `[data-game="${selected.id}"]`
+  function open(selected: Game, surprise = false) {
+    const target = surprise ? '.surprise' : `[data-game="${selected.id}"]`
     returnTo.current = { y: window.scrollY, target }
     history.pushState({ fromMenu: true }, '', '#/' + selected.id)
-    if (!muted) speak(selected.id)
+    if (!muted && !selected.pictureHint) speak(selected.id)
     setGame(selected)
   }
 

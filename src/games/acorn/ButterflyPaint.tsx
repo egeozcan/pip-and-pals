@@ -75,7 +75,7 @@ export function ButterflyPaint({ round, win }: GameProps) {
             })}
             {ink.map(({ color, d }, i) => <path key={i} d={d} fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth="27" />)}
             {(!ink.length || tip > 0) && <circle key={tip} cx={427} cy={135} r={19} fill={colors[swatch]} className="ac-sample" />}
-            <circle className="ac-cursor" cx={spots[cursor][0]} cy={spots[cursor][1]} r={21} fill="none" stroke="#283759" strokeWidth="6" />
+            <circle className="ac-cursor aim-cursor" cx={spots[cursor][0]} cy={spots[cursor][1]} r={21} fill="none" stroke="#283759" strokeWidth="6" />
           </g>
         </g>)}
         <g stroke="#634170" strokeWidth="7" strokeLinecap="round" fill="none">

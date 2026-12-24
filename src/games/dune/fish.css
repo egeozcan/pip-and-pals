@@ -1,0 +1,19 @@
+.du-fish-trails { background: #248eae }
+.du-stage .du-water {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 75%; border-radius: 0;
+  touch-action: none;
+  cursor: crosshair;
+  scale: 1 !important;
+  isolation: isolate;
+}
+.du-water * { pointer-events: none }
+.du-trails { z-index: -1 }
+.du-pearl, .du-fish-cursor { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 30% 30%, #fff 11%, #c1eaff22 20%, #5abaff45 60%,#fff); border: .65cqmin solid white; border-radius: 50% }
+.du-fish-cursor { display: none; outline: 1cqmin dotted #ffd93f }
+.du-tail { transform-origin: 40px 48px; animation: du-flap .46s ease-in-out infinite alternate }
+@keyframes du-flap { to { transform: scaleX(.7) rotate(-8deg) } }
+.du-fishbar { display: flex; gap: 2cqmin; align-items: center }
+.du-fishbar > span { position: relative; width: 15cqmin; height: 15cqmin; background: #226e91b0; border: .6cqmin solid #fff9; border-radius: 50% }
+.du-fishbar > .du-current { background: white; border-color: #ffcd35 }
+.du-fishbar > span > svg:last-child:not(:first-child) { position: absolute; width: 42%; height: 42%; bottom: -7%; right: -9%; color: white; background: #019579; border-radius: 50%; stroke-width: 4 }

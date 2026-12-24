@@ -1,0 +1,41 @@
+.ce-sparkle-sky { background: #312262 }
+.ce-sky { position: absolute; inset: 0 0 auto; width: 100%; height: 77%; touch-action: manipulation; background: linear-gradient(transparent 85%, #25194483) }
+.ce-sky:focus-visible { outline-offset: -6px }
+.ce-sky-guide { position: absolute; top: 28%; left: 45%; width: 7%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #ffe49a }
+.ce-spark { width: min(16cqw, 14cqh) }
+.ce-blossom { position: absolute; inset: 0; animation: ce-open 1s both }
+.ce-core { position: absolute; inset: 13%; filter: drop-shadow(0 0 7px currentColor) }
+.ce-speck {
+  position: absolute; top: 37%; left: 37%; width: 26%; aspect-ratio: 1; filter: drop-shadow(0 0 3px currentColor);
+  transform: rotate(var(--turn)) translateY(calc(-1 * var(--reach))) scale(.55); animation: ce-spray .95s ease-out both;
+}
+.ce-burst-1 .ce-speck { animation-name: ce-fall }
+.ce-burst-2 .ce-speck { animation-name: ce-spiral }
+.ce-trail { position: absolute; width: 3px; background: linear-gradient(#fff9a4, transparent); top: 50%; left: 50%; animation: ce-trail .5s both; transform-origin: 50% 100% }
+.ce-roof {
+  position: absolute; bottom: 23%; left: 50%; translate: -50%; width: min(45cqw, 47cqh); height: 11%;
+  display: flex; justify-content: center; gap: 6%; align-items: center;
+  background: #42296d; border-radius: 16px 16px 0 0; border-top: 5px solid #8e71bc; box-shadow: 0 3px 4px #18143380;
+  pointer-events: none;
+}
+.ce-window { width: 21%; height: 83%; border: 2px solid #ffc874; background: #3a2967; border-radius: 50% 50% 12% 12%; padding: 2% }
+.ce-window:has(span) { background: #fffcd785; box-shadow: 0 0 11px #ffd17a }
+.ce-town-lit .ce-window { background: #fff7ab; box-shadow: 0 0 16px 2px #fff0a8 }
+.ce-window > span { display: block; width: 100%; height: 100% }
+.ce-watcher { position: absolute; right: 103%; bottom: -3%; width: 38%; aspect-ratio: 1; filter: var(--ce-shadow) }
+.ce-spark-choice, .ce-spark-choice[aria-pressed=true] { padding: .8%; background: #433c8d; box-shadow: 0 4px #7978df }
+.ce-spark-choice[aria-pressed=true] { outline-color: white }
+@keyframes ce-open { 0% { opacity: 0; transform: scale(.33) } 38% { opacity: 1; transform: scale(1.7) } 100% { opacity: 1; transform: scale(.86) } }
+@keyframes ce-spray {
+  0% { transform: rotate(var(--turn)) scale(0) }
+  60% { transform: rotate(var(--turn)) translateY(calc(-1.3 * var(--reach))) scale(1.15) }
+}
+@keyframes ce-fall {
+  0% { transform: scale(.1) }
+  45% { transform: translateY(-100%) rotate(var(--turn)) translateY(calc(-1.25 * var(--reach))) }
+}
+@keyframes ce-spiral {
+  0% { transform: rotate(-90deg) scale(0) }
+  65% { transform: rotate(calc(var(--turn) - 30deg)) translateY(calc(-1.25 * var(--reach))) scale(1.3) }
+}
+@keyframes ce-trail { from { transform: scaleY(0) } 37% { transform: scaleY(1) } to { transform: scaleY(1); opacity: 0 } }

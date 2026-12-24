@@ -8,6 +8,8 @@ try {
   await import('./shell.mjs')
   await import('./acorn.mjs')
   await import('./bloom.mjs')
+  await import('./cedar.mjs')
+  await import('./dune.mjs')
 } finally {
   await server.close()
 }

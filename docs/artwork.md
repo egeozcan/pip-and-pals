@@ -23,3 +23,53 @@ Top left: two cute puppies (brown spaniel and white spotty dog) looking out from
 ## magic-mix, tall-tails, panda-party, firefly-count
 
 Top left: a round glass alchemist potion bottle, bubbling with pink purple potion swirling and mixing with blue and yellow droplets, sparkles, little stars, backdrop of a pastel lavender tabletop and lilac sky. Top right: a tall happy golden giraffe with brown spots and a tiny baby elephant friend side by side, showing their different heights on a green hill in the savannah with a pale orange sunset sky. Bottom left: a cute smiling black and white panda bear in pink heart-shaped glasses, rainbow striped party hat and red bow tie at a festive party, confetti and colorful balloons on pale aqua background. Bottom right: charming fireflies with luminous golden tails floating in and around a large open glass mason jar in a magical deep teal-blue moonlit meadow, with little toadstools and foliage at the bottom edges.
+
+## Expansion illustrations
+
+Five more sheets follow the same direction for the next twenty covers. The lists below give their identifiers in reading order.
+
+### ribbon-rescue, lock-lagoon, story-eggs, puppet-show
+
+Top left: one sweet happy floppy-eared cinnamon puppy peeking out of a large opened coral gift box wrapped with colorful crossing ribbons and big yellow bow on a light bright sky blue background, confetti. Top right: a whimsical chunky red and cream striped coastal lighthouse with a tiny happy face glowing with beams of warm golden light, gray boulders and a small bobbing yellow sailboat on a sapphire blue twilight bay. Bottom left: a sweet chubby baby mint dragon with little wings hatching from a cream speckled egg, sitting on the pages of a wide open golden storybook in a sunny green forest clearing with sparkles. Bottom right: a big charming white bunny hand puppet dressed as a magician wearing a tiny navy top hat, red bowtie and purple cape, holding a star wand up on stage framed by bright red curtains, golden-yellow spotlight.
+
+### clay-cafe, sparkle-sky, twin-treats, star-bowling
+
+Top left: cute plump smiling terracotta vase with white daisy stamps and a scalloped rim, sitting on a pottery wheel, turquoise pottery studio, small paint pot and brush beside it. Top right: a beautiful giant smiling bright pink star-shaped firework with face and trails of glowing colorful comets, golden sparkles and smaller flower fireworks over a tiny city skyline against a rich indigo night. Bottom left: two equally sized cute striped twin chipmunk siblings, side by side, with two bowls of strawberries to share on a red gingham picnic blanket under apple trees in a summery park. Bottom right: a big glossy cobalt-blue bowling ball with 3 holes in the foreground hitting happy white bowling pins decorated with gold stars and red stripes flying in the air with bright bursts of light, on a warm yellow and orange bowling alley.
+
+### paws-clinic, wind-riders, ferry-jam, marble-falls
+
+Top left: an adorable cream-and-ginger kitten wearing a turquoise stethoscope, a tiny pink heart sticking plaster on its forehead, in a mint green pet clinic with a little doctor's bag. Top right: close up of a chunky rainbow pinwheel on the left blowing curly swooshes of air carrying a red folded paper airplane up into a bright blue sky with puffy clouds, green hills. Bottom left: a big friendly smiling chunky red toy car ferry with a white cabin and yellow smokestack carrying a tiny blue car, accompanied by a small tugboat in a turquoise harbor with a dock. Bottom right: a big shiny aqua glass marble with a red and yellow spiral inside and smaller colorful marbles bouncing down a close up wooden gold zig zag marble run in a cozy peach toy room, bright motion arcs.
+
+### fish-trails, snow-lace, frog-bounce, dragon-dance
+
+Top left: a smiling large round orange tropical fish with coral red fins swimming upwards with curvy rainbow paint trails behind it and shiny bubbles in a clear lagoon with coral and turquoise water. Top right: big beautiful folded six-point paper cutout snowflake in bright turquoise, pretty heart shaped cutouts, pair of child's yellow round tipped scissors lying next to it on lavender craft table with paper scraps. Bottom left: close up big smiling vivid green frog with long legs bouncing off a lily pad, springing upward after a small cute flying bug, splashes of blue pond, bright sunny sky. Bottom right: big happy rainbow long Chinese parade dragon with teal snout, yellow horns, flowing orange mane, pink and gold stars and heart shapes along long curvy scaly body, joyful lanterns, light yellow sky, confetti.
+
+### bridge-crew, splash-lab, moon-wheels, safari-snap
+
+Top left: a very cute brown beaver with two tiny buck teeth wearing yellow construction hard hat carrying a golden wood plank to build a bridge by a blue river in a green forest. Top right: a big happy bright yellow rubber duck floating with a splash on bright blue water in the sunshine, a gray pebble sinking below with bubbles, whimsical split view above and underwater. Bottom left: a cute friendly white and orange six-wheeled robotic moon rover with big expressive digital round eyes and an antenna, looking at big magenta crystal clusters on the lilac moon with a dramatic indigo starry space sky, Earth in the distance. Bottom right: portrait of a laughing golden giraffe with spots and a mint-green chunky toy camera hanging from a strap on its neck in bright sunny savanna, pale turquoise sky, green acacia branches.
+
+## Painted play areas
+
+The second collection also includes [twenty scenery images](../public/art/scenes). These use the following common prompt with each of the five descriptions below. The interactive objects sit on top as separate vector graphics. The browser crops the scenery to fit the board.
+
+A single landscape 3:2 aspect ratio GAME ART SPRITE SHEET consisting of exactly FOUR distinct fully painted scenes with no text. Strict 2 columns x 2 rows grid split EXACTLY at center horizontally and vertically. Each quadrant is a complete rectangular 3:2 background illustration going to all edges of its quadrant. NO gutters, lines, borders, titles, letters, badges, words, rounded corners or UI elements. No overlap between quadrants. These are empty backdrop illustrations for a children's interactive game. NO characters, faces, animals or people, no central objects! Leave the central 75 percent in each quadrant wide open, quiet and uncluttered for gameplay, low contrast, simple glowing color washes that fade gently. Sparse stage scenery only at the very far edges and corners. Art direction for all scenes: boutique modern children's picture book in soft opaque digital gouache with paper grain, big bold simplified shapes, crisp clean edges, subtle crayon strokes. Cohesive polished playful illustrations with whimsical details very near edges. Light-filled magical atmosphere. No photorealism, no 3D render.
+
+### ribbon-rescue, lock-lagoon, story-eggs, puppet-show backgrounds
+
+Top left: straight down view of an open pale robin's egg blue wrapping table, tiny gift wrap rolls, tape and curled ribbon bows just visible in the far corners. Top right: luminous blue twilight bay, deep blue gradient sky with scattered pinpricks of stars near the top, low shimmering ocean with very small rocky islands at the far edges. Bottom left: light green sunlit mossy forest clearing, little mushrooms and ferns near the lower corners, tree leaves at the top corners, sunlight beams shining down. Bottom right: Empty theater stage, narrow red velvet curtains on the far left and right, floorboards at the very bottom, warm glowing apricot spotlight on plain pale gold walls in center.
+
+### clay-cafe, sparkle-sky, twin-treats, star-bowling backgrounds
+
+Top left: Interior of a bright airy pottery studio with light peach wall, shelves with little terracotta pots and tools along far left and right edges, sunny warm wood counter at the bottom. Top right: empty deep indigo dark night sky with a very low distant silhouette of a tiny city skyline and warmly lit windows confined to bottom 8%, a few faint pinpricks of stars. Bottom left: sunlit spring park with tree branches at the corners, middle light warm sunny green grass, a strip of red picnic blanket at the very bottom. Bottom right: empty whimsical indoor bowling alley with a light wood floor and aqua and pink striped walls at edges, open light honey colored center. No lanes or central objects.
+
+### paws-clinic, wind-riders, ferry-jam, marble-falls backgrounds
+
+Top left: A clean mint green veterinary clinic, soft mint wall in center, small medical supplies on shelves at far edges, window in top right. Top right: a vast unobstructed sky in light pastel blue with a few puffy white clouds at the edges, a thin strip of green meadow with daisies near the very bottom. Bottom left: looking directly straight down from above onto clear teal harbor water fading to lighter turquoise center, subtle ripples, a little wooden jetty barely visible at corners, no boats. Bottom right: simple warm and glowing honey wood surface seen from directly above in a toy workshop with a few colorful wooden building blocks at the far corners. No tracks.
+
+### fish-trails, snow-lace, frog-bounce, dragon-dance backgrounds
+
+Top left: Underwater blue lagoon, sunbeams through water, small pink coral reef only at the far bottom corners, clear turquoise water. Top right: a soft lavender winter craft table looking straight down, soft snow, evergreen sprig and tiny paper scraps at far corners. Bottom left: straight down overhead view of a bright blue pond, rushes and reeds at far corners and faint ripples, no lily pads. Bottom right: a festive lantern parade street with warm pale yellow sky, Chinese red lanterns dangling from the two far top corners and traditional red roofs at the very bottom, no people.
+
+### bridge-crew, splash-lab, moon-wheels, safari-snap backgrounds
+
+Top left: top-down view of a wide light blue river flowing vertically through a lush forest, rocky cliff edges along the extreme left and right, open light blue water in the middle. Top right: sunny outdoor swimming pool patio with pale peach tiles and sunny soft blue sky, a parasol on the far upper right and palm leaves at edges, no pool. Bottom left: looking down at empty pale lavender silver moon surface with craters at the edges, clear center, no horizon or sky. Bottom right: bright yellow-green and gold safari savanna with acacia trees and tufts of grass at the far margins, blue sky and open grassy ground. No animals.

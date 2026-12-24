@@ -1,0 +1,19 @@
+.du-frog-bounce { background: #61cee9 }
+.du-pond-score { display: flex; gap: 1.8cqmin }
+.du-pond-score span { width: 12cqmin; height: 12cqmin; background: #318358; border: .7cqmin solid #bcf26a; border-radius: 50%; display: grid; place-items: center }
+.du-pebble { width: 33%; aspect-ratio: 1; background: white; border-radius: 50%; border: .7cqmin solid #4f963c; box-shadow: inset 0 -.8cqmin #c9e6da }
+.du-pebble.du-gold { background: #ffdd3d; box-shadow: inset 0 -.8cqmin #fb941e }
+.du-bait { border-radius: 50%; background: #fffdd1; outline: .75cqmin solid #ffbd24; padding: 1cqmin }
+.du-gulp { animation: du-gulp .28s .43s both }
+.du-ripple { position: absolute; inset: 20% 5%; border: .7cqmin solid white; border-radius: 50%; animation: du-ripple .45s both }
+.du-frog { transition: top .35s,left .35s }
+.du-tongue { animation: du-tongue .34s .35s both; transform-origin: 50px 57px }
+.du-leap { animation: du-leap .36s }
+.du-feet { display: flex; gap: 6cqmin }
+.du-stage .du-foot { height: 24cqmin; width: 24cqmin; flex-direction: column; font: 800 12cqmin/1 var(--display); padding-bottom: 1.5cqmin }
+.du-foot span:first-of-type { display: flex; gap: 1.6cqmin }
+.du-foot i { background: #056d98; width: 3.8cqmin; height: 3.8cqmin; border-radius: 50% }
+@keyframes du-tongue { 0%,100% { transform: scale(0) } 60% { transform: scale(1.75) } }
+@keyframes du-leap { 50% { transform: translateY(-84%) scale(1.1) } }
+@keyframes du-gulp { to { scale: 0; top: 35% } }
+@keyframes du-ripple { to { scale: 1.7; opacity: 0 } }

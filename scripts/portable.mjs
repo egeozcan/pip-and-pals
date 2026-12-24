@@ -1,6 +1,6 @@
 // Pack the same Vite output for families who want to open a local HTML file.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { extname, join, relative, sep } from 'node:path'
 
 const read = file => readFileSync(join('dist', file), 'utf8')
 const types = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' }
@@ -12,7 +12,9 @@ function embed(file) {
 
 const files = ['fox.svg']
 for (const dir of ['art', 'pieces', 'hints', 'sounds']) {
-  for (const name of readdirSync(join('dist', dir))) files.push(dir + '/' + name)
+  for (const entry of readdirSync(join('dist', dir), { recursive: true, withFileTypes: true })) {
+    if (entry.isFile()) files.push(relative('dist', join(entry.parentPath, entry.name)).replaceAll(sep, '/'))
+  }
 }
 const resources = Object.fromEntries(files.map(file => [file, embed(file)]))
 const html = read('index.html')

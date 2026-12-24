@@ -24,6 +24,7 @@ await page.addInitScript(() => {
 page.setDefaultTimeout(5000)
 const button = name => page.getByRole('button', { name, exact: true })
 const cards = page.locator('[data-game]')
+const pictureHints = new Set(['dragon-dance', 'bridge-crew', 'splash-lab', 'moon-wheels', 'safari-snap'])
 const goHome = async () => {
   await button('Home').tap()
   await cards.first().waitFor()
@@ -35,9 +36,9 @@ try {
   const games = await cards.evaluateAll(els => els.map(el => ({
     id: el.dataset.game, title: el.ariaLabel, category: el.dataset.category,
   })))
-  assert.equal(new Set(games.map(g => g.id)).size, 20)
-  assert.equal(new Set(games.map(g => g.title)).size, 20)
-  assert.equal(games.length, 20)
+  assert.equal(new Set(games.map(g => g.id)).size, 40)
+  assert.equal(new Set(games.map(g => g.title)).size, 40)
+  assert.equal(games.length, 40)
   assert.equal(await page.locator('.star-count strong').innerText(), '0')
   await page.evaluate(() => Promise.all([...document.images].map(img => {
     img.loading = 'eager'
@@ -46,16 +47,21 @@ try {
 
   for (const category of ['Puzzles', 'Create', 'Numbers', 'Explore']) {
     await button(category).tap()
-    assert.equal(await cards.count(), 5)
-    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 5)
+    assert.equal(await cards.count(), 10)
+    assert.equal(await page.locator(`[data-game][data-category="${category}"]`).count(), 10)
   }
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.locator('.choices[data-pinned=true]').waitFor()
+  assert.ok((await button('Surprise me').boundingBox()).y < 20)
   await button('Surprise me').tap()
   await button('Home').waitFor()
   assert.equal(await page.locator('main').getAttribute('data-category'), 'Explore')
   await goHome()
-  assert.equal(await cards.count(), 5)
+  assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Surprise me')
+  assert.equal(await cards.count(), 10)
   await button('All games').tap()
-  assert.equal(await cards.count(), 20)
+  assert.equal(await cards.count(), 40)
+  assert.equal(await page.evaluate(() => window.scrollY), 0)
 
   for (const { id, title } of games) {
     await button(title).tap()
@@ -63,14 +69,22 @@ try {
     assert.equal(new URL(page.url()).hash, '#/' + id)
     assert.equal(await page.locator('h1').innerText(), title)
     await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
-    if (!base.startsWith('file:')) {
+    if (pictureHints.has(id)) {
+      const clue = page.locator('.picture-hint')
+      await clue.tap()
+      await page.locator('.clue-example > *').first().waitFor()
+      await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
+      assert.ok(!plays.some(src => src.endsWith('/hints/' + id + '.mp3')))
+      await clue.tap()
+      assert.equal(await clue.getAttribute('aria-pressed'), 'false')
+    } else if (!base.startsWith('file:')) {
       assert.ok(plays.some(src => src.endsWith('/hints/' + id + '.mp3')), id + ' hint not played')
     }
     await button('Restart').tap()
     await goHome()
     assert.equal(await page.evaluate(() => document.activeElement.dataset.game), id)
   }
-  console.log('Passed all 20 menu entries, filters, Surprise me, restarts and return focus')
+  console.log('Passed all 40 menu entries, hints, filters, Surprise me, restarts and return focus')
 
   await button('Turn sound off').tap()
   await page.reload()
@@ -98,9 +112,23 @@ try {
   await goHome()
   console.log('Passed sound, replay, browser navigation and saved stars')
 
-  // In landscape, gestures are captured by the painting and search surfaces.
-  // All controls must fit without having to drag through one of those surfaces.
-  for (const [width, height] of [[480, 320], [844, 390], [1024, 665]]) {
+  // A returning player keeps earlier stars even if there are new games or
+  // an old ID in storage. Surprise should find the one unplayed game.
+  await page.evaluate(ids => {
+    localStorage.setItem('pip.stars', [...ids, 'retired-game'].join(','))
+  }, games.slice(1).map(g => g.id))
+  await page.reload()
+  await page.locator('.star-count strong').waitFor()
+  assert.equal(await page.locator('.star-count strong').innerText(), '39')
+  await button('Surprise me').tap()
+  await page.getByRole('heading', { name: games[0].title }).waitFor()
+  await goHome()
+  console.log('Passed saved game compatibility and unfinished game discovery')
+
+  // Painting surfaces capture gestures. A child must not have to find a
+  // free strip of the page to scroll to the finish button.
+  const sizes = [[320, 480], [320, 568], [440, 320], [480, 320], [844, 390], [1024, 665]]
+  for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     for (const { id, title } of games) {
       await page.goto(base + '#/' + id)
@@ -116,7 +144,43 @@ try {
       assert.deepEqual(hidden, [], id + ' at ' + width)
     }
   }
-  console.log('Passed landscape control visibility at three sizes')
+  console.log('Passed control visibility at six phone and tablet sizes')
+
+  for (const [width, height] of [[320, 480], [440, 320], [459, 320]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(base + '#/fish-trails')
+    await button('Restart').tap()
+    const draw = button('Draw a swimming path')
+    const finish = button('Swim together')
+    const box = await draw.boundingBox()
+    for (const offset of [.25, .5, .75]) {
+      const x = box.x + box.width * offset
+      await page.mouse.move(x, box.y + box.height * .8)
+      await page.mouse.down()
+      await page.mouse.move(x, box.y + box.height * .2, { steps: 6 })
+      await page.mouse.up()
+    }
+    assert.ok(await draw.isDisabled(), 'Three swimming paths at ' + width)
+    const target = await finish.boundingBox()
+    assert.ok(target.y >= 0 && target.y + target.height <= height, 'Reachable finish at ' + width)
+    assert.equal(await page.evaluate(() => window.scrollY), 0)
+    await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2)
+    await button('Next round').waitFor()
+    await goHome()
+  }
+  console.log('Passed Fish Trails drawing and completion without scrolling')
+
+  // Switching from touch to arrow keys should reveal the drawing position
+  // immediately, even when the browser still thinks the child uses a pointer.
+  for (const id of ['fish-trails', 'clay-cafe', 'sparkle-sky', 'butterfly-paint']) {
+    await page.goto(base + '#/' + id)
+    await page.getByRole('heading', { name: games.find(game => game.id === id).title }).waitFor()
+    await button('Restart').tap()
+    const cursor = page.locator('.aim-cursor').first()
+    await page.locator('button:has(.aim-cursor)').press('ArrowRight')
+    await cursor.waitFor({ state: 'visible' })
+  }
+  console.log('Passed drawing cursor visibility after switching input methods')
 
   // Keep the first two animals in the deck, including the chipmunk whose
   // image was once left out of the production manifest.

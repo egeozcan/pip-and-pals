@@ -1,0 +1,36 @@
+.picture-hint[aria-pressed=true] {
+  background: #fff;
+  box-shadow: 0 3px 0 #acd3e0;
+  border-radius: 20px;
+}
+.clue-example, .clue-tank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 140px;
+  height: 42px;
+}
+.clue-tank {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 38%, #54aacf 38% 44%, #a5e5fc 44%);
+  gap: 30px;
+}
+.clue-tank img:first-child { transform: translateY(-6px) }
+.clue-sink { transform: translateY(9px) }
+.room:has(.picture-hint[aria-pressed=true]) .du-hand {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ffb000);
+  scale: 1.22;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clue-example { overflow: hidden }
+  .clue-badge, .clue-zoom { animation: clue-grow 2.6s ease infinite }
+  .clue-plank { animation: clue-fit 2.6s ease infinite }
+  .clue-sink { animation: clue-dive 2.6s ease infinite }
+  .clue-rover { animation: clue-drive 2.6s ease infinite }
+}
+@keyframes clue-grow { 0%, 15%, 100% { scale: .35 } 50%, 80% { scale: 1 } }
+@keyframes clue-fit { 0%, 15%, 100% { translate: 0 -12px } 50%, 80% { translate: 0 0 } }
+@keyframes clue-dive { 0%, 15%, 100% { translate: 0 -18px } 50%, 80% { translate: 0 0 } }
+@keyframes clue-drive { 0%, 15%, 100% { translate: -10px } 50%, 80% { translate: 39px } }

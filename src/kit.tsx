@@ -10,6 +10,7 @@ export type Game = {
   title: string
   category: Category
   hint: string
+  pictureHint?: boolean
   Play: ComponentType<GameProps>
 }
 
@@ -33,5 +34,12 @@ export function Done({ onClick, disabled }: { onClick: () => void; disabled?: bo
     <button className="game-done" aria-label="Done" disabled={disabled} onClick={onClick}>
       <Check size={34} strokeWidth={4} />
     </button>
+  )
+}
+
+export function Backdrop({ id, className = '', style }: { id: string; className?: string; style?: CSSProperties }) {
+  return (
+    <img alt="" aria-hidden="true" draggable={false} src={asset(`art/scenes/${id}.webp`)}
+      className={`game-backdrop ${className}`} style={style} />
   )
 }

@@ -1,0 +1,35 @@
+.du-bridge-crew { background: #88dcee }
+.du-worker img + img { position: absolute; left: 3%; top: -13%; rotate: -12deg }
+.du-playground { width: 48%; height: 23%; background: #fffce9a8; border: .7cqmin dashed white; border-radius: 6cqmin }
+.du-slide { position: absolute; left: -20%; top: -7% }
+.du-pool { position: absolute; top: 57%; left: 36%; width: 60%; height: 34%; border: .9cqmin solid #fff3be; border-radius: 60%; background: #25c6e3 }
+.du-diving { position: absolute; top: 40%; right: 7%; width: 26%; height: 30%; border-top: 1.8cqmin solid #ef6959; border-right: 1.5cqmin solid #8e6147 }
+.du-platform { position: absolute; top: 83%; width: 100%; height: 24%; display: flex }
+.du-platform > span { min-width: 0 }
+.du-abutment { position: absolute; top: 36%; height: 15%; background: repeating-linear-gradient(#a66540 0 3cqmin,#915234 3cqmin 4cqmin); border-radius: 1cqmin; border-top: 2cqmin solid #7cc34c }
+.du-span, .du-laid { position: absolute; top: 36%; height: 12%; display: flex }
+.du-span > span { flex: 1; background: repeating-linear-gradient(-45deg,#fff8 0 1.5cqmin,#fdf5aeaa 1.5cqmin 3cqmin); border: .45cqmin dashed #604e42; display: grid; place-items: center }
+.du-span i { width: 4cqmin; height: 4cqmin; border-radius: 50%; background: #685648 }
+.du-fixed { filter: grayscale(.85) }
+.du-beam { width: 100%; height: 100%; display: flex; border-radius: 1.6cqmin; box-shadow: inset 0 -.9cqmin #75433133, inset 0 .65cqmin #fff7; border: .45cqmin solid #8d592e; overflow: hidden }
+.du-beam > span { min-width: 0; flex: 1; display: flex; align-items: center; justify-content: center }
+.du-beam > span + span { border-left: .5cqmin dashed #86452988 }
+.du-beam svg { width: 62%; height: 62%; color: #825034 }
+.du-extra { background: repeating-linear-gradient(45deg,#733d60 0 1.3cqmin,#ff9382 1.3cqmin 2.6cqmin) }
+.du-wagon { text-align: center; transition: left .85s ease-in-out }
+.du-wagon span { position: absolute; inset: 56% 0 14%; background: #f46646; border-radius: 12% 12% 35% 35%; border-top: 1cqmin solid #ffba39 }
+.du-wagon span::before, .du-wagon span::after { content: ''; position: absolute; bottom: -51%; left: 8%; width: 26%; aspect-ratio: 1; border-radius: 50%; border: 1cqmin solid #303450; background: #ffc252 }
+.du-wagon span::after { left: 65% }
+.du-splash-friends { animation: du-leap 1s infinite reverse }
+.du-stock { position: absolute; inset: 53% 0 0; background: #fffceba8; border-top: .8cqmin solid #fffce4 }
+.du-stage .du-stock-piece { position: absolute; justify-content: flex-start; translate: 0 -50%; border-radius: 2cqmin; height: max(48px, 28.5%); transition: left .22s }
+.du-stock-piece::before { content: ''; position: absolute; min-width: 48px; width: 100%; height: 100% }
+.du-stage .du-back { width: 17.6cqmin; height: 17.6cqmin }
+.du-stock-piece .du-hand { top: 28% }
+@container (height < 348px) {
+  .du-stock { top: 44% }
+  .du-span, .du-laid, .du-abutment { top: 32%; height: 11% }
+  .du-wagon { top: 26% !important; scale: .85 }
+  .du-playground { height: 18%; top: 11% !important }
+  .du-worker { left: 29% !important; scale: .87 }
+}

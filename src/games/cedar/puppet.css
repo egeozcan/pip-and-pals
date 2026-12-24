@@ -1,0 +1,53 @@
+.ce-theatre { position: absolute; inset: 0 }
+.ce-light {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #fff5ccc0 0%, #fff8cc47 72%); clip-path: polygon(39% 0,61% 0,92% 72%,8% 72%);
+}
+.ce-apron, .ce-deck { position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(#ffd577 5%, #903829 6%, #e8623e 11%, #9b302f); border-top: 5px solid #fc9e48 }
+.ce-apron::before { content: ''; position: absolute; inset: 9% 0 0; background: repeating-radial-gradient(ellipse at 50% 0, #ffc56c70 0 3px, transparent 4px 15px); opacity: .35 }
+.ce-deck { bottom: 23%; height: 13%; background: #e58952; border-block: 4px solid #ffbb68 }
+.ce-script { position: absolute; inset: 3% 0 auto; display: flex; justify-content: center; gap: min(3cqw, 3cqh) }
+.ce-script > span { width: min(15cqw, 13cqh); aspect-ratio: 1; background: #5a2847c9; border: 3px dashed #ffdc8a; border-radius: 50%; display: grid; place-items: center }
+.ce-script > span:has(img) { background: #fff3cc; border-style: solid }
+.ce-audition { display: flex; position: absolute; inset: 19% 0 28%; justify-content: center; gap: 5% }
+.ce-audition button { height: 100%; width: min(41%, 42cqh); border-radius: 45% }
+.ce-player { position: absolute; width: 100%; height: 100%; top: 0; left: 0; transform-origin: 50% 98%; filter: var(--ce-shadow); animation: ce-bob 2.2s ease-in-out infinite }
+.ce-actor-head { position: absolute; width: 87%; height: 61%; top: -3%; left: 6.5% }
+.ce-scene { position: absolute; width: min(41%, 41cqh); height: 51%; top: 21%; left: 50%; translate: -50% }
+.ce-performance { position: absolute; inset: 0; --beat: .78s }
+.ce-audience { position: absolute; right: 4%; bottom: 27%; width: min(19%, 21cqh); aspect-ratio: 1 }
+.ce-prop { position: absolute; width: 48%; left: 76%; top: 28%; aspect-ratio: 1; rotate: -22deg }
+.ce-effect { position: absolute; width: 21%; aspect-ratio: 1; animation: ce-props var(--beat) ease-out both; animation-delay: inherit }
+.ce-pop-0 { left: -47%; top: 18% }
+.ce-pop-1 { left: -20%; top: -10% }
+.ce-pop-2 { left: 104%; top: -11% }
+.ce-pop-3 { left: -28%; top: 56% }
+.ce-performance > .ce-player { animation-delay: inherit; animation-duration: var(--beat); animation-iteration-count: 1 }
+.ce-act-magic-wand { animation-name: ce-wand }
+.ce-act-volleyball { animation-name: ce-hop }
+.ce-act-volleyball .ce-prop { left: 26%; top: -12%; animation: ce-bounce var(--beat) ease-out backwards; animation-delay: inherit }
+.ce-act-hibiscus { animation-name: ce-bow }
+.ce-act-maple-leaf { animation-name: ce-spin }
+.ce-act-bubbles { animation-name: ce-bob }
+.ce-ovation { position: absolute; bottom: 27%; left: 4%; width: 70%; height: 27%; display: flex; justify-content: space-around; align-items: flex-end; animation: ce-ovation .76s 2.05s backwards }
+.ce-ovation img { height: auto !important }
+.ce-showtime .ce-performance { animation: ce-trick var(--beat) both }
+.ce-showtime .ce-performance:last-child { animation-name: ce-arrive }
+.ce-showtime .ce-scene { animation: ce-bow .76s 2.15s }
+.ce-showtime .ce-script > span { animation: ce-highlight .78s }
+.ce-paddle { border-radius: 50% }
+.ce-paddle::before { content: ''; position: absolute; z-index: -1; top: 89%; width: 23%; height: 50%; background: #ffc370; border-inline: 3px solid #e18047 }
+.ce-play { border-radius: 50%; background: #00927e; border-color: #b6ffbc; color: white; box-shadow: 0 5px #006a62 }
+.ce-play svg { width: 57%; height: 57% }
+.ce-play:disabled { filter: grayscale(1); opacity: .7 }
+.ce-play .ce-hint { left: 30%; top: 37% }
+.ce-play .ce-hint svg { width: 100%; height: 100% }
+@keyframes ce-wand { 40% { transform: translateY(-12%) rotate(-12deg) } 71% { transform: rotate(9deg) } }
+@keyframes ce-bow { 50% { transform: translateY(10%) scaleY(.79) rotate(16deg) } }
+@keyframes ce-spin { 50% { transform: rotateY(180deg) rotate(12deg) } to { transform: rotateY(360deg) } }
+@keyframes ce-props { from { opacity: 0; transform: translate(120%, 180%) scale(.3) rotate(-80deg) } }
+@keyframes ce-bounce { 0% { transform: translate(180%, 170%) } 50% { transform: translateY(-40%) } 75% { transform: translateY(20%) } }
+@keyframes ce-trick { 0%,100% { opacity: 0 } 8%,92% { opacity: 1 } }
+@keyframes ce-arrive { from { opacity: 0 } 8%,100% { opacity: 1 } }
+@keyframes ce-highlight { 50% { box-shadow: 0 0 18px 5px #fffa58; transform: scale(1.13) } }
+@keyframes ce-ovation { from { opacity: 0; transform: translateY(-95%) } }
