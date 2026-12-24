@@ -1,5 +1,7 @@
 # Pip & Pals
 
+[**Play Pip & Pals online**](https://egeozcan.github.io/pip-and-pals/)
+
 Twenty little games for ages four and up. Pick a picture to play, or let the dice choose a game you haven't finished yet. Each game has an English voice hint, picture cues and a new round to try. There are no timers, lost lives, accounts, ads or analytics.
 
 ![Pip and Pals game selector with illustrated game cards](docs/menu.jpg)
@@ -31,6 +33,8 @@ npm run dev
 Open the address printed by Vite. Each game has its own URL fragment, such as `#/bee-hop`.
 
 ## Build and share
+
+Pushing to `main` builds the site and deploys it to GitHub Pages through the [Pages workflow](.github/workflows/pages.yml).
 
 `npm run build` type-checks the app and creates a static website in `dist/`. Serve that directory with any static web host, including one that uses a subdirectory. Run `npm run preview` to try the production build locally.
 
