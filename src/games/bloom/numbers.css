@@ -36,7 +36,7 @@
 .bl-passengers { position: absolute; inset: 52% 2% 2%; flex-wrap: wrap; align-content: center; gap: 4% 2%; }
 .bl-passengers button { width: clamp(72px, 17cqw, 123px); flex-direction: column; filter: var(--lift); border-radius: 16px; }
 .bl-passengers button:disabled { visibility: hidden; }
-.bl-passengers button img { max-height: 83px; margin-bottom: -4px; }
+.bl-passengers button img { aspect-ratio: 1; max-height: 83px; margin-bottom: -4px; }
 @container (max-width: 444px) {
   .bl-passengers button { width: 25%; min-width: 69px; max-width: 83px; }
   .bl-passengers button img { max-height: 48px; }
