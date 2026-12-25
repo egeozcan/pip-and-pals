@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowDownToLine, ArrowRightLeft, ArrowUpFromLine, MoveRight, Waves } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
-import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes } from './shared'
+import { Art, type GameProps, useStageHint } from '../../kit'
+import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes, useDelay } from './shared'
 const rails = [
   [1, 3, 2],
   [2, 1, 3],
@@ -48,7 +48,16 @@ function Wheel({ active, i }: { active: boolean; i: number }) {
 }
 export function FountainFox({ round, win }: GameProps) {
   const n = round % 3
-  const levels = rails[n]
+  const levels =
+    round < 3
+      ? rails[n]
+      : [
+          [3, 1, 2],
+          [1, 2, 3],
+          [2, 3, 1],
+        ][n]
+  const railX = (i: number) => 16 + 26 * i
+  const { busy, run } = useDelay()
   const [pump, set] = useState(n === 2 ? 2 : 0)
   const [nozzle, aim] = useState(0)
   const [heavy, swap] = useState(n === 1)
@@ -57,19 +66,44 @@ export function FountainFox({ round, win }: GameProps) {
   const [mark, markLast] = useState(-1)
   const [won, launch] = useState(false)
   const height = Math.max(0, pump - Number(heavy))
-  const complete = used.every((v) => v !== null)
+  const absorbed = pump === 1 && heavy
+  const [complete, showStars] = useState(false)
+  useStageHint(complete ? 'fox-jets' : undefined)
   const goal = levels[nozzle]
   const hint = used[nozzle] !== null ? 3 : height > goal ? 0 : pump === 3 ? 2 : 1
   const top = (h: number) => 60 - 15 * h
   function change(p: number, h: boolean, i: number) {
+    if (busy) return
     markLast(height)
     set(p)
     swap(h)
     aim(i)
-    if (p - Number(h) === levels[i]) hit(used.map((v, j) => (j === i && v === null ? h : v)))
+    if (p - Number(h) === levels[i] && used[i] === null) {
+      const next = used.map((v, j) => (j === i ? h : v))
+      hit(next)
+      if (next.every((v) => v !== null)) run(850, () => showStars(true), 500)
+    }
   }
   return (
     <Scene id="fountain-fox">
+      <span className="hb-sr" role="status" aria-atomic="true">
+        {complete
+          ? stars.length + ' sprays open.'
+          : 'Wheel ' +
+            (nozzle + 1) +
+            ' at ' +
+            goal +
+            '. ' +
+            (heavy ? 'Heavy' : 'Light') +
+            ' ball. Lift ' +
+            height +
+            '. Pump ' +
+            pump +
+            '. ' +
+            (absorbed ? 'The first pump holds up the heavy ball. ' : '') +
+            used.filter((v) => v !== null).length +
+            ' of 3 wheels hit.'}
+      </span>
       <span
         className="hb-card"
         style={{
@@ -79,7 +113,7 @@ export function FountainFox({ round, win }: GameProps) {
         }}
       />
       {levels.map((level, i) => {
-        const x = 21 + 29 * i
+        const x = railX(i)
         const show = complete ? stars.includes(i) : nozzle === i
         const h = complete ? level : height
         const filled = used[i] !== null
@@ -100,6 +134,9 @@ export function FountainFox({ round, win }: GameProps) {
                 borderRadius: '5cqmin',
               }}
             />
+            {seq(level).map((j) => (
+              <span key={j} className="hb-depth" style={pos(x - 9, top(j) - 7, 5, 2)} />
+            ))}
             <span style={pos(x, top(level), 22)}>
               <Wheel active={filled} i={i} />
               {filled && (
@@ -115,14 +152,21 @@ export function FountainFox({ round, win }: GameProps) {
               <>
                 <span
                   className="hb-spray"
-                  style={{ ...pos(x, 66, 8, 66 - top(h)), translate: '-50% -100%' }}
+                  style={{
+                    ...pos(x, 66, 8, 66 - top(h)),
+                    translate: '-50% -100%',
+                    filter: complete ? 'hue-rotate(' + stars.indexOf(i) * 112 + 'deg)' : '',
+                  }}
                 />
                 {!complete && mark >= 0 && mark !== h && (
                   <span
                     style={{ ...pos(x, top(mark), 16, 1.3), background: '#71396f', borderRadius: '2cqmin' }}
                   />
                 )}
-                <span style={{ ...pos(x, top(h), 13), transition: 'top .5s' }}>
+                <span
+                  className={!complete && absorbed ? 'hb-absorbed' : ''}
+                  style={{ ...pos(x, top(h), 13), transition: 'top .5s' }}
+                >
                   <Ball heavy={complete ? !!used[i] : heavy} />
                 </span>
               </>
@@ -140,14 +184,25 @@ export function FountainFox({ round, win }: GameProps) {
                 {!stars.length && !i && <Hand />}
               </button>
             ) : (
-              <span
-                style={{
-                  ...pos(x, 67, 16, 6),
-                  background: show ? '#fed34c' : '#519199',
-                  border: '.8cqmin solid white',
-                  borderRadius: '4cqmin',
-                }}
-              />
+              <>
+                <button
+                  aria-label={'Aim at wheel ' + (i + 1)}
+                  disabled={busy}
+                  style={pos(x, top(level), 22)}
+                  onClick={() => change(pump, heavy, i)}
+                >
+                  {show && <span className="hb-aim-ring" style={pos(50, 50, 108)} />}
+                </button>
+                <span
+                  className={show && absorbed ? 'hb-pump-pulse' : ''}
+                  style={{
+                    ...pos(x, 67, 16, 6),
+                    background: show ? '#fed34c' : '#519199',
+                    border: '.8cqmin solid white',
+                    borderRadius: '4cqmin',
+                  }}
+                />
+              </>
             )}
           </div>
         )
@@ -155,13 +210,18 @@ export function FountainFox({ round, win }: GameProps) {
       <Art
         name="fox"
         className={won ? 'hb-fly' : 'hb-bob'}
-        style={pos(won ? 21 + stars.at(-1)! * 29 : 10, won ? 34 : 67, won ? 30 : 16)}
+        style={pos(
+          stars.length ? railX(stars.at(-1)!) : 8,
+          won ? 34 : stars.length ? Math.max(10, top(levels[stars.at(-1)!]) - 14) : 67,
+          won ? 30 : 16,
+        )}
       />
       {!complete && (
-        <div className="hb-card" style={pos(93, 39, 12, 42)}>
+        <div className="hb-card hb-gauge" aria-disabled={busy} style={pos(93, 39, 12, 42)}>
           {seq(3).map((i) => (
             <span
               key={i}
+              className={!i && absorbed ? 'hb-pump-pulse' : ''}
               style={{ ...pos(50, 80 - i * 30, 82, 24), filter: pump > i ? '' : 'grayscale(1) opacity(.32)' }}
             >
               <Art name="droplet" />
@@ -188,18 +248,28 @@ export function FountainFox({ round, win }: GameProps) {
           </Tile>
         ) : (
           <>
-            <Tile name="Drain" hint={hint === 0} disabled={!pump} act={() => change(pump - 1, heavy, nozzle)}>
+            <Tile
+              name="Drain"
+              hint={hint === 0}
+              disabled={busy || !pump}
+              act={() => change(pump - 1, heavy, nozzle)}
+            >
               <ArrowDownToLine />
             </Tile>
             <Tile
               name="Pump"
               hint={hint === 1}
-              disabled={pump === 3}
+              disabled={busy || pump === 3}
               act={() => change(pump + 1, heavy, nozzle)}
             >
               <ArrowUpFromLine />
             </Tile>
-            <Tile name="Change ball" hint={hint === 2} act={() => change(pump, !heavy, nozzle)}>
+            <Tile
+              name="Change ball"
+              disabled={busy}
+              hint={hint === 2}
+              act={() => change(pump, !heavy, nozzle)}
+            >
               <span style={pos(50, 41, 71)}>
                 <Ball heavy={!heavy} />
               </span>
@@ -207,7 +277,12 @@ export function FountainFox({ round, win }: GameProps) {
                 <ArrowRightLeft strokeWidth={4} />
               </span>
             </Tile>
-            <Tile name="Next nozzle" hint={hint === 3} act={() => change(pump, heavy, (nozzle + 1) % 3)}>
+            <Tile
+              name="Next nozzle"
+              disabled={busy}
+              hint={hint === 3}
+              act={() => change(pump, heavy, (nozzle + 1) % 3)}
+            >
               <MoveRight />
             </Tile>
           </>

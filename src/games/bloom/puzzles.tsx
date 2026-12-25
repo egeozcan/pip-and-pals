@@ -1,4 +1,5 @@
-import { Art, type GameProps } from '../../kit'
+import { useState } from 'react'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { Hills, Sky, Sparkles, Stars, range, rotate, useFinds, useSeed } from './shared'
 
 const props = [
@@ -31,17 +32,32 @@ function Penguin({ toy, hat }: { toy: string; hat: boolean }) {
 
 export function PenguinParade({ win, round }: GameProps) {
   const seed = useSeed()
-  const { step, total, found, choose, tries, hint } = useFinds(win, 1000)
+  const [lead, setLead] = useState<number>()
+  const { step, total, found, choose, tries, hint } = useFinds(1000)
+  const [marching, march] = useState(false)
+  useStageHint(total === 3 ? lead === undefined ? 'parade-leader' : 'lead-parade' : undefined)
+  const winners = props.map(row => rotate(row, round)[1])
   const [common, rare] = rotate(props[step], round)
   const odd = (seed + step * (seed % 2 + 1)) % 3
   return (
     <div className="bl-board bl-ice">
       <Sky /><Hills snow />
-      <div className="bl-example bl-row" aria-hidden="true">
+      {total === 3 ? lead === undefined ?
+        <div className="bl-example bl-row"><Art name="penguin" /><Art name="crown" /></div> :
+        <button className="bl-example bl-row bl-go" onClick={() => { march(true); win() }} aria-label="Start parade">
+          <Art name="triangular-flag" /><Art name={winners[lead]} />
+        </button> : <div className="bl-example bl-row" aria-hidden="true">
         <Art name={common} /><Art name={common} /><span><Art name={rare} /></span>
-      </div>
+      </div>}
       <div className="bl-floes bl-row">
-        {range(3).map(i => {
+        {total === 3 ? winners.map((toy, i) =>
+          <button key={toy} autoFocus={i === 0} aria-pressed={lead === i} aria-label={'Lead with ' + toy} onClick={() => setLead(i)}>
+            <span className={lead === i ? 'bl-hint' : 'bl-bob'}>
+              <Penguin toy={toy} hat={i === 0}/>
+              {lead === i && <Sparkles/>}
+            </span>
+
+          </button>) : range(3).map(i => {
           const chosen = i === odd
           const toy = chosen ? rare : common
           return (
@@ -56,9 +72,10 @@ export function PenguinParade({ win, round }: GameProps) {
           )
         })}
       </div>
-      <div className={'bl-parade bl-row' + (total === 3 ? ' bl-march' : '')} aria-label={`${total} of 3 parade friends`}>
-        {range(3).map(i => <div key={i}>
-          {i < total && <Penguin toy={rotate(props[i], round)[1]} hat={i === 0} />}
+      <div className={'bl-parade bl-row' + (marching ? ' bl-march' : '')} aria-label={`${total} of 3 parade friends`}>
+        {rotate(range(3),lead === undefined ? 0 : lead + 1).map(i => <div key={i}>
+          {i < total && <Penguin toy={winners[i]} hat={i === 0} />}
+          {lead === i && <Art name="triangular-flag" className="bl-parade-flag" size="68%"/>}
         </div>)}
       </div>
     </div>
@@ -89,7 +106,9 @@ const campers = ['bear', 'raccoon', 'koala', 'hamster', 'tiger-face']
 const ornaments = ['blossom', 'strawberry', 'mushroom']
 export function CozyCamp({ win, round }: GameProps) {
   const seed = useSeed()
-  const { step, total, found, choose, tries, hint, miss } = useFinds(win, 1150)
+  const { step, total, found, choose, tries, hint, miss } = useFinds(1150)
+  const [dreams, tuck] = useState<number[]>([])
+  useStageHint(total === 3 ? 'camp-bedtime' : undefined)
   const group = rotate(campers, round)
   const designs = rotate(badges, seed).map((badge, i) => ({ striped: (i + round) % 2 === 0, badge }))
   const target = designs[step]
@@ -115,7 +134,10 @@ export function CozyCamp({ win, round }: GameProps) {
         ))}
       </div>
       {total === 3 ?
-        <div className="bl-owl bl-row"><Art name="owl" size="100%" className="bl-pop" /><Sparkles /></div> :
+        <div className="bl-owl bl-row"><Art name="owl" size="100%" className="bl-pop" />
+          {dreams.map((i, order) => <span className="bl-dream" key={i} style={{left: [-52,112,111][order]+'%', top: [30,6,56][order]+'%'}}>
+            <Art name={ornaments[badges.indexOf(designs[i].badge)]} className="bl-pop" /></span>)}
+        </div> :
         <div className="bl-request bl-row">
           <Art name={group[step]} size="min(24cqw, 121px)" className="bl-bob"/>
           <div key={step + '-' + tries} role="img" aria-label={`Looking for ${target.striped ? 'stripes' : 'stars'} and ${target.badge}`}>
@@ -123,7 +145,13 @@ export function CozyCamp({ win, round }: GameProps) {
           </div>
         </div>}
       <div className="bl-tents bl-row">
-        {options.map((design, i) => (
+        {total === 3 ? designs.map((design, i) => (
+          <button key={group[i]} autoFocus={i === 0} className={dreams.includes(i) ? 'bl-asleep' : 'bl-bob'}
+            aria-label={'Tuck in ' + group[i]} disabled={dreams.includes(i)}
+            onClick={() => { tuck([...dreams, i]); if (dreams.length === 2) win() }}>
+            <Tent design={design} show={dreams.includes(i) ? 'crescent-moon' : group[i]} />
+            {i === designs.findIndex((_, j) => !dreams.includes(j)) && <Art name="backhand-index-pointing-up" className="bl-finger"/>}
+          </button>)) : options.map((design, i) => (
           <button key={i} aria-label={`Tent with ${design.striped ? 'stripes' : 'stars'} and ${design.badge}`} aria-disabled={found}
             onClick={() => choose(i, design === target)} className={hint && design === target ? 'bl-hint' : ''}>
             <span key={step + '-' + tries}>

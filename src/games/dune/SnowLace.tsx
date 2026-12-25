@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronsLeftRight, Undo2 } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
-import { at, Burst, Hand, Stage } from './shared'
+import { at, Burst, Hand, Stage, useIdleHint } from './shared'
 import './snow.css'
 
 const tones = [['#78e6fa','#198fa8'], ['#ffa4c3','#c2467e'], ['#b2a1ff','#7750ce']]
@@ -14,11 +14,11 @@ const stamps = [
   'M0 -6Q9 -16 6 -4Q18 -2 6 3Q10 15 0 7Q-12 15 -6 3Q-18 -2 -6 -4Q-9 -16 0 -6Z',
 ]
 const slots = [[0,-31],[-17,-66],[17,-66]]
-type PaperProps = { round: number; cuts: number[]; full?: boolean; uid: string }
+const shapes = ['diamond','heart','circle','star','flower']
+type PaperProps = { round: number; color: number; pattern: number; cuts: number[]; full?: boolean; uid: string }
 
-function Paper({ round, cuts, full = false, uid }: PaperProps) {
-  const pattern = round % 3
-  const [ink, rim] = tones[pattern]
+function Paper({ round, color, pattern, cuts, full = false, uid }: PaperProps) {
+  const [ink, rim] = tones[color]
   const edge = 'M0 0 L-50 -86.6 ' + edges[pattern] + ' Z'
   const stamp = (n: number) => stamps[(round + n - 1) % stamps.length]
   return (
@@ -40,7 +40,11 @@ function Paper({ round, cuts, full = false, uid }: PaperProps) {
           </g>
           {!full && slots.map(([x, y], j) => <g key={j} transform={`translate(${x} ${y})`}>
             <circle r="14" fill="#ffffff33" stroke={rim} strokeWidth=".8" strokeDasharray="2 2"/>
-            <path d={cuts[j] === 3 ? 'M-6 0H6' : stamp(cuts[j] + 1)} fill="none" stroke="#333763" strokeWidth="1.25" strokeDasharray="2 1.5"/>
+            <g transform={cuts[j] ? 'translate(' + (j === 1 ? -23 : 23) + ' 0) scale(.66)' : ''}>
+              {cuts[j] > 0 && <circle r="14" fill="#fffbed" stroke={rim} strokeWidth="1.5"/>}
+              <path d={cuts[j] === stamps.length ? 'M-6 0H6' : stamp(cuts[j] + 1)}
+                fill="none" stroke="#333763" strokeWidth={cuts[j] ? 2 : 1.6} strokeDasharray={cuts[j] ? undefined : "2 1.5"}/>
+            </g>
           </g>)}
         </g>)}
     </svg>
@@ -52,38 +56,55 @@ export function SnowLace({ round, win }: GameProps) {
   const [last, setLast] = useState(-1)
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState(false)
+  const [color, dye] = useState(round % tones.length)
+  const [pattern, trim] = useState(round % edges.length)
+  const nextColor = (color + 1) % tones.length
+  const nextEdge = (pattern + 1) % edges.length
+  const paper = {round, color, pattern, cuts}
   const ready = cuts.some(n => n > 0)
+  const hint = useIdleHint(cuts.join() + open)
+  const shape = (n: number) => n ? shapes[(round + n - 1) % stamps.length] : 'no cut'
   return <Stage id="snow-lace" className={done ? 'du-snow-window' : ''}>
     {open ? <>
       <div className="du-pos du-lace" style={at(50, done ? 50 : 39, done ? 86 : 76)}>
-        <Paper uid="du-full" round={round} cuts={cuts} full />
-        {done && <Burst color={tones[round % 3][0]} />}
+        <Paper uid="du-full" {...paper} full />
+        {done && <Burst color={tones[color][0]} />}
       </div>
       {!done && <>
-        <button className="du-pos du-btn" style={at(34, 87)} onClick={() => setOpen(false)} aria-label="Fold back"><Undo2 /></button>
-        <button className="du-pos du-btn du-go" style={at(66, 87)} onClick={() => { setDone(true); win() }} aria-label="Hang snowflake"><Check /><Hand /></button>
+        <button className="du-pos du-btn" style={at(16, 87)} onClick={() => setOpen(false)} aria-label="Fold back"><Undo2 /></button>
+        <button className="du-pos du-btn du-paper-choice" style={at(39,87)} onClick={() => dye(nextColor)}
+          aria-label={'Dye paper ' + ['blue','pink','purple'][nextColor]}>
+          <svg viewBox="0 0 50 50" aria-hidden><path d="M25 2Q58 45 25 47Q-8 45 25 2" fill={tones[nextColor][0]} stroke={tones[nextColor][1]} strokeWidth="3"/>
+            <path d="M15 31q0 7 6 8" stroke="white" fill="none" strokeWidth="4" strokeLinecap="round"/></svg>
+        </button>
+        <button className="du-pos du-btn du-paper-choice" style={at(61,87)} onClick={() => trim(nextEdge)}
+          aria-label={'Trim ' + ['straight','scalloped','pointed'][nextEdge] + ' edges'}>
+          <Paper uid="du-trim" {...paper} pattern={nextEdge} cuts={[]} full />
+        </button>
+        <button className="du-pos du-btn du-go" style={at(84, 87)} onClick={() => { setDone(true); win() }} aria-label="Hang snowflake"><Check /><Hand left /></button>
       </>}
       {done && [14,36,68,88].map((x,i) => <span className="du-pos du-flurry" style={{ ...at(x,i % 2 ? 88 : 12, 17), animationDelay: -i + 's' }} key={x}>
-        <Paper uid={'du-mini' + i} round={round} cuts={cuts} full />
+        <Paper uid={'du-mini' + i} {...paper} full />
       </span>)}
     </> : <>
       <div className="du-pos du-folded" style={at(50, 37)}>
-        <Paper uid="du-cut" round={round} cuts={cuts} />
+        <Paper uid="du-cut" {...paper} />
         {slots.map(([x,y], i) => <button key={i} className="du-pos" style={at((x + 54) / 108 * 100, (y + 111) / 112 * 100, 19)}
-          aria-label={'Snip spot ' + (i + 1)} onClick={() => {
-            setCuts(cuts.map((n, j) => j === i ? (n + 1) % 4 : n))
+          aria-label={'Snip spot ' + (i + 1) + ', ' + shape(cuts[i]) + ', next ' + shape((cuts[i]+1) % (stamps.length+1))} onClick={() => {
+            setCuts(cuts.map((n, j) => j === i ? (n + 1) % (stamps.length + 1) : n))
             setLast(i)
           }}>
+          {cuts[i] > 0 && <span className="du-snip-preview" style={{left: (i === 1 ? -73 : 73) + '%'}}/>}
           {last === i && <span className="du-snip" key={cuts[i]}><Art name="scissors" /></span>}
           {!ready && i === 1 && <Hand />}
-          {cuts[i] !== 0 && last === i && <Burst key={'burst'+cuts[i]} color={tones[round % 3][0]} />}
+          {cuts[i] !== 0 && last === i && <Burst key={'burst'+cuts[i]} color={tones[color][0]} />}
         </button>)}
       </div>
       {last < 0 && <span className="du-pos du-shadow" style={at(17, 56, 20)}><Art name="scissors" /></span>}
       <button className="du-pos du-btn du-unfold" style={at(50, 84)} disabled={!ready} onClick={() => setOpen(true)} aria-label="Open snowflake">
         <ChevronsLeftRight />
-        <span><Paper uid="du-sample" round={round} cuts={cuts} full /></span>
-        {ready && <Hand />}
+        <span><Paper uid="du-sample" {...paper} full /></span>
+        {ready && hint && <Hand />}
       </button>
     </>}
   </Stage>

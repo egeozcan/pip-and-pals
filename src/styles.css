@@ -414,3 +414,8 @@ button.raised:active, .game-card:active, .game-done:enabled:active { transform: 
   user-select: none;
   z-index: -1;
 }
+
+.game-reader {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; pointer-events: none;
+}

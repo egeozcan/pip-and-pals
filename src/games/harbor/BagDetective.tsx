@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ScanLine, ArrowDown, Search, X } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, pals, pos, seq, dyes } from './shared'
 const toys = [
   'rocket',
@@ -34,10 +34,13 @@ export function BagDetective({ round, win }: GameProps) {
   const [scan, reveal] = useState([false, false])
   const [picked, pick] = useState(-1)
   const [help, cue] = useState(false)
+  const [leaving, depart] = useState(false)
   const stage = found.length
   const waiting = stage === 1 && guest < 0
   const done = stage === 3
-  const toy = (i: number, j: number) => toys[(i * 2 + n * 4 + j) % toys.length]
+  useStageHint(done ? 'bag-train' : undefined, pals[n * 3])
+  const remix = Math.floor(round / 3)
+  const toy = (i: number, j: number) => toys[(i * 2 + n * 4 + j + remix) % toys.length]
   const owner = (i: number) => pals[n * 3 + i]
   const stamp = (i: number) => labels[n * 3 + i]
   const pair = [toy(guest, 0), toy(guest, 1)]
@@ -46,10 +49,13 @@ export function BagDetective({ round, win }: GameProps) {
   if (stage) bags.push([toy(guest, 4), right[1]])
   // Offset a single matching pair among two or three cases. In later
   // searches each row alone leaves a different plausible decoy.
-  const target = (n + stage + 1) % bags.length
+  const target = (n + stage + 1 + remix) % bags.length
   const selected = picked === target
+  const ready = scan.every(Boolean)
+  const peek = picked < 0 ? [] : bags[(picked - target + bags.length) % bags.length]
   function inspect(i: number) {
-    reveal(scan.map((v, k) => v || k === i))
+    reveal(scan.map((v, k) => (k === i ? !v : v)))
+    cue(false)
   }
   function handoff() {
     if (!selected) {
@@ -101,8 +107,10 @@ export function BagDetective({ round, win }: GameProps) {
                 background: dyes[i],
                 border: '1cqmin solid white',
               }}
-              className="hb-card"
-              aria-label={(done ? 'Carriage ' : 'Choose ') + owner(i)}
+              className={leaving ? 'hb-card hb-depart' : 'hb-card'}
+              aria-label={
+                (done ? 'Carriage ' : 'Choose ') + owner(i) + ', ' + toy(i, 0) + ' and ' + toy(i, 1)
+              }
               aria-pressed={picked === i}
               onClick={() => (done ? pick(i) : choose(i))}
             >
@@ -111,9 +119,10 @@ export function BagDetective({ round, win }: GameProps) {
               {[25, 75].map((x) => (
                 <span
                   key={x}
+                  className="hb-train-wheel"
                   style={{
                     ...pos(x, 104, 27),
-                    background: '#f7c032',
+                    background: 'linear-gradient(90deg, #f7c032 38%, #fff8cc 38% 62%, #f7c032 62%)',
                     border: '1cqmin solid #3c3657',
                     borderRadius: '50%',
                   }}
@@ -124,7 +133,15 @@ export function BagDetective({ round, win }: GameProps) {
           ))}
           <Dock>
             {picked >= 0 && <Art name={owner(picked)} size="19cqmin" />}
-            <Tile name="Depart" disabled={!done || picked < 0} hint act={win}>
+            <Tile
+              name="Depart"
+              disabled={!done || picked < 0}
+              hint
+              act={() => {
+                depart(true)
+                win()
+              }}
+            >
               <Art name="locomotive" />
             </Tile>
           </Dock>
@@ -132,9 +149,9 @@ export function BagDetective({ round, win }: GameProps) {
       ) : (
         <>
           <button
-            aria-label={'Return to ' + owner(guest)}
+            aria-label={'Return to ' + owner(guest) + ', looking for ' + pair.join(' and ')}
             onClick={handoff}
-            disabled={picked < 0}
+            disabled={picked < 0 || !ready}
             className="hb-card"
             style={{ ...pos(53, 16, 75, 25), borderRadius: '8cqmin' }}
           >
@@ -144,21 +161,24 @@ export function BagDetective({ round, win }: GameProps) {
             {pair.map((name) => (
               <span
                 key={name}
+                className={ready && stage && !peek.includes(name) ? 'hb-compare-toy' : ''}
                 style={{
                   width: '29%',
                   aspectRatio: 1,
-                  background:
-                    help && !selected && !bags[(picked - target + bags.length) % bags.length]?.includes(name)
-                      ? '#ffc364'
-                      : '#def9f8',
+                  position: 'relative',
+                  background: (help || ready) && !peek.includes(name) ? '#ffe49a' : '#def9f8',
                   borderRadius: '35%',
                 }}
               >
                 <Art name={name} />
+                {scan[peek.indexOf(name)] && (
+                  <span className="hb-found-toy">
+                    <Tick />
+                  </span>
+                )}
               </span>
             ))}
-            {selected && <Tick />}
-            {picked >= 0 && (!help || selected) && <Hand />}
+            {ready && selected && <Hand />}
           </button>
           <span style={{ ...pos(11, 31, 9), color: '#225e71' }}>
             <ArrowDown strokeWidth={4} />
@@ -181,27 +201,30 @@ export function BagDetective({ round, win }: GameProps) {
             >
               <ScanLine />
               {scan[j] && <Tick />}
-              {!scan[j] && scan.findIndex((v) => !v) === j && picked < 0 && <Hand later={j === 1} />}
+              {!scan[j] && scan.findIndex((v) => !v) === j && <Hand later={j === 1} />}
             </button>
           ))}
           {seq(bags.length).map((i) => {
             const bag = bags[(i - target + bags.length) % bags.length]
-            const eliminated = bag.some((v, j) => scan[j] && !pair.includes(v))
+            const eliminated = (picked === i || help) && bag.some((v, j) => scan[j] && !pair.includes(v))
             return (
               <button
                 key={i}
-                className="hb-shade hb-case"
+                className={'hb-shade hb-case' + (stage ? ' hb-compare' : '')}
                 style={{
                   ...pos(60 + (i - (bags.length - 1) / 2) * 26, 54, 24, 40),
                   background: dyes[i],
                   border: '.9cqmin solid #6d424a',
                   borderRadius: '4cqmin',
                 }}
-                aria-label={'Case ' + (i + 1)}
+                aria-label={
+                  'Case ' + (i + 1) + ', ' + bag.map((v, j) => (scan[j] ? v : 'covered')).join(' and ')
+                }
                 aria-pressed={picked === i}
                 onClick={() => {
                   pick(i)
                   if (!scan.some(Boolean)) inspect(0)
+                  if (i !== picked) cue(false)
                 }}
               >
                 <span
@@ -224,7 +247,7 @@ export function BagDetective({ round, win }: GameProps) {
                     {scan[j] ? (
                       <>
                         <Art className="hb-pop" name={v} />
-                        {pair.includes(v) && <Tick />}
+                        {picked === i && pair.includes(v) && <Tick />}
                       </>
                     ) : (
                       <Art name={stamp((guest + i - target + 3) % 3)} size="56%" />
@@ -233,6 +256,7 @@ export function BagDetective({ round, win }: GameProps) {
                 ))}
                 {eliminated && (
                   <span
+                    className="hb-not-a-match"
                     style={{
                       ...pos(50, 50, 73, 33),
                       color: '#c62e42',
@@ -248,7 +272,7 @@ export function BagDetective({ round, win }: GameProps) {
                     <Search />
                   </span>
                 )}
-                {scan.every(Boolean) && target === i && !selected && <Hand later={!help} />}
+                {ready && target === i && !selected && <Hand later={!help} />}
               </button>
             )
           })}

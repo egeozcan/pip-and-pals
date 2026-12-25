@@ -7,6 +7,7 @@
 .ce-stage button:focus-visible { outline: 4px solid #163db0; box-shadow: 0 0 0 7px white }
 .ce-stage button { -webkit-touch-callout: none }
 .ce-stage button > * { pointer-events: none }
+.ce-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .ce-stage .ce-hint {
   position: absolute; z-index: 20; pointer-events: none; width: clamp(34px, 7cqw, 50px);
   aspect-ratio: 1; left: 52%; top: 54%; filter: drop-shadow(0 1px 2px white) drop-shadow(0 2px 2px #48374f45);

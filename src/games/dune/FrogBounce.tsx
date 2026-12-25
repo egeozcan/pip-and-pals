@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { at, Burst, Hand, Stage, useMotion } from './shared'
 import './frog.css'
 
@@ -35,13 +35,17 @@ export function FrogBounce({ round, win }: GameProps) {
   const [travel, setTravel] = useState(0)
   const [misses, setMisses] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [preview, countTo] = useState(0)
   const after = useMotion()
   const goal = flights[round % 4][score % 3]
+  const insect = meals[(round + score) % meals.length]
+  useStageHint(insect === 'fly' ? undefined : 'count-bug')
   const points = [0,1,2,3].map(n => [13 + n * 24.7, n % 2 === (round + score) % 2 ? 52 : 42])
   const [x,y] = points[step]
   const caught = travel === goal && step === goal
   function jump(count: number) {
     if (busy) return
+    countTo(0)
     setBusy(true)
     setTravel(count)
     function hop(n: number) {
@@ -76,10 +80,15 @@ export function FrogBounce({ round, win }: GameProps) {
         <path d="M49 51L10 27C32 -9 98 13 98 49C98 98 2 98 2 49Q2 43 5 36Z" fill="#8bd539" stroke="#cdf556" strokeWidth="3"/>
         <path d="M80 27L51 48L85 64 M45 74L51 48L28 63" stroke="#56ac39" strokeWidth="4" strokeLinecap="round" fill="none" />
       </svg>
-      {i > 0 && <span className={'du-pos du-pebble' + (i <= (busy ? step : travel) ? ' du-gold' : '')} style={at(50,52)} />}
+      {i > 0 && <button className="du-fill du-count-pad" aria-label={'Count to pad ' + i}
+        aria-pressed={i <= preview} disabled={busy} onClick={() => countTo(i)}>
+        <span className={'du-pos du-pebble' + (i <= (busy ? step : preview || travel) ? ' du-gold' : '')} style={at(50,52)}>
+          {(preview || misses || busy) && <b key={preview} className="du-pop" style={{animationDelay:i * .1 + 's'}}>{i}</b>}
+        </span>
+      </button>}
       {i === step && step > 0 && <span className="du-ripple" />}
-      {goal === i && score < 3 && <span className={'du-pos du-bait' + (caught ? ' du-gulp' : '')} style={at(50,-22,14)} role="img" aria-label={'Fly on pad ' + goal}>
-        <Art name={meals[(round + score) % meals.length]} className="du-bob" />
+      {goal === i && score < 3 && <span className={'du-pos du-bait' + (caught ? ' du-gulp' : '')} style={at(50,-22,14)} role="img" aria-label={insect.replace('-',' ') + ' on pad ' + goal}>
+        <Art name={insect} className="du-bob" />
       </span>}
       {score === 3 && i > 0 && <span className="du-pos du-bob" style={at(50,24,19)}><Frog caught={false} /><Burst /></span>}
     </div>)}
@@ -87,10 +96,10 @@ export function FrogBounce({ round, win }: GameProps) {
       <span className={'du-fill ' + (busy ? 'du-leap' : 'du-bob')} key={step}><Frog caught={caught} /></span>
     </span>}
     <div className="du-pos du-feet" style={at(50,83)}>
-      {[1,2,3].map(n => <button key={n} className={'du-btn du-foot' + (misses && n === goal ? ' du-ring' : '')}
+      {[1,2,3].map(n => <button key={n} className={'du-btn du-foot' + ((preview ? n === preview : misses && n === goal) ? ' du-ring' : '')}
         aria-disabled={busy} aria-label={'Jump ' + n} onClick={() => jump(n)}>
-        <b>{n}</b><span>{Array.from({ length: n }, (_, j) => <i key={j} />)}</span>
-        {!busy && n === goal && ((score === 0 && !round) || misses > 0) && <Hand left={n === 3} />}
+        <b>{n}</b><span>{Array.from({ length: n }, (_, j) => <i key={j} className={n === preview ? 'du-preview-step' : ''}/>)}</span>
+        {!busy && !preview && n === goal && ((score === 0 && !round) || misses > 0) && <Hand left={n === 3} />}
       </button>)}
     </div>
   </Stage>

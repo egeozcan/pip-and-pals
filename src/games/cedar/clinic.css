@@ -39,3 +39,11 @@
 .ce-snuggle { width: 95%; top: 87%; left: 50%; height: 18%; border-radius: 40% }
 .ce-cover { width: 76%; height: 72%; border-radius: 24%; rotate: -9deg }
 .ce-love { width: 18%; top: 20%; left: 79% }
+.ce-care[aria-pressed] { touch-action: none }
+.ce-carried, .ce-groom { width: min(25cqw,20cqh); filter: var(--ce-shadow); z-index: 3 }
+.ce-groom { width: 32%; opacity: 0; animation: ce-groom .66s ease-out }
+@keyframes ce-groom {
+  0%, 60% { opacity: 1; transform: translate(-15%,-9%) rotate(-18deg) }
+  33%, 82% { opacity: 1; transform: translate(22%,4%) rotate(9deg) }
+  100% { transform: translate(0,-62%) scale(.6) }
+}

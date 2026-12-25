@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { ArrowRight, Camera, Gem, Heart, Lightbulb, Star, ZoomIn } from 'lucide-react'
+import { useState, type Ref } from 'react'
+import { ArrowRight, Camera, Gem, Heart, Lightbulb, ZoomIn } from 'lucide-react'
 import { Art, type Game } from './kit'
+import type { StageExample } from './stageHints'
 import './picture-hint.css'
 
 // The small examples demonstrate a rule without giving away the current move.
@@ -30,8 +31,8 @@ function Example({ id }: { id: string }) {
         <svg viewBox="0 0 64 42" width="64" height="42" fill="#473462" aria-hidden>
           <ellipse cx="32" cy="30" rx="17" ry="12"/>
           <ellipse cx="20" cy="13" rx="5" ry="14" className="clue-ear" />
-          <g transform="translate(64 0) scale(-1 1)"><ellipse cx="20" cy="13" rx="5" ry="14" className="clue-ear" /></g>
-          {[23,41].map(x => <circle key={x} cx={x} cy="22" r="2.6" fill="#ffcc5d" />)}
+          <ellipse cx="42" cy="13" rx="5" ry="14" transform="rotate(22 42 13)" />
+          <circle cx="23" cy="21" r="4" fill="#ffcc5d" stroke="#fff" strokeWidth="1.5" />
           <path d="M26 30v2m12-2v2" stroke="white" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <Art name="bird" size={27} />
@@ -78,22 +79,6 @@ function Example({ id }: { id: string }) {
         <path d="M80 5H114" stroke="#3e829a" strokeLinecap="round" strokeWidth="5"/>
         <path className="clue-pour" d="M97 13C93 19 88 23 88 27a9 9 0 1 0 18 0C106 23 101 19 97 13" fill="#ffbc29" stroke="#d27a16" strokeWidth="2"/>
       </svg>
-    case 'star-seats':
-      return <>
-        <Art name="panda" size={30} />
-        <Star size={25} fill="#ffcc30" stroke="#c47700" />
-        <ArrowRight size={22} strokeWidth={3} />
-        <svg viewBox="0 0 40 42" width="40" height="42" aria-hidden>
-          <rect x="3" y="6" width="34" height="33" rx="13" fill="#caf3ff" stroke="#cd394a" strokeWidth="4"/>
-          <path d="M3 22H37V29Q37 39 20 39T3 29Z" fill="#ef4b60"/>
-          <circle cx="20" cy="14" r="6" className="clue-badge" fill="#4a356e"/>
-        </svg>
-      </>
-    case 'dragon-dance':
-      return <>{[Heart, Star, Heart, Star].map((Shape, i) =>
-        <Shape key={i} size={26} fill={i % 2 ? '#ffc844' : '#f66576'}
-          stroke={i % 2 ? '#bd6609' : '#c53f56'} className={i === 3 ? 'clue-badge' : ''} />
-      )}</>
     case 'bridge-crew':
       return <>
         <Art name="beaver" size={34} />
@@ -132,14 +117,26 @@ function Example({ id }: { id: string }) {
   }
 }
 
-export function PictureHint({ game }: { game: Game }) {
+export function PictureHint({ game, targetRef }: { game: Game, targetRef: Ref<HTMLSpanElement> }) {
   const [shown, show] = useState(false)
   return (
     <button className="hint picture-hint" aria-label={'Show me. ' + game.hint}
       aria-pressed={shown} onClick={() => show(!shown)}>
       {shown
-        ? <span className="clue-example" aria-hidden><Example id={game.id} /></span>
+        ? <span className="clue-example" ref={targetRef} aria-hidden><Example id={game.id} /></span>
         : <><Lightbulb size={24} strokeWidth={2.5} fill="#ffd74c" />{game.hint}</>}
     </button>
   )
+}
+
+export function StageHint({ example: [hint, action, result, kind] }: { example: StageExample }) {
+  const [pictures, show] = useState(true)
+  return <button className="hint picture-hint stage-hint" aria-pressed={pictures}
+    aria-label={hint + (pictures ? ' Show words.' : ' Show pictures.')} onClick={() => show(!pictures)}>
+    {pictures ? <span className="stage-example" aria-hidden>
+      <span><Art name={action} size={36} /><Art name="backhand-index-pointing-up" size={23} className="stage-pointer" /></span>
+      {kind === 'choice' ? <Heart size={20} fill="#ff82a6" /> : <ArrowRight size={20} strokeWidth={3} />}
+      <Art name={result} className="stage-result" size={36} />
+    </span> : <><Lightbulb size={24} fill="#ffd74c" />{hint}</>}
+  </button>
 }

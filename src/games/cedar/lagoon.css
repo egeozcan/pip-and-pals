@@ -1,6 +1,7 @@
 .ce-lagoon { position: absolute; width: min(100%, 112cqh); height: 100%; left: 50%; translate: -50% }
 .ce-stage .ce-tower { width: 61%; height: 97%; position: absolute; left: 19.5%; top: 1%; filter: var(--ce-shadow) }
-.ce-beam { position: absolute; left: -60%; width: 220%; height: 27%; top: 4%; clip-path: polygon(0 0,50% 40%,100% 0,100% 100%,50% 60%,0 100%); background: #ffec79bd; animation: ce-enter .4s ease-out }
+.ce-beam { position: absolute; inset: 14% 0 34%; clip-path: polygon(50% 0, 52% 7%, 20% 100%, 0 90%); background: linear-gradient(#fffca4,#ffe4609e); animation: ce-enter .4s ease-out }
+.ce-beam-1 { scale: -1 1 }
 .ce-target, .ce-door { position: absolute; left: 50%; top: 17.5%; translate: -50% -50%; width: min(14%, 11cqh); aspect-ratio: 1; background: #fffcd9; box-shadow: 0 0 20px 8px #fff780; border-radius: 50%; padding: 3px }
 .ce-door { top: 77%; width: min(11%, 9cqh); box-shadow: none }
 .ce-drum {
@@ -30,9 +31,14 @@
 .ce-chosen .ce-pennant { width: 17%; height: 20%; top: 56%; border-width: 2px; opacity: .66 }
 .ce-chosen .ce-destination { opacity: 1; box-shadow: 0 5px #ed9343, 0 0 0 4px #ffe466 }
 .ce-chosen .ce-destination .ce-flag { background: #147481 }
+.ce-chosen .ce-dock { width: 20%; height: 22%; top: 51%; opacity: 1 }
+.ce-dock .ce-hint { left: 28% }
 .ce-ship { position: absolute; bottom: 1%; left: 50%; width: min(34%, 32cqh); translate: -50%; transition: left .8s cubic-bezier(.15,.55,.3,1); filter: var(--ce-shadow) }
 .ce-ship svg { position: relative; animation: ce-bob 2s ease-in-out infinite }
 .ce-sail-0 { left: 18% }
 .ce-sail-1 { left: 82% }
-.ce-guest { position: absolute; width: 44%; right: 0; bottom: 33%; aspect-ratio: 1 }
+.ce-guest { position: absolute; width: 44%; right: 0; bottom: 37%; aspect-ratio: 1; animation: ce-board .5s .44s backwards; z-index: 1 }
+.ce-sail-0 .ce-guest { left: 0 }
+.ce-ship:has(.ce-guest)::after { content: ''; position: absolute; inset: 92% -12% -3%; background: #d3faff; border-radius: 50%; animation: ce-enter .6s }
+@keyframes ce-board { from { opacity: 0; transform: translateY(-100%) } 68% { transform: translateY(14%) } }
 .ce-mast { position: absolute; left: 42%; bottom: 86%; width: 29%; aspect-ratio: 1; background: #28618b; padding: 2%; border: 2px solid #ffe582; border-radius: 12% 48% 48% 12% }

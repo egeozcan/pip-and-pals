@@ -7,13 +7,10 @@
 .bl-ticket i { border-radius: 50%; width: 27%; background: #503e71; }
 .bl-road-tree { position: absolute; top: 16%; left: -5%; }
 .bl-call-ticket { position: absolute; width: min(41%, 178px); top: 2%; left: 50%; translate: -50%; height: 18%; }
-.bl-call-ticket > img { max-width: 39%; margin-right: -6px; z-index: 1; }
-.bl-call-ticket svg { position: absolute; left: 110%; color: #006451; }
 .bl-call-ticket .bl-ticket { height: min(100%, 74px); animation: bl-pop .48s both; }
 .bl-bus { position: absolute; left: 48%; top: 22%; width: min(86%, 540px); translate: -50%; height: 22%; padding: 1% 3% 3%; background: #ffcd33; border-radius: 19px 36px 10px 10px; box-shadow: inset 0 -7px #f7a020, inset 0 5px #ffe786; gap: 2%; }
 .bl-bus::after { content: ''; position: absolute; right: -7%; bottom: 0; width: 11%; height: 57%; background: #ffcd33; box-shadow: inset -6px -9px #f5ac21; border-radius: 0 30px 12px 0; }
 .bl-window { position: relative; height: 82%; width: 26%; border-radius: 14px; background: #c5edfa; border: 3px solid #495581; font: 800 clamp(24px, 5cqw, 36px)/1 var(--display); overflow: hidden; }
-.bl-window > span:has(img) { height: 100%; }
 .bl-now { background: white; border-color: #008978; box-shadow: 0 0 0 3px #8dfdd7; }
 .bl-wheel { position: absolute; left: 9%; bottom: -27%; height: 40%; aspect-ratio: 1; border-radius: 100%; background: #b6c4d2; border: 10px solid #374665; }
 .bl-wheel + .bl-wheel { left: auto; right: 9%; }
@@ -49,7 +46,6 @@
 .bl-board.bl-ocean { background: linear-gradient(#57b8fd, #d2f6ff 78%, #51c2e8 78%); }
 .bl-arches { position: absolute; left: 50%; width: min(121%, 730px); bottom: 17%; translate: -50%; }
 .bl-whale-bubbles { position: absolute; inset: 3% 2% 62%; gap: 3%; }
-.bl-whale-bubbles.bl-show-rainbow { opacity: 0; transition: opacity .4s; }
 .bl-whale-bubbles button { width: min(31%, 160px); aspect-ratio: 1; border-radius: 100%; }
 .bl-bubble { width: 100%; height: 100%; padding: 14%; border-radius: 50%; background: radial-gradient(circle at 23% 18%, white 4%, #aff0ffde 8%, #a9efffcf 54%, #6badf4); border: 3px solid #fff; box-shadow: inset -3px -6px 6px #ccfaff, 0 6px 12px #146abe45; }
 .bl-bubble .bl-dots, .bl-thought .bl-dots, .bl-compare .bl-dots { filter: drop-shadow(0 1px 0 #e58702); }
@@ -60,7 +56,6 @@
 .bl-thought::after { content: ''; position: absolute; right: 9%; bottom: -9%; height: 19%; aspect-ratio: 1; background: white; border-radius: 50%; }
 .bl-compare { background: #a6eaff; border-radius: 50%; }
 .bl-tide { position: absolute; left: -5%; right: -5%; bottom: -12%; height: 30%; border-radius: 50%; background: #209dcf; border-top: 7px solid #d5faff; }
-.bl-ocean:has(.bl-show-rainbow) .bl-arches { width: min(147%, 770px); bottom: 21%; }
 .bl-whale-wrap { position: absolute; width: min(72%, 302px); left: 50%; translate: -50% 0; bottom: 1%; height: 32%; }
 .bl-whale { width: 100%; height: 100%; }
 .bl-double-spray { position: absolute; width: 90%; height: 16%; bottom: 16%; left: 5%; justify-content: space-between; }
@@ -76,12 +71,45 @@
 .bl-picture > img:last-child { left: -45%; transform: scaleX(-1); }
 .bl-tilt { rotate: -5deg; }
 .bl-towers { position: absolute; inset: 30% 10% 10%; gap: 6%; align-items: flex-end; border-bottom: 7px solid #886343; }
-.bl-towers button { width: min(26%, 132px); border-radius: 8px; flex-direction: column; }
+.bl-towers button {
+  --label-space: clamp(36px, 6cqw, 49px);
+  width: min(26%, 132px); border-radius: 8px; flex-direction: column;
+  padding-bottom: var(--label-space); margin-bottom: calc(-1 * var(--label-space));
+}
 .bl-block { display: grid; place-items: center; width: 100%; border: 2px solid #db8832; border-radius: 9px; background: #ffcb68; box-shadow: inset 0 -5px #ee9e47; height: 100%; min-height: 0; }
 .bl-block img { min-width: 0; min-height: 0; object-fit: contain; }
 .bl-towers button:nth-of-type(2) .bl-block { background: #ffd1cf; border-color: #df6963; box-shadow: inset 0 -5px #f68c81; }
 .bl-towers button:nth-of-type(3) .bl-block { background: #a7eddc; border-color: #27a995; box-shadow: inset 0 -5px #55c5a9; }
-.bl-towers b { position: absolute; top: 100%; padding: 9px; font: 800 clamp(24px, 5cqw, 37px)/1 var(--display); }
+.bl-towers b { position: absolute; bottom: 0; height: var(--label-space); display: grid; align-items: end; font: 800 clamp(24px, 5cqw, 37px)/1 var(--display); }
 .bl-line { position: absolute; width: 100%; border-top: 4px dashed #8356b8; z-index: 1; pointer-events: none; }
 .bl-up { position: absolute; top: 0; left: 100%; width: min(10cqw, 48px); animation: bl-rise 2s both; color: #005c55; }
 @keyframes bl-rise { from { top: 80%; } to { top: 0; } }
+
+.bl-pup { display: block; position: relative; aspect-ratio: 1; height: 100%; }
+.bl-call-ticket .bl-pup { width: 40%; height: auto; margin-right: -6px; z-index: 1; }
+.bl-passengers .bl-pup { height: auto; width: min(100%, 83px); }
+.bl-window { container-type: size; }
+.bl-window > span.bl-pop { width: min(97cqw, 94cqh); aspect-ratio: 1; flex: none; align-self: center; }
+.bl-wishes .bl-finger { left: 77%; top: 68%; }
+.bl-window .bl-pup { width: 100%; height: auto; }
+.bl-window .bl-pup > img:first-child { scale: .87; translate: 0 8%; }
+.bl-pup .bl-pup-badge { position: absolute; top: -12%; left: 27%; width: 46% !important; height: 46% !important; }
+.bl-pup .bl-pup-glasses { top: 17%; left: 20%; width: 60% !important; height: 60% !important; }
+.bl-window .bl-pup-badge:not(.bl-pup-glasses) { top: -4%; }
+.bl-seat-number { position: absolute; bottom: 0; right: 0; padding: 2px 3px; border-radius: 6px 0 0; background: white; font: 800 14px/1 var(--display); }
+@container (max-width: 444px) {
+  .bl-passengers .bl-pup { width: 48px; }
+}
+.bl-whale-bubbles.bl-wishes { height: 26%; }
+.bl-wishes button { max-width: 99px; }
+.bl-wishes .bl-dots { filter: drop-shadow(0 1px 1px #684727) drop-shadow(0 -1px 1px #684727); }
+.bl-star-spray { position: absolute; inset: 30% 9% 32%; }
+.bl-star-spray img { position: absolute; width: 18% !important; height: 28% !important; translate: -50% -50%; }
+.bl-towers button:disabled { cursor: auto; }
+.bl-towers .bl-up.bl-bob { top: -38px; left: calc(50% - 16px); }
+.bl-towers .bl-finger { top: 30%; }
+
+.bl-whale-wrap.bl-float { animation: bl-float 1s infinite alternate ease-in-out; }
+@keyframes bl-float { to { transform: translateY(-7px); } }
+.bl-towers button:has(.bl-up.bl-bob)::before { position: absolute; content: ''; inset: -42px 0 100%; }
+.bl-towers .bl-up.bl-bob { pointer-events: auto; }

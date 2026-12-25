@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { At, B, Eyes, Finish, Piece, Smile, Spark, Stage, Svg, ink, midway, palette, seq } from './shared'
 
 const relief = [
@@ -95,9 +95,11 @@ function Ball({ r }: { r: number }) {
 export function SealScales({ round, win }: GameProps) {
   const r = round % 3
   const [book, save] = useState<Load[]>([])
+  useStageHint(book.length === 2 ? 'seal-toss' : undefined)
   const [load, set] = useState({ cubes: initial[r][0], peg: initial[r][1] })
   const [tried, touch] = useState(false)
   const [selected, toss] = useState(-1)
+  const [catches, catchBall] = useState([0, 0])
   if (book.length === 2)
     return (
       <Stage id="seal-scales">
@@ -111,7 +113,10 @@ export function SealScales({ round, win }: GameProps) {
             y={54}
             w={41}
             h={75}
-            act={() => toss(i)}
+            act={() => {
+              toss(i)
+              catchBall(catches.map((n, j) => (i === j ? n + 1 : n)))
+            }}
             hand={selected < 0 && i === 0}
           >
             <At x={50} y={70} w={79} h={57}>
@@ -120,6 +125,9 @@ export function SealScales({ round, win }: GameProps) {
             <At x={50} y={80 - tower.cubes * 19} w={78} h={42} c={selected === i ? 'gr-bob' : ''}>
               <Seal r={r} right={!!i} />
             </At>
+            {seq(Math.min(3, catches[i])).map((j) => (
+              <Piece key={j} name="star" x={midway(j, 3, 23)} y={98} w={23} h={14} c="gr-pop gr-catch" />
+            ))}
           </B>
         ))}
         <At
@@ -129,8 +137,10 @@ export function SealScales({ round, win }: GameProps) {
           h={16}
           c="gr-toss"
         >
-          <At x={50} y={50} w={100} c="gr-jump">
-            <Ball r={r} />
+          <At x={50} y={50} w={100} key={catches.join()} c="gr-arc">
+            <At x={50} y={50} w={100} c="gr-jump">
+              <Ball r={r} />
+            </At>
           </At>
         </At>
         {selected >= 0 && (
@@ -142,7 +152,7 @@ export function SealScales({ round, win }: GameProps) {
     )
   const locked = fixed[r][book.length],
     target = spots(locked)
-  const side = r === 1 ? -1 : 1
+  const side = (r === 1 ? -1 : 1) * (round < 3 ? 1 : -1)
   const diff = (spots(load) - target) * side
   const tilt = Math.sign(diff) * Math.min(10, 4 + Math.abs(diff) * 2)
   const needPeg = load.cubes * (3 - load.peg) === target || target % load.peg !== 0 || target / load.peg > 3
@@ -153,13 +163,19 @@ export function SealScales({ round, win }: GameProps) {
   }
   return (
     <Stage id="seal-scales">
-      <At
-        x={50 + side * (3 - load.peg) * 16.2}
-        y={52 + side * tilt * (3 - load.peg) * 0.28}
-        w={16}
-        h={7}
-        c="gr-tray-ghost"
-      />
+      <span role="status" className="gr-sr" aria-atomic="true">
+        {diff === 0
+          ? 'Level seesaw! Your ice tower is ready to save.'
+          : (diff > 0 ? 'Right' : 'Left') +
+            ' side is low. Move the ' +
+            (side > 0 ? 'right' : 'left') +
+            ' seal. ' +
+            spots(load) +
+            (spots(load) === 1 ? ' dot.' : ' dots.') +
+            ' Match ' +
+            target +
+            '.'}
+      </span>
       <At x={50} y={59} w={22} h={24}>
         <Svg>
           <path d="M42 14Q50-1 58 14L96 95H4Z" fill="#ea7046" stroke={ink} strokeWidth="4" />
@@ -189,6 +205,21 @@ export function SealScales({ round, win }: GameProps) {
         })}
         <At x={50} y={50} w={10} h={150} c="gr-pivot" />
       </At>
+      <B
+        bare
+        label={load.peg === 1 ? 'Slide to far peg' : 'Slide to near peg'}
+        act={() => move({ ...load, peg: 3 - load.peg })}
+        x={50 + side * (3 - load.peg) * 16.2}
+        y={50 + side * tilt * (3 - load.peg) * 0.28}
+        w={16}
+        h={17}
+      >
+        <At x={50} y={54} w={100} h={40} c="gr-tray-ghost">
+          {seq(3 - load.peg).map((j) => (
+            <At key={j} x={midway(j, 3 - load.peg, 42)} y={50} w={25} h={84} c="gr-peg" />
+          ))}
+        </At>
+      </B>
       {[locked, load].map((s, i) => (
         <At x={50 + (i ? side : -side) * 27} y={8} w={39} h={7.5} key={i} c="gr-count">
           {seq(6).map((j) => (
@@ -198,7 +229,13 @@ export function SealScales({ round, win }: GameProps) {
               y={50}
               w={13}
               h={77}
-              c={'gr-spot ' + (j < spots(s) ? 'gr-full' : '')}
+              c={
+                'gr-spot ' +
+                (j < spots(s) ? 'gr-full' : '') +
+                (i && j >= Math.min(target, spots(load)) && j < Math.max(target, spots(load))
+                  ? ' gr-difference'
+                  : '')
+              }
             >
               {s.peg === 2 && j % 2 === 0 && j < spots(s) && <At x={116} y={50} w={240} h={126} c="gr-duo" />}
             </At>
@@ -231,10 +268,32 @@ export function SealScales({ round, win }: GameProps) {
           hand={!!diff && needPeg && load.peg !== i + 1}
           later={tried}
         >
-          <At c="gr-mini-plank" x={50} y={65} w={88} h={12}>
-            {seq(i + 1).map((j) => (
-              <At key={j} x={50 + (j - i / 2) * 42} y={-144} w={31} h={300} c="gr-full gr-spot" />
-            ))}
+          <At x={50} y={55} w={97} h={86} style={{ scale: side + ' 1' }}>
+            <Svg stretch c="gr-peg-distance">
+              <path d="M4 86L21 48 38 86Z" fill="#ee7046" stroke={ink} strokeWidth="4" />
+              <rect
+                x="2"
+                y="46"
+                width="96"
+                height="14"
+                rx="5"
+                fill="#ffc352"
+                stroke="#7d332c"
+                strokeWidth="4"
+              />
+              <circle cx="21" cy="53" r="7" fill="#ffe89a" stroke={ink} strokeWidth="3" />
+              <rect
+                x={i ? 65 : 28}
+                y="14"
+                width="30"
+                height="31"
+                rx="6"
+                fill="#75deff"
+                stroke="#1f76ab"
+                strokeWidth="4"
+              />
+              <path d={i ? 'M71 32L82 21' : 'M34 32L45 21'} stroke="white" strokeWidth="5" />
+            </Svg>
           </At>
         </B>
       ))}

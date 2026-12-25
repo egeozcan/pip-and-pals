@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art } from '../../kit'
 
 export function range(length: number) {
   return Array.from({ length }, (_, i) => i)
@@ -17,7 +17,7 @@ export function useSeed() {
 
 // Three finds tell a short story. Leave the discovery on screen before
 // advancing, and keep the last find visible while the shell celebrates.
-export function useFinds(win: GameProps['win'], delay = 930) {
+export function useFinds(delay = 930) {
   const [step, setStep] = useState(0)
   const [found, setFound] = useState(false)
   const [tries, setTries] = useState<number[]>([])
@@ -35,7 +35,6 @@ export function useFinds(win: GameProps['win'], delay = 930) {
     if (found) return
     if (!correct) return setTries([...tries, index])
     setFound(true)
-    if (step === 2) win()
   }
   return {
     step, found, choose, tries: tries.length, miss: tries.at(-1),

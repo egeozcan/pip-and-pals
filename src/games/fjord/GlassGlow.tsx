@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, Sun, Undo2 } from 'lucide-react'
+import { ArrowLeft, Check, FlipHorizontal, Sun, Undo2 } from 'lucide-react'
 import type { GameProps } from '../../kit'
 import { at, colors, Face, Hand, range, Scene, Sparkles, Tick } from './shared'
 import './glass.css'
@@ -24,7 +24,7 @@ function Glass({ i }: { i: number }) {
     </g>
   )
 }
-function Ornament({ type, panes }: { type: number; panes: number[] }) {
+function Ornament({ type, panes, editing }: { type: number; panes: number[]; editing: boolean }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden className="fj-shade">
       {type === 0 && <path d="M47 48Q32 17 43 12M53 48Q68 17 57 12" fill="none" stroke="#6b3b40" strokeWidth="2.4" />}
@@ -34,13 +34,13 @@ function Ornament({ type, panes }: { type: number; panes: number[] }) {
         const transform = type ? `rotate(${i * 60} 50 50)` : x < 50 ? 'translate(100 0) scale(-1 1)' : ''
         return (
           <g key={i}>
-            <g transform={transform}>
+            <g transform={transform} data-pane={i}>
               <path d={path} fill={tint < 0 ? '#fff9eaba' : colors[tint]} stroke="#6b3b40" strokeWidth="2.7" strokeLinejoin="round" />
               <path d={path} fill="none" stroke="#ffc459" strokeWidth="1.05" strokeLinejoin="round" />
             </g>
             <g transform={`translate(${x} ${y})`}>
               <path d="M-8 -7Q-4 -11 1 -10" fill="none" stroke="#fff9" strokeWidth="2.8" strokeLinecap="round" />
-              <Glass i={tint} />
+              {(tint >= 0 || editing) && <Glass i={tint} />}
             </g>
           </g>
         )
@@ -55,19 +55,25 @@ function Ornament({ type, panes }: { type: number; panes: number[] }) {
 export function GlassGlow({ round, win }: GameProps) {
   const type = round % 3
   const [picked, pick] = useState(0)
-  const [fits, fit] = useState<{ i: number; tint: number }[]>([])
+  const [fits, fit] = useState<{ slots: number[]; tint: number }[]>([])
+  const [mirror, reflect] = useState(false)
   const [light, shine] = useState<number>()
   const [done, finish] = useState(false)
   const panes = range(6).map(() => -1)
-  for (const item of fits) panes[item.i] = item.tint
-  const ornament = <Ornament type={type} panes={panes} />
+  for (const item of fits) for (const i of item.slots) panes[i] = item.tint
+  const ornament = <Ornament type={type} panes={panes} editing={light === undefined} />
   const tint = (i: number) => type + i
+  function apply(i: number) {
+    // Reflect the wing about the vertical axis through the ornament's face.
+    const slots = mirror ? [i, (9 - i) % 6] : [i]
+    if (slots.some(j => panes[j] !== tint(picked))) fit([...fits, { slots, tint: tint(picked) }])
+  }
   // The pane buttons cover their embossed marks. Also accept touches
   // elsewhere on a wing, including the pointed tips of the glass.
   function fillWing(x: number, y: number) {
     const distances = rays.map(p => Math.hypot(p.x - x, p.y - y))
     const closest = Math.min(...distances)
-    if (closest < 24) fit([...fits, { i: distances.indexOf(closest), tint: tint(picked) }])
+    if (closest < 24) apply(distances.indexOf(closest))
   }
   return (
     <Scene id="glass-glow">
@@ -78,21 +84,28 @@ export function GlassGlow({ round, win }: GameProps) {
             style={at(46, 39)}
             onClick={e => {
               if ((e.target as Element).closest('button')) return
+              const edge = (e.target as Element).closest<SVGGElement>('[data-pane]')
+              if (edge) return apply(Number(edge.dataset.pane))
               const box = e.currentTarget.getBoundingClientRect()
               fillWing(((e.clientX - box.x) * 100) / box.width, ((e.clientY - box.y) * 100) / box.height)
             }}
           >
             {ornament}
+            <button className="fj-at fj-mirror" style={at(50,50,19)}
+              aria-label="Mirror glass" aria-pressed={mirror} onClick={() => reflect(!mirror)}>
+              <FlipHorizontal />
+            </button>
             {rays.map(({ x, y }, i) => (
               <button
                 key={i}
                 style={at(x, y, 19)}
                 className="fj-at fj-pane"
                 aria-label={'Fill pane ' + (i + 1)}
-                onClick={() => fit([...fits, { i, tint: tint(picked) }])}
+                aria-description={panes[i] < 0 ? 'Empty' : 'Glass ' + (panes[i] - type + 1)}
+                onClick={() => apply(i)}
               >
-                {!fits.length && i === 0 && <Hand />}
-                {fits.at(-1)?.i === i && <Sparkles key={fits.length} />}
+                {i === panes.indexOf(-1) && <Hand later={!!fits.length} />}
+                {fits.at(-1)?.slots.includes(i) && <Sparkles key={fits.length} />}
               </button>
             ))}
           </div>
@@ -118,7 +131,7 @@ export function GlassGlow({ round, win }: GameProps) {
             ))}
             <button className="fj-tile fj-go" aria-label="Shine a light" disabled={!fits.length} onClick={() => shine(0)}>
               <Sun fill="#ffce30" />
-              {fits.length > 0 && <Hand later left />}
+              {!panes.includes(-1) && <Hand later left />}
             </button>
           </div>
         </>
@@ -132,7 +145,9 @@ export function GlassGlow({ round, win }: GameProps) {
             {ornament}
             {done && <Sparkles />}
           </div>
-          {[-1, 0, 1].map(n => (
+          {done ? <span className="fj-at fj-bob" style={{...at(50 + light * 30, light ? 19 : 12, 16),color:'#e68313'}}>
+            <Sun fill="#ffca27" />
+          </span> : [-1, 0, 1].map(n => (
             <button
               key={n}
               className="fj-at fj-tile fj-sun"

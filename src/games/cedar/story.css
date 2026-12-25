@@ -13,7 +13,8 @@
 .ce-ghost { opacity: .63 }
 .ce-setting { inset: auto auto 8% 2%; width: 25% }
 .ce-nest { width: 65%; height: 18%; bottom: 4%; background: #82573442; border-radius: 50% }
-.ce-chips { right: 9%; top: 12%; width: 17% }
+.ce-next-card { position: absolute; right: 2%; top: 5%; width: 25%; aspect-ratio: 1; background: #fff8df; border: 3px solid #df9228; border-radius: 22%; box-shadow: 0 3px #a86130 }
+.ce-page:has(.ce-next-card) .ce-big-egg { translate: -10% }
 .ce-story-strip { position: absolute; inset: 75% 2% 2%; display: flex; align-items: center; justify-content: center; gap: 1.7% }
 .ce-story-strip > span { width: 15.5%; aspect-ratio: 1; max-width: 9cqh; position: relative; border-radius: 25%; background: #fae7ad; border: 2px dashed #bb8053 }
 .ce-story-strip > svg { width: 10%; color: #885a3d }
@@ -29,3 +30,31 @@
 .ce-cards button:disabled { opacity: .42; transform: scale(.85); filter: grayscale(.5) }
 .ce-cards .ce-egg { inset: 6% }
 .ce-cards .ce-hint { left: 41%; top: 43% }
+.ce-ending-night { background: linear-gradient(#272159, #7166ba) }
+.ce-ending-love { background: linear-gradient(#ff98ad, #ffe9c2) }
+.ce-ending-lake { background: linear-gradient(#8fd5ff 64%,#237cb8 65%,#4bb7d5) }
+.ce-ending-splash { background: radial-gradient(ellipse at 50% 100%, #7cedff 42%, #278dc4 43% 49%, #81cefa 50%) }
+.ce-ending-sand { background: linear-gradient(#73cce5 48%, #fffdd8 52%,#f7b76c 53%) }
+.ce-ending-reef { background: linear-gradient(#5fdfea, #346cc5) }
+.ce-setting-gifts { position: absolute; inset: 3% 3% auto; display: flex; justify-content: space-between }
+.ce-setting-gifts img { height: auto !important; animation: ce-hop 1.5s ease-in-out infinite }
+.ce-setting-gifts img:nth-child(even) { translate: 0 58% }
+.ce-ending-night .ce-baby { animation: ce-reach 1.8s ease-in-out infinite }
+.ce-ending-love .ce-final-prop { top: 50%; left: 16%; animation: ce-hug 1.3s infinite }
+.ce-ending-love .ce-big-egg .ce-baby, .ce-ending-lake .ce-big-egg .ce-baby { transform: none }
+.ce-ending-lake .ce-big-egg { width: auto; height: 73%; bottom: 17%; animation: ce-bob 1.3s infinite }
+.ce-ending-lake .ce-final-prop { top: 52%; left: 10%; width: 86% }
+.ce-ending-splash .ce-final-prop { animation: ce-bat 1.25s infinite }
+.ce-ending-splash .ce-big-egg { animation: ce-hop 1.25s .4s infinite }
+.ce-ending-sand .ce-final-prop { top: 32%; left: 39% }
+.ce-ending-sand .ce-big-egg { animation: ce-walk 3s ease-in-out infinite }
+.ce-ending-reef .ce-final-prop { left: 18%; top: 1%; width: 32% }
+.ce-ending-reef .ce-big-egg { animation: ce-bob 1.3s infinite }
+@keyframes ce-reach { 50% { transform: translate(9%,-10%) scale(.9) rotate(-8deg) } }
+@keyframes ce-hug { 50% { transform: translate(8%,1%) scale(1.19) } }
+@keyframes ce-bat { 0%,100% { transform: translate(0,40%) } 50% { transform: translate(-52%,-54%) rotate(-85deg) } }
+@keyframes ce-walk { 50% { transform: translateX(18%) rotate(6deg) } }
+.ce-story-recap { display: flex; justify-content: center; gap: 2%; width: min(94%, 86cqh) }
+.ce-story-recap > span { position: relative; width: 21%; aspect-ratio: 1; background: #fff5dc; border-radius: 23%; box-shadow: 0 4px #aa5a39 }
+.ce-story-recap .ce-egg { inset: 9% }
+.ce-story-recap .ce-enter { animation-fill-mode: backwards }

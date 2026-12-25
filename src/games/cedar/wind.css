@@ -43,3 +43,10 @@
 @keyframes ce-rotor { to { transform: rotate(360deg) } }
 @keyframes ce-sail-sky { 44% { transform: translateX(17%) rotate(-5deg) } 71% { transform: translateX(-3%) rotate(5deg) } }
 .ce-pennon > img { background: #fffce5; border-radius: 50% }
+.ce-lift { width: 31%; top: 76%; left: 12%; padding: 3%; color: #155979; background: white; border-radius: 50%; border: 2px solid currentColor }
+.ce-ticket { position: absolute; top: 50%; translate: 0 -50%; right: 107%; display: flex; padding: 4%; border-radius: 22px; background: #fffac9; border: 2px solid #1b7c8b }
+.ce-ticket span { width: min(8.7cqw,7.5cqh); aspect-ratio: 1 }
+.ce-air:has(.ce-ticket) .ce-flight { width: 72% }
+.ce-needed { outline: 4px dashed #963e19; outline-offset: -2px; background: #fff6ae }
+.ce-needed .ce-rider { scale: 1.18 }
+.ce-level-now .ce-ticket { border-color: #9c451b; box-shadow: 0 0 0 3px #ffcf52 }

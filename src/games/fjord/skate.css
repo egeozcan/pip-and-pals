@@ -7,8 +7,11 @@
 .fj-banner { display:flex; gap:1.75cqmin; border-top:1cqmin solid #963a33 }
 .fj-banner span { width:15cqmin; height:18cqmin; background:#fffbeddd; padding:1.7cqmin 1.4cqmin 3cqmin; clip-path:polygon(0 0,100% 0,95% 80%,50% 100%,5% 80%) }
 .fj-banner span:has(img) { background:#ffc539 }
-.fj-carpet { width:78%; height:63%; border-radius:24%; border:.75cqmin solid #315580; background:#89ced8 }
-.fj-ribbed { background:repeating-linear-gradient(90deg,#ff918c 0 1.5cqmin,#fa5983 1.5cqmin 3cqmin) }
+.fj-banner span { position:relative }
+.fj-banner span > svg { width:42%; height:42%; stroke-width:3 }
+.fj-stage .fj-jump { border-radius:50%; color:#993c69 }
+.fj-brake { filter:drop-shadow(0 0 1.2cqmin #ffbc00) }
+.fj-air-prize { border:.7cqmin dashed white; border-radius:50%; background:#fff0aa; box-shadow:0 0 2cqmin #ffa827 }
 .fj-trick { animation:fj-trick .8s both }
 .fj-victory { scale:1.38 }
 @media (prefers-reduced-motion:no-preference) { .fj-victory { animation:fj-victory 2.6s infinite both } }

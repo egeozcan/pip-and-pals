@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Art, type GameProps } from '../../kit'
 import { at, Face, Hand, range, Scene, Sparkles, Tick, useAction } from './shared'
 import './cave.css'
@@ -6,7 +6,7 @@ import './cave.css'
 const animals = ['crab', 'octopus', 'blowfish', 'tropical-fish', 'squid', 'jellyfish', 'shrimp', 'turtle', 'fish']
 const treasure = ['spiral-shell', 'gem-stone', 'ribbon', 'crown']
 // Touch requires a large sphere at each end of an edge. On all layouts the
-// spheres are 25–31 units apart and both terminal rings are 24–31 units away.
+// adjacent spheres and the terminal rings are 24–32 units apart.
 const layouts = [
   {
     centers: [
@@ -38,8 +38,21 @@ const layouts = [
       [0, 2],
     ],
   },
+  {
+    centers: [[30, 66], [50, 50], [30, 34], [73, 66], [73, 34]],
+    paths: [[0, 1, 2], [3, 4]],
+  },
 ]
 type Rescue = { name: string; loot: string[] }
+
+// Like the drawing boards, a fast swipe needs a non-passive listener to
+// keep the browser from consuming the next tap on the submarine.
+function holdTouch(button: HTMLButtonElement | null) {
+  if (!button) return
+  const prevent = (event: TouchEvent) => { if (event.cancelable) event.preventDefault() }
+  button.addEventListener('touchmove', prevent, { passive: false })
+  return () => button.removeEventListener('touchmove', prevent)
+}
 
 function Sub() {
   return (
@@ -72,13 +85,14 @@ export function BubbleCave({ round, win }: GameProps) {
   const [book, save] = useState<Rescue[]>([])
   const [large, inflate] = useState<number[]>([])
   const [help, nudge] = useState(0)
+  const sweep = useRef<{ x: number; y: number; moved: boolean } | undefined>(undefined)
   const { busy, run } = useAction()
   const n = book.length
   const style =
     [
       [0, 1, 2],
       [1, 0, 2],
-      [2, 1, 0],
+      [2, 1, 3],
     ][round % 3][n] ?? 0
   const { paths, centers } = layouts[style]
   const pos = centers.map(([x, y]) => [x, y + (round % 3 === 1 && style === 0 ? 1 : 0)])
@@ -91,6 +105,26 @@ export function BubbleCave({ round, win }: GameProps) {
   // Prefer the most advanced branch, including a far bubble already enlarged.
   const path = paths.slice().sort((a, b) => b.filter(big).length - a.filter(big).length)[0]
   const guide = path.find(i => !big(i))
+  function sweepOver(event: PointerEvent<HTMLButtonElement>, start: number) {
+    const origin = sweep.current
+    const button = event.currentTarget
+    if (busy || !origin || !button.hasPointerCapture(event.pointerId)) return
+    if (!origin.moved && Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 7) return
+    origin.moved = true
+    const rect = button.parentElement!.getBoundingClientRect()
+    // Sample the segment between pointer events. A quick swipe may cross a
+    // whole bubble without ever delivering a point inside it.
+    const dx = event.clientX - origin.x, dy = event.clientY - origin.y
+    const hit = pos.flatMap(([x,y], i) => {
+      const rx = rect.left + rect.width * x / 100 - origin.x
+      const ry = rect.top + rect.height * y / 100 - origin.y
+      const t = Math.max(0, Math.min(1, (rx * dx + ry * dy) / (dx * dx + dy * dy || 1)))
+      return i === start || Math.hypot(rx - dx*t, ry - dy*t) < rect.width * .125 ? [i] : []
+    })
+    origin.x = event.clientX
+    origin.y = event.clientY
+    inflate(active => active.concat(hit.filter(i => !active.includes(i))))
+  }
   function ping() {
     if (!ready) {
       nudge(help + 1)
@@ -163,26 +197,40 @@ export function BubbleCave({ round, win }: GameProps) {
             </svg>
             <span className={'fj-at fj-secret' + (ready ? ' fj-found' : '')} style={at(50, 13, 20)}>
               <Art name={name} />
+              {loot.map((item, i) => (
+                <Art key={item} name={item} className="fj-at fj-pop" size="45%" style={at(i ? 87 : 13, 14)} />
+              ))}
               {busy && <Sparkles />}
             </span>
             {pos.map(([x, y], i) => {
               const branch = paths.findIndex(path => path.at(-1) === i)
+              const spot = y === 50 ? 'center' : (y > 50 ? 'lower ' : 'upper ') + (x === 50 ? 'middle' : x < 50 ? 'left' : 'right')
+              const optional = ready && branch >= 0 && !paths[branch].every(big)
               return (
                 <button
                   key={i}
+                  ref={holdTouch}
                   style={at(x, y, 23)}
                   className="fj-at fj-bubble"
                   aria-pressed={big(i)}
                   aria-disabled={busy}
-                  aria-label={'Bubble ' + (i + 1)}
-                  onClick={() => {
-                    if (busy) return
+                  aria-label={`Bubble ${i+1} ${spot}` + (branch >= 0 ? ' with ' + charm(branch) : '')}
+                  onPointerDown={event => {
+                    if (busy || !event.isPrimary || event.button !== 0) return
+                    sweep.current = { x: event.clientX, y: event.clientY, moved: false }
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                  }}
+                  onPointerMove={event => sweepOver(event, i)}
+                  onPointerUp={event => sweepOver(event, i)}
+                  onPointerCancel={() => { sweep.current = undefined }}
+                  onClick={event => {
+                    if (busy || event.detail && sweep.current?.moved) return
                     inflate(big(i) ? large.filter(j => j !== i) : [...large, i])
                   }}
                 >
                   <span className={'fj-at fj-air' + (connected(i) ? ' fj-charged' : '')} style={at(50, 50, big(i) ? 32 : 16)} />
                   {branch >= 0 && (
-                    <span className={'fj-at fj-charm' + (paths[branch].every(big) ? ' fj-collected' : '')} style={at(50, 50, 10)}>
+                    <span className={'fj-at fj-charm' + (paths[branch].every(big) ? ' fj-collected' : optional ? ' fj-glint' : '')} style={at(50, 50, 10)}>
                       <Art name={charm(branch)} />
                       {paths[branch].every(big) && <Tick />}
                     </span>
@@ -193,7 +241,7 @@ export function BubbleCave({ round, win }: GameProps) {
             })}
             <button className="fj-at fj-horn" aria-label="Send pulse" style={at(50, 87, 25)} aria-disabled={busy} onClick={ping}>
               <Sub />
-              {ready && !busy && <Hand />}
+              {ready && !busy && <Hand later={loot.length < paths.length} />}
             </button>
             {help > 0 && !ready && <span key={large.join('-')} className="fj-at fj-ripple" style={at(...gap(pos, path, large), 19)} />}
             {busy &&
@@ -201,16 +249,16 @@ export function BubbleCave({ round, win }: GameProps) {
                 !path.every(big) ? null : (
                   <span
                     key={j}
-                    className="fj-at fj-echo-friend"
+                    className={'fj-at fj-echo-friend' + (path.length===3 ? ' fj-zigzag' : '')}
                     style={
                       {
                         ...at(50, 12, 16),
-                        '--branch': pos[path[1]][0] + '%',
+                        '--branch': pos[path.at(-1)!][0] + '%',
                         '--base': pos[path[0]][0] + '%',
                       } as CSSProperties
                     }
                   >
-                    <Art name={name} />
+                    <Art name={path === paths.find(p => p.every(big)) ? name : charm(j)} />
                   </span>
                 ),
               )}

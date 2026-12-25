@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { ArrowDown, ArrowUp, ChevronsDown, ChevronsUp } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
@@ -37,21 +37,42 @@ export function HappyLift({ round, win }:GameProps) {
   const [visits,deliver]=useState<number[]>([])
   const [miss,hint]=useState(0)
   const [crossed,light]=useState(0)
+  const [moving,travel]=useState(false)
+  const [queued,request]=useState(false)
+  const controls=useRef<HTMLButtonElement>(null)
+  const firstGuest=useRef<HTMLButtonElement>(null)
   const waiting=passenger<0
   const queue=range(3).filter(i=>!visits.includes(i))
   const done=visits.length===3
   const goal=stops[r][passenger]
   const express=level<=2?2:-2
   const y=(n:number)=>24+(floors-n)*(floors===3?29:21)
+  useLayoutEffect(()=>{
+    if(!visits.length || done) return
+    const ref=waiting ? firstGuest : controls
+    ref.current?.focus({preventScroll:true})
+  },[passenger])
+  useEffect(()=>{
+    if(!moving) return
+    const timer=window.setTimeout(()=>travel(false),480)
+    return ()=>window.clearTimeout(timer)
+  },[level,moving])
+  useEffect(()=>{
+    if(!moving && queued) stop()
+  },[moving,queued])
   function ride(delta:number){
     if(waiting||done) return
     const next=level+delta
     if(next<1 || next>floors) { hint(miss+1); return }
     light(Math.abs(delta)>1 ? (next+level)/2 : 0)
+    request(false)
+    travel(!matchMedia('(prefers-reduced-motion: reduce)').matches)
     hint(0);setLevel(next)
   }
   function stop(){
     if(level!==goal) {hint(miss+1);return}
+    if(moving){request(true);return}
+    request(false)
     deliver([...visits,passenger]);board(-1);hint(0);light(0)
     if(visits.length===2)win()
   }
@@ -68,13 +89,19 @@ export function HappyLift({ round, win }:GameProps) {
       const n=i+1
       const guest=visits.find(v=>stops[r][v]===n)
       const peek=miss && level===n && guest===undefined && goal!==n
-      return <div key={n} role="img" aria-label={'Floor '+n+(guest!==undefined?' home '+pals[riders[r][guest]]:'')} className="em-at em-room" style={at(46,y(n),27,18.3)}>
+      const current=n===level
+      return <button key={n} aria-label={'Floor '+n+(guest!==undefined?' home '+pals[riders[r][guest]]:'')}
+        className="em-at em-room" style={at(46,y(n),27,18.3)} aria-current={current?'step':undefined}
+        onKeyDown={key} aria-disabled={waiting} onClick={()=>{
+          if(!waiting) current?stop():ride(n-level)
+        }}>
         {(guest!==undefined||peek) ? <>
           <span className="em-at em-pop" style={at(44,45,17)}><Pal n={guest!==undefined?riders[r][guest]:((r+3)%9)}/></span>
           <Sticker name={rooms[r][i]} x={81} y={65} size={8}/>{guest!==undefined&&<Tick/>}
         </>:<span className={'em-at '+(goal===n&&(miss||cue===0)?'em-ring em-rock':'')} style={at(50,50,24,16)}><Ticket floor={n} r={r}/></span>}
         <i className={'em-cable'+(n<=level?' em-lit':'')+(n===crossed?' em-spark':'')}/>
-      </div>
+        {current && !waiting && !moving && <span className={'em-bridge'+(cue===0?' em-arrival':'')}/>}
+      </button>
     })}
     <div className="em-at em-elevator" style={at(16,y(level),25,21)} role="img" aria-label={'Lift at '+level}>
       <Cabin/>{!waiting && <span className="em-at em-pop" style={at(50,41,17)} key={passenger}><Pal n={riders[r][passenger]}/></span>}
@@ -95,9 +122,11 @@ export function HappyLift({ round, win }:GameProps) {
           {(d===Math.sign(cue) && (r!==2 || Math.abs(cue)!==2) || fast&&cue===d) && <Hand left wait={visits.length>0&&!miss}/>}
         </button>
       })}
-      <button className={'em-at em-btn'+(cue===0?' em-go':'')} style={at(83,89)} aria-label="Open doors" onClick={stop}><Doors/>{cue===0&&<Hand left/>}</button>
+      <button ref={controls} className={'em-at em-btn'+(cue===0?' em-go':'')} style={at(83,89)} aria-label="Open doors" onClick={stop}>
+        <Doors/>{queued?<Tick/>:cue===0&&<Hand left/>}
+      </button>
     </div>}
-    {waiting && !done && queue.map((p,j)=><button className="em-at em-rider" key={p}
+    {waiting && !done && queue.map((p,j)=><button className="em-at em-rider" key={p} ref={j?undefined:firstGuest}
       onClick={()=>board(p)} aria-label={'Board '+pals[riders[r][p]]+' to '+stops[r][p]} style={at(83,queue.length===1 ? Math.min(80, y(level)) : 33+43*j,27,34)}>
       <span className="em-at em-pop" style={at(50,22,18)}><Pal n={riders[r][p]}/></span>
       <span className="em-at" style={at(50,72,25,17)}><Ticket floor={stops[r][p]} r={r}/></span>

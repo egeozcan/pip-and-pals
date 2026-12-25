@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser.mjs'
 
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5187/'
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
 const errors = []
@@ -91,6 +91,22 @@ try {
   await page.reload()
   await button('Turn sound on').waitFor()
   const count = plays.length
+  await button('Bunny Picnic').tap()
+  const feed = page.getByRole('button', { name: /^Feed / })
+  await feed.first().tap()
+  await feed.first().tap()
+  const dance = page.locator('.stage-hint')
+  assert.equal(await dance.getAttribute('aria-pressed'), 'true')
+  await dance.tap()
+  assert.equal(await dance.innerText(), 'Pick a bunny to lead the dance!')
+  await dance.tap()
+  await dance.locator('.stage-result').waitFor()
+  await button('Restart').tap()
+  await feed.first().waitFor()
+  assert.equal(await dance.count(), 0)
+  await goHome()
+  console.log('Passed picture and text hints between stages and on restart')
+
   await button('Puppy Bus').tap()
   for (let i = 1; i <= 3; i++) await button('Puppy with ticket ' + i).tap()
   await button('Next round').waitFor()
@@ -204,6 +220,16 @@ try {
     await page.goto(base + '#/' + id)
     await page.getByRole('heading', { name: games.find(game => game.id === id).title }).waitFor()
     await button('Restart').tap()
+    if (id === 'comet-cars') {
+      // The paver stays visible at the next section for both input methods.
+      const paver = page.locator('.hb-next-paver')
+      await paver.waitFor({ state: 'visible' })
+      const before = await paver.boundingBox()
+      await button('Build road').press('Enter')
+      assert.ok(await button('Lift road').isEnabled())
+      assert.notDeepEqual(await paver.boundingBox(), before)
+      continue
+    }
     const cursor = page.locator('.aim-cursor').first()
     await page.locator('button:has(.aim-cursor)').press('ArrowRight')
     await cursor.waitFor({ state: 'visible' })

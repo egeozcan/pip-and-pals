@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Art, Backdrop } from '../../kit'
 
@@ -41,6 +41,17 @@ export function Face({ x, y, scale = 1 }: { x: number; y: number; scale?: number
 }
 
 export const pals = ['panda', 'koala', 'dog-face', 'rabbit-face', 'tiger-face', 'fox', 'bear', 'mouse-face', 'penguin']
+
+// Keep hints available in reduced motion without relying on animation delays.
+export function useIdleHint(step: string) {
+  const [shown, show] = useState('')
+  useEffect(() => {
+    show('')
+    const timer = window.setTimeout(() => show(step), 4200)
+    return () => window.clearTimeout(timer)
+  }, [step])
+  return shown === step
+}
 
 // Let physical actions finish before moving to the next state. No input
 // deadline, and unmounting on Home, Restart or Next cancels every callback.

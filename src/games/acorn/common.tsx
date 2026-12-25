@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Hand, Undo2 } from 'lucide-react'
 import { Art } from '../../kit'
 
@@ -13,7 +14,7 @@ export function shuffle<T>(source: T[]) {
 }
 
 export function HintHand({ delay = 0 }: { delay?: number }) {
-  return <span aria-hidden="true" className="ac-finger" style={{ animationDelay: delay + 's' }}>
+  return <span aria-hidden="true" className="ac-finger" style={{ '--hint-delay': delay + 's' } as CSSProperties}>
     <Hand color="#614033" fill="#ffe1ae" strokeWidth="2.2" />
   </span>
 }

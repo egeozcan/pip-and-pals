@@ -1,6 +1,6 @@
 import { asset } from '../../assets'
 import { useState } from 'react'
-import { type GameProps } from '../../kit'
+import { Art, Done, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Sticker, range, shuffle } from './common'
 
 const weather = [
@@ -36,6 +36,11 @@ export function FoxPuzzle({ round, win }: GameProps) {
   const [placed, place] = useState<number[]>([])
   const [peek, setPeek] = useState({ id: -1, turn: 0 })
   const finished = placed.length === tray.length
+  const friends = [scene[3], 'lady-beetle', 'frog']
+  const [friend, choose] = useState(0)
+  const [visitors, decorate] = useState<Record<number, string>>({})
+  const decorated = Object.keys(visitors).length > 0
+  useStageHint(finished ? 'fox-visitors' : undefined)
   const gridTemplateColumns = 'repeat(' + columns + ', 1fr)'
   function tryPiece(id: number) {
     if (id !== picked) {
@@ -45,23 +50,37 @@ export function FoxPuzzle({ round, win }: GameProps) {
     const next = [...placed, id]
     place(next)
     setPeek({ id: -1, turn: 0 })
-    if (next.length === tray.length) win()
-    else pick(tray.find(piece => !next.includes(piece))!)
+    if (next.length < tray.length) pick(tray.find(piece => !next.includes(piece))!)
   }
   return <div className="ac-stage ac-fox">
     <div className="ac-fox-frame" style={{ gridTemplateColumns }}>
       {range(tray.length).map(id => {
         const fixed = placed.includes(id)
-        return <button key={id} disabled={fixed} onClick={() => tryPiece(id)}
-          aria-label={'Picture space ' + (id + 1)}
-          className={fixed ? 'ac-pop' : 'ac-fox-gap'}>
+        const visitor = visitors[id]
+        return <button key={id} disabled={fixed && !finished} onClick={() => {
+          if (!finished) return tryPiece(id)
+          const next = { ...visitors }
+          if (visitor === friends[friend]) delete next[id]
+          else next[id] = friends[friend]
+          decorate(next)
+        }}
+          aria-label={finished ? 'Decorate space ' + (id + 1) + (visitor ? ' with ' + visitor : '') : 'Picture space ' + (id + 1)}
+          className={fixed ? 'ac-pop' : 'ac-fox-gap'} data-miss={!fixed && !finished && peek.id === id}>
           <Piece {...{ id, columns, scene }} />
-          {!fixed && picked === id && <HintHand delay={placed.length ? 4 : .4} />}
+          {!fixed && picked === id && <HintHand key={peek.turn} delay={peek.turn ? 0 : placed.length ? 4 : .4} />}
+          {visitor && <Sticker key={visitor} name={visitor} x={id % columns ? 70 : 30} y={id < columns ? 31 : 69} width={43} effect="ac-sway" />}
+          {finished && !decorated && id === columns - 1 && <>
+            <Sticker key={friend} name={friends[friend]} x={70} y={31} width={43} effect="ac-ghost-friend" />
+            <HintHand />
+          </>}
         </button>
       })}
-      {finished && <Sticker name={scene[3]} x={83} y={31} width={17} effect="ac-hop" />}
     </div>
-    <div className="ac-fox-tray" style={{ gridTemplateColumns: 'repeat(' + tray.length + ', minmax(0, 1fr))' }}>
+    {finished ? <div className="ac-action-row ac-visitors">
+      {friends.map((name, i) => <button key={name} autoFocus={i === 0} className="ac-tile" aria-pressed={friend === i}
+        aria-label={'Choose ' + name} onClick={() => choose(i)}><Art name={name} size="82%"/></button>)}
+      <Done disabled={!decorated} onClick={win}>{decorated && <HintHand delay={2}/>}</Done>
+    </div> : <div className="ac-fox-tray" style={{ gridTemplateColumns: 'repeat(' + tray.length + ', minmax(0, 1fr))' }}>
       {tray.map(id => <button key={id} aria-label={'Pick up piece ' + (id + 1)}
         aria-pressed={!finished && picked === id} disabled={placed.includes(id)}
         className="ac-tile" onClick={() => { pick(id); setPeek({ id: -1, turn: 0 }) }}>
@@ -69,6 +88,6 @@ export function FoxPuzzle({ round, win }: GameProps) {
           <Piece {...{ id, columns, scene }} />
         </span>}
       </button>)}
-    </div>
+    </div>}
   </div>
 }

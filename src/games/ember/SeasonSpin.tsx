@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { useState, type PointerEvent } from 'react'
+import { Check, RotateCw } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
-import { at, Hand, Pal, range, Smile, Spray, Stage, Sticker, Tick } from './shared'
+import { at, Hand, Pal, range, Smile, Spray, Stage, Sticker, Tick, useDrag } from './shared'
 const motifs=['cherry-blossom','sun','maple-leaf','snowflake']
 const seasonNames=['spring','summer','autumn','winter']
 const crowns=[['blossom','womans-hat'],['ribbon','crown'],['butterfly','red-heart']]
@@ -48,26 +48,38 @@ function SnowFriend({r,top}:{r:number;top?:string}){
       <path d="M24 55Q48 62 64 55" stroke="#ee5260" strokeWidth="8" fill="none" strokeLinecap="round"/>
       <path d="M43 69V84" stroke="#303e64" strokeWidth="6" strokeDasharray=".5 9" strokeLinecap="round"/>
     </svg>
-    {top&&<span className="em-at" style={{...at(50,12),width:'62%',height:'58%'}}><Art name={top}/></span>}
+    {top&&<span className="em-at" style={{...at(52,6),width:'58%',height:'48%'}}><Art name={top}/></span>}
   </div>
 }
 export function SeasonSpin({round,win}:GameProps) {
   const r=round%3
   const [season,turn]=useState([0,2,3][r])
   const [visited,keep]=useState<number[]>([])
-  const [top,pick]=useState('')
+  const [top,pick]=useState(crowns[r][0])
   const [choices,drop]=useState(false)
   const [tap,replay]=useState(0)
   const [done,frame]=useState(false)
-  const pics=[flowers[r],fruit[r],leaves[r],'snowflake']
+  const [surprises,reveal]=useState([false,false,false,false])
+  const gifts=['honeybee','sunflower','chestnut','snowman-without-snow']
+  const pics=[flowers[r],fruit[r],leaves[r],'snowflake'].map((name,i)=>surprises[i]?gifts[i]:name)
+  const drag=useDrag()
   const s=season
   const complete=visited.length===4
   const active=visited.includes(s)
   const missing=range(4).find(i=>!visited.includes(i))
   function discover(){
     replay(tap+1)
+    if(active) reveal(surprises.map((v,i)=>i===s?!v:v))
     if(s===1)drop(true)
-    else if(!active)keep([...visited,s])
+    if(!active)keep([...visited,s])
+  }
+  function advance(){turn((s+1)%4);drop(false)}
+  function finish(){frame(true);win()}
+  function spin(event:PointerEvent<HTMLElement>){
+    const box=event.currentTarget.parentElement!.getBoundingClientRect()
+    const right=event.clientX-box.x>box.width*.5
+    const below=event.clientY-box.y>box.height*.78
+    turn(below?(right?2:3):(right?1:0));drop(false)
   }
   return <Stage id="season-spin">
     <div className="em-fill em-sky" style={{background:'linear-gradient('+tint[s]+'69,transparent)'}}/>
@@ -78,6 +90,9 @@ export function SeasonSpin({round,win}:GameProps) {
         {canopies[r].map(([x,y],i)=><Sticker key={i} name={pics[s]} x={x} y={y-(s===3?11:0)} size={i%2 ? 7 : 9} className={i%2?'em-sway':''}/>)}
       </div>
       {!active&&!choices && <Hand/>}
+      {active && !done && <span className="em-at em-secret" style={at(86,78,11)}>
+        <RotateCw/><Art name={surprises[s]?motifs[s]:gifts[s]} size="52%"/>
+      </span>}
     </button>
     <div className={'em-at '+(active && s===2?'em-dive':'em-bob')} key={s+'-'+tap} style={at(13,44,21)}>
       <Pal n={[2,3,0][r]}/>
@@ -86,35 +101,40 @@ export function SeasonSpin({round,win}:GameProps) {
     </div>
     {(active || choices) && <div key={s+'-'+tap+'-weather'} className="em-fill em-weather">
       {range(7).map(i=><Sticker key={i} name={pics[s]} x={21+i*8} y={i%2?54:51} size={7} className="em-fall"/>)}
-      {s===0&&<Sticker name="butterfly" x={81} y={31} size={23} className="em-flutter"/>}
+      {s===0&&<Sticker name={surprises[s]?'honeybee':'butterfly'} x={81} y={31} size={23} className="em-flutter"/>}
       {s===1&&active&&<><Sticker name={fruit[r]} x={23} y={48} size={12}/><Sticker name={top} x={23} y={43} size={7}/></>}
-      {s===2&&range(5).map(i=><Sticker key={i} name={leaves[r]} x={6+i*4} y={51-i%2*3} size={10} className="em-pop"/>)}
+      {s===2&&range(5).map(i=><Sticker key={i} name={pics[s]} x={6+i*4} y={51-i%2*3} size={10} className="em-pop"/>)}
     </div>}
     {(s===3 && active || done) && <div className="em-at em-pop" style={at(83,43,20,24)}><SnowFriend r={r} top={top}/></div>}
-    {choices && !done && crowns[r].map((name,i)=><button key={i} className="em-at em-topping" style={at(86,15+27*i,22,22)} aria-label={'Top with '+name} aria-pressed={name===top} onClick={()=>{
-      if(!active)keep([...visited,s]);pick(name)
-    }}>
-      <Sticker name={fruit[r]} x={32} y={65} size={12}/>
-      <span className="em-at" style={at(68,62,11,13)}><SnowFriend r={r} top={name}/></span>
-      <Sticker name={name} x={33} y={23} size={10}/>
-      {name===top && <Tick/>}{!i&&!active&&<Hand left/>}
+    {choices && !done && crowns[r].map((name,i)=><button key={i} className="em-at em-topping" style={at(86,15+27*i,22,23)} aria-label={'Top with '+name} aria-pressed={name===top} onClick={()=>pick(name)}>
+      <span className="em-at" style={at(50,58,18,19)}><SnowFriend r={r} top={name}/></span>
+      {name===top && <Tick/>}
     </button>)}
     <div className={done?"em-garland em-strung":"em-garland"}>
-      {visited.map((i,j)=><Sticker key={i} name={motifs[i]} size={done?13:9} x={done?17+22*j:38} y={done?64-Math.abs(j-1.5)*18:40} className="em-charm em-pop"/>)}
+      {visited.map((i,j)=><Sticker key={pics[i]} name={pics[i]} size={done?13:9} x={done?17+22*j:38} y={done?64-Math.abs(j-1.5)*18:40} className="em-charm em-pop"/>)}
     </div>
     {!done ? <>
-      <div className="em-at em-wheel" style={at(50,78)}>
+      <div className="em-at em-wheel" style={at(50,78)} aria-hidden
+        {...drag<HTMLDivElement>(advance,spin,()=>{})}>
         <span className="em-at" style={{...at(50,50),rotate:(s*90-45)+'deg'}}/>
       </div>
       {motifs.map((m,i)=><button className={'em-at em-btn em-spoke'+(visited.includes(i)?'':' em-unseen')} key={i}
-        style={at([30,70,70,30][i],[67,67,89,89][i])} aria-label={'Turn to '+seasonNames[i]} aria-pressed={i===s} onClick={()=>{turn(i);drop(false)}}>
+        style={at([30,70,70,30][i],[67,67,89,89][i])} aria-label={'Turn to '+seasonNames[i]} aria-pressed={i===s}
+        {...drag<HTMLButtonElement>(()=>{turn(i);drop(false)},spin,()=>{})}>
         <Art name={m}/>{visited.includes(i)&&<Tick/>}{active&&missing===i&&<Hand left={i===1||i===2}/>}
       </button>)}
-      <button className="em-at em-btn em-go" style={at(50,78)} aria-label="Make wreath" disabled={!complete} onClick={()=>{frame(true);win()}}>
-        <Check/>{complete&&<Hand/>}
+      <button className={'em-at em-btn em-spoke'+(complete?' em-go':'')} style={at(50,78)}
+        aria-label={complete?'Make wreath':'Spin wheel'}
+        {...drag(complete?finish:advance,(event,end)=>{
+          if(!complete) return spin(event)
+          if(!end) return
+          const box=event.currentTarget.getBoundingClientRect()
+          if(event.clientX>=box.left && event.clientX<=box.right && event.clientY>=box.top && event.clientY<=box.bottom) finish()
+        },()=>{})}>
+        {complete?<><Check/><Hand/></>:<RotateCw/>}
       </button>
     </> : <>
-      {range(12).map(i=><Sticker key={i} name={pics[i%4]} x={50+33*Math.cos(i*Math.PI/6)} y={76+14*Math.sin(i*Math.PI/6)} size={11} className="em-sway"/>)}
+      {range(12).map(i=><Sticker key={i} name={pics[visited[i%4]]} x={50+33*Math.cos(i*Math.PI/6)} y={76+14*Math.sin(i*Math.PI/6)} size={11} className="em-sway"/>)}
       <Sticker name={top} x={50} y={76} size={18} className="em-bob"/><Spray/>
     </>}
   </Stage>

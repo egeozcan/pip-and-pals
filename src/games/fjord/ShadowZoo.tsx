@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, RotateCw, Spotlight } from 'lucide-react'
+import { Check, RotateCw, Spotlight, Sun } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, Hand, Scene, Sparkles } from './shared'
 import './shadow.css'
@@ -8,11 +8,15 @@ const paper = ['#fff0c8', '#f69a59', '#c98057']
 const guests = ['butterfly', 'bird', 'lady-beetle', 'honeybee', 'baby-chick', 'parrot']
 const sides = [-1, 1]
 const angles = [149, 8, 79, 44]
+function perch(side: number, n: number) {
+  const angle = angles[n] * Math.PI / 180
+  return at(((64 + side * (14 + 40 * Math.sin(angle))) * 100) / 128, ((55 - 40 * Math.cos(angle)) * 100) / 112)
+}
 const ears = ['M0 5C-10 5-11-33 0-33S10 5 0 5', 'M-10 2Q-8-26 0-32Q8-28 11 2Z', 'M0-1C-18-1-18-31 0-31C18-31 18-1 0-1']
 function guest(animal: number, pose: number) {
   return guests[(animal * 2 + pose - 1) % guests.length]
 }
-function Puppet({ animal, poses, count, lit = false }: { animal: number; poses: number[]; count: number; lit?: boolean }) {
+function Puppet({ animal, poses, count, lit = false, preview = false }: { animal: number; poses: number[]; count: number; lit?: boolean; preview?: boolean }) {
   const fur = lit ? paper[animal] : '#3a3159'
   return (
     <span className="fj-full fj-puppet">
@@ -21,7 +25,7 @@ function Puppet({ animal, poses, count, lit = false }: { animal: number; poses: 
         <path d="M63 78V110" stroke="#ffd28a" strokeWidth="3" strokeLinecap="round" />
         {sides.map((side, i) => (
           <g key={side} transform={`translate(${64 + 14 * side} 55) scale(${side} 1)`}>
-            {!lit &&
+            {(!lit || preview) &&
               [1, 2, 3]
                 .slice(0, count)
                 .map(n => (
@@ -68,14 +72,13 @@ function Puppet({ animal, poses, count, lit = false }: { animal: number; poses: 
       {sides.map((side, i) =>
         [1, 2, 3].slice(0, count).map(n => {
           const active = poses[i] === n
-          const angle = (angles[n] * Math.PI) / 180
-          if (lit && !active) return null
+          if (lit && !active && !preview) return null
           return (
             <span
               key={side * n}
               className={'fj-at fj-guest' + (active ? ' fj-bob' : '')}
               style={{
-                ...at(((64 + side * (14 + 40 * Math.sin(angle))) * 100) / 128, ((55 - 40 * Math.cos(angle)) * 100) / 112),
+                ...perch(side, n),
                 opacity: active ? 1 : 0.6,
                 width: active ? '16%' : '12%',
               }}
@@ -93,12 +96,15 @@ function Puppet({ animal, poses, count, lit = false }: { animal: number; poses: 
 export function ShadowZoo({ round, win }: GameProps) {
   const [book, save] = useState<number[][]>([])
   const [poses, pose] = useState([0, 0])
-  const ready = poses.every(Boolean)
+  const [lit, light] = useState(false)
+  const twins = book.length === 1 && poses[0] !== 0 && poses[0] === poses[1]
+  const ready = poses.every(Boolean) && !twins
   const animal = (round + book.length) % 3
   const order = [...(round % 2 ? [2, 1] : [1, 2]), ...(book.length ? [3] : [])]
   const next = poses.map(p => order[(order.indexOf(p) + 1) % order.length])
   function show() {
     save([...book, poses])
+    light(false)
     pose([0, 0])
     if (book.length) win()
   }
@@ -118,8 +124,28 @@ export function ShadowZoo({ round, win }: GameProps) {
       {book.length < 2 && (
         <>
           <div className="fj-at fj-zoo-screen" style={at(50, 46)}>
-            <Puppet animal={animal} poses={poses} count={order.length} />
+            <Puppet animal={animal} poses={poses} count={order.length} lit={lit} preview />
+            {twins && (
+              <span className="fj-at fj-try-ear" style={perch(1, next[1])}>
+                <Art name={guest(animal, next[1])} />
+                <Hand left />
+              </span>
+            )}
+            {sides.map((side, i) => order.map(n => (
+              <button
+                key={side * n}
+                className="fj-at fj-perch"
+                aria-label={`Invite ${guest(animal, n)} on ${i ? 'right' : 'left'}`}
+                aria-pressed={poses[i] === n}
+                style={perch(side, n)}
+                onClick={() => pose(poses.map((p, j) => i === j ? (p === n ? 0 : n) : p))}
+              />
+            )))}
           </div>
+          <button className="fj-at fj-tile fj-lantern" style={at(87, 12)} aria-label="Stage light"
+            aria-pressed={lit} onClick={() => light(!lit)}>
+            {lit ? <Sun fill="#ffda38" /> : <Spotlight />}
+          </button>
           <div className="fj-tray fj-hinges">
             {sides.map((side, i) => (
               <button
@@ -129,13 +155,13 @@ export function ShadowZoo({ round, win }: GameProps) {
                 style={{ order: side }}
                 onClick={() => pose(poses.map((p, j) => (i === j ? next[i] : p)))}
               >
-                <RotateCw style={{ transform: side < 0 ? 'scaleX(-1)' : '' }} />
+                <RotateCw className={twins && i === 1 ? 'fj-turn-ear' : ''} style={{ transform: side < 0 ? 'scaleX(-1)' : '' }} />
                 <Art name={guest(animal, next[i])} size="44%" style={{ position: 'absolute' }} />
                 {poses.indexOf(0) === i && <Hand left={i === 1} />}
               </button>
             ))}
             <button className="fj-tile fj-go" aria-label="Show puppet" disabled={!ready} onClick={show}>
-              {ready ? <Check /> : <Spotlight />}
+              <Check />
               {ready && <Hand later />}
             </button>
           </div>

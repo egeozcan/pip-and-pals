@@ -3,6 +3,8 @@
   box-shadow: 0 3px 0 #acd3e0;
   border-radius: 20px;
 }
+/* Live examples may be portals. A second tap always belongs to the hint button. */
+.clue-example { pointer-events: none }
 .clue-example, .clue-tank {
   display: flex;
   align-items: center;
@@ -18,7 +20,7 @@
 }
 .clue-tank img:first-child { transform: translateY(-6px) }
 .clue-sink { transform: translateY(9px) }
-.room:has(.picture-hint[aria-pressed=true]) :is(.du-hand, .em-hand, .fj-hand) {
+.room:has(.picture-hint:not(.stage-hint)[aria-pressed=true]) :is(.du-hand, .em-hand, .fj-hand) {
   opacity: 1;
   filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ffb000);
   scale: 1.22;
@@ -55,3 +57,13 @@
 @keyframes clue-spin { to { rotate: 360deg } }
 @keyframes clue-project { 0%, 15%, 100% { opacity: 0; translate: -38px 0 } 50%, 80% { opacity: .62; translate: 5px 0 } }
 @keyframes clue-pour { 0%, 20% { translate: -49px -3px } 50%, 85% { translate: 0 0; opacity: 1 } 95%,100% { opacity: 0 } }
+
+.stage-example { display: flex; align-items: center; gap: 10px; height: 42px; margin: 0 8px }
+.stage-example > span { position: relative; display: flex }
+.stage-pointer { position: absolute; right: -7px; bottom: -6px; rotate: -22deg; filter: drop-shadow(0 1px 1px #71503e88) }
+@media (prefers-reduced-motion: no-preference) {
+  .stage-pointer { animation: stage-tap 2.6s ease infinite }
+  .stage-result { animation: stage-pop 2.6s ease infinite }
+}
+@keyframes stage-tap { 0%, 42%, 100% { translate: 1px 2px } 20%, 30% { translate: -5px -5px; scale: .86 } }
+@keyframes stage-pop { 0%, 30% ,100% { scale: .85 } 50% { scale: 1.14; rotate: 9deg } 70% { scale: 1 } }

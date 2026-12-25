@@ -6,9 +6,10 @@ import {
 } from 'lucide-react'
 import './styles.css'
 import { games } from './catalog'
-import { PictureHint } from './PictureHint'
+import { PictureHint, StageHint } from './PictureHint'
 import { StickerBook, Sticker, lastPage } from './StickerBook'
-import type { Game } from './kit'
+import { StageHintContext, type Game } from './kit'
+import type { StageExample } from './stageHints'
 import { Confetti, Scenery } from './scenery'
 import { play, silence, speak, stopHint } from './sounds'
 
@@ -162,7 +163,7 @@ function Board({ won, children }: { won: boolean; children: React.ReactNode }) {
     // tap, even with touch-action: none. React's touch listeners are passive.
     function keepDrawing(event: TouchEvent) {
       if (event.cancelable && event.target instanceof Element &&
-          event.target.closest('button')?.querySelector('.aim-cursor')) {
+          (event.target.closest('[data-drag]') || event.target.closest('button')?.querySelector('.aim-cursor'))) {
         event.preventDefault()
       }
     }
@@ -197,11 +198,17 @@ function Room({ game, earn, exit, sound, muted }: RoomProps) {
   const [attempt, setAttempt] = useState(0)
   const [won, setWon] = useState(false)
   const [showReward, setShowReward] = useState(false)
+  const [cue, setStage] = useState<StageExample>()
+  const [hintTarget, setHintTarget] = useState<HTMLSpanElement | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const next = useRef<HTMLButtonElement>(null)
   const win = useCallback(() => setWon(true), [])
 
   useEffect(() => () => silence(), [])
+
+  useEffect(() => {
+    if (cue) stopHint()
+  }, [cue])
 
 
   function restart(advance: boolean) {
@@ -254,8 +261,10 @@ function Room({ game, earn, exit, sound, muted }: RoomProps) {
               Next round <ArrowRight size={25} strokeWidth={3.5} />
             </button>
           </div>
+        ) : cue ? (
+          <StageHint key={cue[0]} example={cue} />
         ) : game.pictureHint && !won ? (
-          <PictureHint key={attempt} game={game} />
+          <PictureHint key={attempt} game={game} targetRef={setHintTarget} />
         ) : muted || won ? <p>{game.hint}</p> : (
           <button className="hint spoken-hint" onClick={() => speak(game.id)} aria-label={'Hear hint. ' + game.hint}>
             <Volume2 size={21} strokeWidth={2.6} />{game.hint}
@@ -263,7 +272,9 @@ function Room({ game, earn, exit, sound, muted }: RoomProps) {
         )}
       </div>
       <Board won={won}>
-        <game.Play key={attempt} round={round} win={win} />
+        <StageHintContext.Provider value={setStage}>
+          <game.Play key={attempt} round={round} win={win} hintTarget={hintTarget} />
+        </StageHintContext.Provider>
       </Board>
       {showReward && <Confetti />}
     </main>

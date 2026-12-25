@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Undo2, Stamp, BookHeart } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Undo2, Stamp, BookHeart, RotateCw, Maximize2, Minimize2 } from 'lucide-react'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, pals, pos, seq, dyes, clamp, StampPad, type Point } from './shared'
-type Print = Point & { tool: number }
+type Print = Point & { tool: number; angle: number; small: boolean }
 const motifs = [
   'sunflower',
   'lady-beetle',
@@ -15,26 +15,31 @@ const motifs = [
   'crescent-moon',
 ]
 const bonus = ['tulip', 'honeybee', 'octopus', 'droplet', 'star', 'rocket']
-function Mark({ n, tool, x, y }: Print & { n: number }) {
-  const size = [23, 18, 14][n]
+function Mark({ n, tool, x, y, angle, small, gift }: Print & { n: number; gift?: string }) {
+  const scale = small ? 0.63 : 1
+  const size = [23, 18, 14][n] * scale
   return (
     <>
       {seq(n + 1).map((i) => {
         const offset = i - n / 2
+        const row = (n === 1 ? 10 : 12) * offset * scale
+        const col = n === 2 ? row : 0
+        const dx = [col, -row, -col, row][angle]
+        const dy = [row, col, -row, -col][angle]
         return (
           <span
             key={i}
-            className="hb-pop"
+            className={'hb-pop hb-print' + (gift ? ' hb-reply-print' : '')}
             style={{
-              ...pos(x + (n === 2 ? offset * 12 : 0), y + offset * (n === 1 ? 23 : 14), size, size * 1.16),
+              ...pos(x + dx, y + dy * 1.16, size, size * 1.16),
               background: dyes[tool + n],
               borderRadius: tool === 0 ? '50%' : tool === 1 ? '27%' : '48% 12%',
               border: '.55cqmin solid #fff3a8',
               boxShadow: '0 .6cqmin #832c55',
-              rotate: i * 17 - 9 + 'deg',
+              rotate: angle * 90 + i * 17 - 9 + 'deg',
             }}
           >
-            <Art name={motifs[n * 3 + tool]} size="93%" />
+            <Art name={gift || motifs[n * 3 + tool]} size="93%" />
           </span>
         )
       })}
@@ -43,25 +48,33 @@ function Mark({ n, tool, x, y }: Print & { n: number }) {
 }
 export function StampPost({ round, win }: GameProps) {
   const n = round % 3
-  const [tool, ink] = useState(0)
+  const [tool, ink] = useState(Math.floor(round / 3) % 3)
+  const [angle, turn] = useState(0)
+  const [small, shrink] = useState(false)
   const [prints, press] = useState<Print[]>([])
   const [printed, show] = useState(false)
   const [friend, send] = useState(-1)
   const [flips, flip] = useState(0)
   const [album, save] = useState(false)
+  useStageHint(printed ? 'stamp-send' : undefined, pals[n * 2 + Math.max(0, friend)])
   const reply = flips % 2 === 1
   const name = pals[n * 2 + friend]
-  function card(mirror: boolean) {
+  function card(mirror: boolean, answer = false) {
     return (
       <span
         className="hb-post"
         style={{
-          backgroundColor: mirror ? '#fff5cd' : ['#d0ecd1', '#aee7fa', '#615394'][n],
+          backgroundColor: answer ? '#ffe4f1' : mirror ? '#fff5cd' : ['#d0ecd1', '#aee7fa', '#615394'][n],
           transform: mirror ? 'scaleX(-1)' : '',
         }}
       >
         {prints.map((p, i) => (
-          <Mark key={i} {...p} n={n} />
+          <Mark
+            key={i}
+            {...p}
+            n={n}
+            gift={answer && (prints.length - i) % 2 === 1 ? bonus[n * 2 + friend] : undefined}
+          />
         ))}
       </span>
     )
@@ -72,25 +85,44 @@ export function StampPost({ round, win }: GameProps) {
         <>
           <div className="hb-card hb-album" style={pos(50, 55, 94, 62)}>
             {[0, 1].map((i) => (
-              <span key={i} style={{ ...pos(26 + i * 48, 50, 45, 57), rotate: (i ? 6 : -5) + 'deg' }}>
-                {card(true)}
-                <Art name={i ? bonus[n * 2 + friend] : name} style={pos(86, 6, 36)} />
+              <span key={i} style={{ ...pos(26 + i * 48, 46, 44, 56), rotate: (i ? 6 : -5) + 'deg' }}>
+                {card(true, !!i)}
+                <Art name={i ? bonus[n * 2 + friend] : name} style={pos(50, 124, 30, 30)} />
               </span>
             ))}
           </div>
-          <Art name={name} style={pos(50, 19, 30)} />
+          <Art name={name} style={pos(50, 15, 26)} />
         </>
       ) : (
         <>
           {!printed ? (
             <>
               <span style={pos(19, 9, 22, 17)}>{card(true)}</span>
-              <Art name="bird" className="hb-bob" style={pos(79, 9, 17)} />
+              <button
+                aria-label="Turn stamp"
+                className="hb-tile"
+                style={pos(47, 10, 19.2)}
+                onClick={() => turn((angle + 1) % 4)}
+              >
+                <RotateCw />
+              </button>
+              <button
+                aria-label="Resize stamp"
+                className="hb-tile"
+                style={pos(69, 10, 19.2)}
+                onClick={() => shrink(!small)}
+              >
+                {small ? <Maximize2 /> : <Minimize2 />}
+              </button>
+              <Art name="bird" className="hb-bob" style={pos(89, 10, 17)} />
               <StampPad
                 name="Ink block"
                 style={pos(50, 48, 68, 56)}
-                snap={(p) => ({ x: clamp(p.x, 22, 78), y: clamp(p.y, 26, 74) })}
-                stamp={(p) => press([...prints, { ...p, tool }])}
+                snap={(p) => {
+                  const edge = [14, 17, 22][n] * (small ? 0.63 : 1)
+                  return { x: clamp(p.x, edge, 100 - edge), y: clamp(p.y, edge * 1.16, 100 - edge * 1.16) }
+                }}
+                stamp={(p) => press([...prints, { ...p, tool, small, angle }])}
               >
                 {card(false)}
                 {!prints.length && <Hand />}
@@ -100,9 +132,9 @@ export function StampPost({ round, win }: GameProps) {
                   <Undo2 />
                 </Tile>
                 {seq(3).map((i) => (
-                  <Tile key={i} name={'Stamp ' + (i + 1)} selected={tool === i} act={() => ink(i)}>
+                  <Tile key={i} name={'Stamp ' + motifs[n * 3 + i]} selected={tool === i} act={() => ink(i)}>
                     <span style={pos(50, 50, n ? 155 : 260)}>
-                      <Mark n={n} x={50} y={50} tool={i} />
+                      <Mark n={n} x={50} y={50} tool={i} angle={angle} small={small} />
                     </span>
                   </Tile>
                 ))}
@@ -128,9 +160,11 @@ export function StampPost({ round, win }: GameProps) {
                 style={pos(50, 47, 70, 56)}
               >
                 <span key={flips} className="hb-flip" style={pos(50, 50, 100)}>
-                  {card(true)}
-                  {friend >= 0 && <Art name={reply ? bonus[n * 2 + friend] : name} style={pos(98, 7, 23)} />}
-                  {reply && <span style={pos(4, 85, 32, 32)}>{card(true)}</span>}
+                  {card(true, reply)}
+                  {friend >= 0 && (
+                    <Art name={reply ? bonus[n * 2 + friend] : name} style={pos(111, 12, 17)} />
+                  )}
+                  {reply && <span style={pos(-11, 85, 16, 16)}>{card(true)}</span>}
                 </span>
                 {friend >= 0 && !flips && <Hand />}
               </button>
@@ -141,7 +175,7 @@ export function StampPost({ round, win }: GameProps) {
                       <Undo2 />
                     </Tile>
                     {[0, 1].map((i) => (
-                      <Tile key={i} name={'Send ' + (i + 1)} hint={!i} act={() => send(i)}>
+                      <Tile key={i} name={'Send to ' + pals[n * 2 + i]} hint={!i} act={() => send(i)}>
                         <Art name={pals[n * 2 + i]} />
                       </Tile>
                     ))}

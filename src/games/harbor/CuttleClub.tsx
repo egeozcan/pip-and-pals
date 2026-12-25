@@ -1,10 +1,16 @@
 import { useId, useState } from 'react'
-import { Eye, RotateCw, Heart } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Eye, RotateCw, Heart, ArrowLeftRight } from 'lucide-react'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, Face, pos, seq, dyes } from './shared'
 type Skin = { type: number; flip: boolean; color: number }
 type Friend = { body: Skin; fin: Skin }
 const bare: Skin = { type: -1, flip: false, color: 5 }
+const patternName = (type: number, flip: boolean) =>
+  ['spots', flip ? 'horizontal stripes' : 'vertical stripes', flip ? 'upward arches' : 'downward curves'][
+    type
+  ]
+const describe = (body: Skin, fin: Skin) =>
+  'body with ' + patternName(body.type, body.flip) + ', fins with ' + patternName(fin.type, fin.flip)
 function Pattern({ skin, id }: { skin: Skin; id: string }) {
   const size = skin.type === 2 ? 20 : 17
   return (
@@ -101,10 +107,13 @@ export function CuttleClub({ round, win }: GameProps) {
   const [hidden, hide] = useState(false)
   const [miss, bubble] = useState(0)
   const [lead, follow] = useState(-1)
+  const [mix, exchange] = useState(false)
   const [won, heart] = useState(false)
   const pool = friends.length
+  const delayed = (pool > 0 || !!body || round > 0) && !miss
+  useStageHint(pool === 2 ? 'cuttle-lead' : undefined)
   const reefs = seq(n + pool === 0 ? 2 : 3).map((i) => {
-    const type = (i + n + pool) % 3
+    const type = (i + n + pool + Math.floor(round / 3)) % 3
     return { type, color: (n + i + pool * 2) % 6, flip: !!type && n + pool > 0 && (n === 2 || type === 1) }
   })
   const target = reefs[reef]
@@ -124,6 +133,29 @@ export function CuttleClub({ round, win }: GameProps) {
   }
   return (
     <Scene id="cuttle-club">
+      <span className="hb-sr" role="status" aria-atomic="true">
+        {pool === 2
+          ? lead < 0
+            ? 'Two friends ready.'
+            : 'Friend ' +
+              (lead + 1) +
+              ' leads, ' +
+              describe(friends[lead].body, friends[mix ? 1 - lead : lead].fin) +
+              (mix ? '. Fins traded.' : '. Original fins.')
+          : hidden
+            ? 'Hidden in ' + patternName(type, flip) + '!'
+            : !target
+              ? 'Choose a reef.'
+              : 'Reef with ' +
+                patternName(target.type, target.flip) +
+                '. ' +
+                (type < 0
+                  ? 'Choose a skin.'
+                  : 'Skin with ' +
+                    patternName(type, flip) +
+                    '. ' +
+                    (aligned ? 'A match!' : miss ? 'Try another pattern or turn it.' : ''))}
+      </span>
       {pool === 2 ? (
         <>
           {won && (
@@ -131,13 +163,22 @@ export function CuttleClub({ round, win }: GameProps) {
               <Heart fill="#9e62d7aa" strokeDasharray="1 1" />
             </span>
           )}
-          <span key={lead} className="hb-pop" style={pos(50, 31, 56)}>
-            <Cuttle {...(friends[lead] ?? { body: bare })} />
+          <span key={lead + '-' + mix} className="hb-pop" style={pos(50, 31, 56)}>
+            <Cuttle
+              body={friends[lead]?.body ?? bare}
+              fin={friends[mix ? 1 - lead : lead]?.fin}
+              kind={lead < 0 ? 0 : 1 + ((n + lead) % 2)}
+            />
+            {mix && (
+              <span className="hb-mixed-fin" style={pos(97, 60, 33)}>
+                <Shell skin={friends[1 - lead].fin} />
+              </span>
+            )}
           </span>
           {friends.map((f, i) => (
             <button
               key={i}
-              aria-label={'Lead friend ' + (i + 1)}
+              aria-label={'Lead friend ' + (i + 1) + ', ' + describe(f.body, f.fin)}
               aria-pressed={i === lead}
               style={pos(28 + 44 * i, 64, i === lead ? 32 : 25)}
               onClick={() => follow(i)}
@@ -147,6 +188,9 @@ export function CuttleClub({ round, win }: GameProps) {
             </button>
           ))}
           <Dock>
+            <Tile name="Trade fins" selected={mix} disabled={lead < 0} act={() => exchange(!mix)}>
+              <ArrowLeftRight />
+            </Tile>
             <Tile
               go
               name="Ink heart"
@@ -208,17 +252,31 @@ export function CuttleClub({ round, win }: GameProps) {
               <Cuttle body={body} fin={bare} kind={1 + ((n + pool) % 2)} />
             </span>
           )}
+          {miss > 0 && !aligned && !hidden && (
+            <span className="hb-card hb-compare" style={pos(88, 39, 21, 31)}>
+              <span style={pos(50, 26, 77, 50)}>
+                <Shell skin={target} />
+              </span>
+              <span style={pos(50, 75, 77, 50)}>
+                <Shell skin={skin} />
+              </span>
+            </span>
+          )}
           <Dock y={64}>
             {reefs.map((r, i) => {
               const used = r.type === body?.type
               return (
                 <Tile
                   key={i}
-                  name={'Reef ' + (i + 1)}
+                  name={'Reef ' + (i + 1) + ', ' + patternName(r.type, r.flip)}
                   selected={reef === i}
-                  act={() => visit(i)}
+                  act={() => {
+                    visit(i)
+                    bubble(0)
+                  }}
                   disabled={used || hidden}
                   hint={!target && i === reefs.findIndex((v) => v.type !== body?.type)}
+                  later={delayed}
                 >
                   <Shell skin={r} />
                   {used && <Tick />}
@@ -230,7 +288,7 @@ export function CuttleClub({ round, win }: GameProps) {
             {seq(3).map((i) => (
               <Tile
                 key={i}
-                name={'Skin ' + (i + 1)}
+                name={'Skin ' + (i + 1) + ', ' + patternName(i, i === type && flip)}
                 selected={type === i}
                 disabled={!target || hidden}
                 act={() => {
@@ -238,14 +296,16 @@ export function CuttleClub({ round, win }: GameProps) {
                   rotate(false)
                 }}
                 hint={wrong && target.type === i}
+                later={delayed}
               >
-                <Shell skin={{ type: i, color: 1, flip: false }} />
+                <Shell skin={{ type: i, color: target?.color ?? 1, flip: i === type && flip }} />
               </Tile>
             ))}
             <Tile
               name="Turn skin"
               disabled={type <= 0 || hidden}
               hint={!wrong && !aligned}
+              later={delayed}
               act={() => rotate(!flip)}
             >
               <RotateCw />
@@ -255,6 +315,7 @@ export function CuttleClub({ round, win }: GameProps) {
               go
               disabled={!target || type < 0 || hidden}
               hint={aligned}
+              later={delayed}
               act={() => (aligned ? hide(true) : bubble(miss + 1))}
             >
               <Eye />

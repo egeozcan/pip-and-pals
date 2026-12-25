@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, Hand, pct, range, Smile, Spray, Stage, Sticker, Undo } from './shared'
 
@@ -44,7 +44,8 @@ function Octopus({ n }: { n: number }) {
 export function ShellChain({ round, win }: GameProps) {
   const r = round % 3
   const total = 3 + r
-  const [chain, setChain] = useState([r * 2])
+  const [history, record] = useState([[r * 2]])
+  const chain=history.at(-1)!
   const [miss, setMiss] = useState(0)
   const tip = chain.at(-1)!
   const done = chain.length > total
@@ -59,28 +60,33 @@ export function ShellChain({ round, win }: GameProps) {
   function place(pair: number[]) {
     if (!pair.includes(tip)) { setMiss(miss+1); return }
     setMiss(0)
-    setChain([...chain, pair.find(n => n !== tip)!])
+    record([...history,[...chain, pair.find(n => n !== tip)!]])
     if (chain.length === total) win()
   }
   return <Stage id="shell-chain">
     <div className="em-at em-bob" style={at(50, done ? 43 : 24, done ? 78 : 56, done ? 59 : 43)}><Octopus n={tip}/>
       {chain.slice(1).map((n,i) => <Sticker key={i} name={stamps[n]} x={50+(i-(total-1)/2)*17} y={done?72+5*(i%2):87+6*(i%2)} size={done ? 12 : 9} className={done ? 'em-juggle' : 'em-pop'}/>)}
     </div>
-    <div className="em-neck em-at" style={at(50,done ? 80 : 52)} role="img" aria-label={'Shell chain '+chain.slice(1).map(n=>stamps[n]).join(' ')}>
+    <div className="em-neck em-at" style={at(50,done ? 80 : 52)} role="img" aria-label={'Shell chain '+chain.map(n=>stamps[n]).join(' ')}>
       <svg className="em-fill" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden>
         <path d="M0 -7Q50 29 100 -7" fill="none" stroke="#9e5537" strokeWidth="2"/>
         <path d="M0 -7Q50 29 100 -7" fill="none" stroke="#ffda7c" strokeWidth="1.5" strokeDasharray="2 1"/>
       </svg>
-      {range(total).map(i => {
-        const u=(i+.5)/total
-        return <span key={i} style={at(u*100, -35+360*u*(1-u), done ? 16 : 12)} className="em-at em-link">
-          {i+1<chain.length && <span className="em-fill em-pop"><Shell n={chain[i+1]}/><Spray/></span>}
+      {range(total+1).map(i => {
+        const u=(i+.5)/(total+1)
+        const active=!done && i===chain.length-1
+        return <span key={i} style={at(u*100, -35+360*u*(1-u), done ? 14 : 12)} className={'em-at em-link'+(active?' em-ring':'')}>
+          {i<chain.length && <span key={chain[i]} className="em-fill em-pop"><Shell n={chain[i]}/>{active&&<Spray/>}</span>}
         </span>
       })}
     </div>
-    {done ? range(8).map(i=><span key={i} className="em-at em-bubble" style={at(9+82*(i%2),14+21*Math.floor(i/2),12)}><Art name={stamps[tip]}/></span>) :
+    {done ? range(8).map(i=><span key={i} className="em-at em-bubble" style={at(9+82*(i%2),11+19*Math.floor(i/2),12)}><Art name={stamps[chain[i%chain.length]]}/></span>) :
       <>
-        <Undo label="Undo shell" x={12} y={14} back={chain.length>1 ? ()=>{ setChain(chain.slice(0,-1)); setMiss(0) } : undefined}/>
+        <Undo label="Undo shell" x={12} y={14} back={history.length>1 ? ()=>{ record(history.slice(0,-1)); setMiss(0) } : undefined}/>
+        {chain.length>1 && <button className="em-at em-btn em-flip" style={at(88,14)} aria-label={'Turn chain to '+stamps[chain[0]]}
+          onClick={()=>{record([...history.slice(0,-1),chain.slice().reverse()]);setMiss(0)}}>
+          <Sticker name={stamps[chain[0]]} x={50} y={33} size={9}/><ArrowLeftRight/>
+        </button>}
         <div className="em-at em-request" role="img" aria-label={'Join '+stamps[tip]} style={at(50,68)}>
           <div className={miss ? 'em-rock' : 'em-pop'} key={tip+'-'+miss}><Shell n={tip}/></div>
           <ArrowRight color="#fff4b8" strokeWidth={4}/><div className="em-socket"><Art name={stamps[tip]} size="63%"/></div>
@@ -89,7 +95,9 @@ export function ShellChain({ round, win }: GameProps) {
           const fits=pair.includes(tip)
           return <button aria-label={'Join '+pair.map(n=>stamps[n]).join(' and ')} onClick={()=>place(pair)} className="em-offer em-at" key={i} style={{...at(18+32*i,88),width:pct(30)}}>
             {pair.map(n=><span key={n} className={miss && n===tip ? 'em-ring' : ''}><Shell n={n}/></span>)}
-            {i===offers.findIndex(t=>t.includes(tip)) && <Hand left={i===2} wait={!miss && chain.length>1}/>}
+            {fits && <span key={chain.join('-')+'-'+miss} className="em-match-tip" style={{left:pair[0]===tip?'25%':'75%'}}>
+              <Hand wait={!miss}/>
+            </span>}
             {miss>0 && !fits && <span key={miss} className="em-fill em-rock"><Spray color="#97ecff"/></span>}
           </button>
         })}

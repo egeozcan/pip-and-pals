@@ -9,7 +9,7 @@ Eighty games for ages four and up. Pick a picture to play, or let the dice choos
 ## Play
 
 - Tap the pictures, use a mouse, or press Tab and Enter. In drawing games such as Kite Club and Spin Paint you can use the arrow keys to move and Enter to draw.
-- Tap an instruction with a speaker to hear it again. A light bulb means you can tap to see a picture example. The speaker in the corner turns all sound on or off.
+- Tap an instruction with a speaker to hear it again. Tap a light bulb for a picture example. When the activity changes, a pair of pictures can show the next step. Tap the pictures to switch between pictures and words. The speaker in the corner turns all sound on or off.
 - The round arrow starts over. The house takes you back to where you chose the game. Choose **Next round** to keep playing.
 - Finish any game to earn a star and a sticker. Tap the star counter to open the 14-page sticker book. Use the arrows to turn pages and tap any game sticker to play, even before you've earned it. Stars saved before this update count too.
 - Tap the palette to make a picture on any page. Pick a sticker, then tap where you want it or drag on the scene. Arrow keys and Enter work too. Turn the next sticker, change its size, undo a stamp or tap the sparkles to make the stickers dance. Four costumes for Pip are ready to use right away.
@@ -70,7 +70,13 @@ npm test
 
 The tests build the production site, start a temporary local preview, check menu navigation, mute, saved stars and short landscape screens, then play through each game. To exercise three rounds per game on a phone-sized screen, run `WIDTH=390 ROUNDS=3 npm test` in a POSIX shell. Building again replaces `dist/`, so run the portable command last if you need the offline file.
 
-An independent reviewer scored each game plan for UX, fun, creativity and engagement with four-year-olds in mind. Each area needed at least 9 out of 10 before development. These are design and engineering evaluations. The games have yet to be playtested with children.
+For Firefox, install the Playwright browser with `npx playwright install firefox`, then run `PIP_BROWSER=firefox npm test`. The swipe tests use touch input in Chromium and a mouse drag in Firefox.
+
+## Play reviews
+
+The [individual game scorecard](docs/quality-review.md) links to every game and lists changes and scores from each review. Independent AI reviewers assessed the playable games for quality, fun and implementation. Every game had to score at least 8.5 out of 10 in each area. The games have yet to be playtested with children.
+
+The earlier design reviews cover the plans for each collection. Each plan needed at least 9 out of 10 for UX, fun, creativity and engagement with four-year-olds in mind.
 
 | Collection | Plans and scores | Checks, fixes and retests |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Camera, Droplets, Fan, ScanFace, Scissors, SprayCan, WandSparkles } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -114,25 +114,35 @@ function Tuft({ r, len, curl }: { r: number; len: number; curl: boolean }) {
 
 export function YakSalon({ round, win }: GameProps) {
   const r = round % 3
+  const remix = Math.floor(round / 3)
   const { value, add, undo } = useSteps({
-    hair: fringe[r].map((len, i) => ({ len, curl: r === 2 && i % 2 === 0 })),
-    pin: -1,
-    clip: 0,
+    hair: fringe[r].map((len, i) => ({
+      len: remix && i % 2 === 0 ? (len + remix) % 3 : len,
+      curl: (r === 2 || !!remix) && (i + remix) % 2 === 0,
+    })),
+    pins: [-1, -1],
     snips: 0,
   })
   const [tool, choose] = useState(0)
   const [action, mark] = useState<[number, number]>([-1, 0])
   const [mirror, pose] = useState(false)
+  useStageHint(mirror ? 'yak-wind' : undefined)
   const [wind, blow] = useState(0)
-  const { hair, pin, clip, snips } = value
+  const { hair, pins, snips } = value
   const [last, used] = action
   const short = last >= 0 && hair[last].len === 0 && tool === 0
   function style(i: number) {
     mark([i, tool])
     const { len, curl } = hair[i]
-    if (tool === 0 && !len) return
-    if (tool >= 3) add({ ...value, pin: i, clip: tool - 3 })
-    else
+    if ((tool === 0 && !len) || (tool === 1 && len === 2)) return
+    if (tool >= 3) {
+      // Move, swap or remove one of the two clips without losing the other.
+      const clip = tool - 3
+      add({
+        ...value,
+        pins: pins.map((pin, j) => (j === clip ? (pin === i ? -1 : i) : pin === i ? pins[clip] : pin)),
+      })
+    } else
       add({
         ...value,
         hair: hair.map((h, j) =>
@@ -147,7 +157,7 @@ export function YakSalon({ round, win }: GameProps) {
       })
   }
   const n = hair.length
-  const first = hair.findIndex((h) => h.len > 0)
+  const first = hair.findIndex((h) => (tool === 1 ? h.len < 2 : h.len > 0))
   const direction = wind === 1 ? 1 : -1
   return (
     <Stage id="yak-salon">
@@ -157,6 +167,7 @@ export function YakSalon({ round, win }: GameProps) {
       </At>
       {hair.map(({ len, curl }, i) => {
         const x = midway(i, n, 72 / n)
+        const clip = pins.indexOf(i)
         const lock = (
           <At
             x={50}
@@ -167,7 +178,17 @@ export function YakSalon({ round, win }: GameProps) {
             key={len + ':' + curl + ':' + wind + ':' + snips}
           >
             <Tuft {...{ r, len, curl }} />
-            {pin === i && <Piece name={clips[r][clip]} x={50} y={29 + len * 12} w={75} h={44} />}
+            {clip >= 0 && (
+              <Piece
+                key={clip}
+                name={clips[r][clip]}
+                x={50}
+                y={29 + len * 12}
+                w={75}
+                h={44}
+                c="gr-hair-clip gr-pop"
+              />
+            )}
             {!undo && i === first && tool === 0 && <At c="gr-snip" x={50} y={71} w={92} h={1} />}
             {last === i && used === 0 && snips > 0 && !mirror && (
               <At c="gr-trim" x={50} y={90} w={80} h={37}>
@@ -189,13 +210,20 @@ export function YakSalon({ round, win }: GameProps) {
           <B
             key={i}
             bare
-            label={'Lock ' + (i + 1) + ' length ' + len + (curl ? ' curly' : ' straight')}
+            label={
+              'Lock ' +
+              (i + 1) +
+              ' length ' +
+              len +
+              (curl ? ' curly' : ' straight') +
+              (clip >= 0 ? ' with ' + clips[r][clip] : '')
+            }
             x={x}
             y={25}
             w={72 / n}
             h={35}
             act={() => style(i)}
-            hand={!short && i === (tool === 0 ? first : 0) && (!undo || last < 0)}
+            hand={!short && i === (tool < 2 ? first : 0) && (!undo || last < 0)}
           >
             {lock}
           </B>
@@ -252,14 +280,21 @@ export function YakSalon({ round, win }: GameProps) {
                 ? () => {
                     undo()
                     mark([-1, 0])
-                    if (tool >= 3) choose(0)
                   }
                 : undefined
             }
             y={64}
           />
           {undo && (
-            <B x={89} y={64} go hand={last >= 0 && !short} label="Try the mirror" act={() => pose(true)}>
+            <B
+              x={89}
+              y={64}
+              go
+              hand={(last >= 0 || (tool === 1 && first < 0)) && !short}
+              later
+              label="Try the mirror"
+              act={() => pose(true)}
+            >
               <ScanFace />
             </B>
           )}
@@ -272,15 +307,15 @@ export function YakSalon({ round, win }: GameProps) {
               ))}
             </At>
           )}
-          {[Scissors, SprayCan, WandSparkles, ...(undo ? [null, null] : [])].map((Icon, j) => (
+          {[Scissors, SprayCan, WandSparkles, null, null].map((Icon, j) => (
             <B
               key={j}
-              x={midway(j, undo ? 5 : 3, 19.5)}
+              x={midway(j, 5, 19.5)}
               y={88}
               w={17.2}
               h={18}
               on={tool === j}
-              hand={j === 1 && short}
+              hand={(j === 1 && short) || (j === 0 && tool === 1 && first < 0 && !undo)}
               label={j < 3 ? tools[j] : 'Clip ' + clips[r][j - 3]}
               act={() => {
                 choose(j)

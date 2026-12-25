@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Undo2 } from 'lucide-react'
+import { Check, RefreshCw, Undo2 } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, Hand, pals, range, Scene, Sparkles, Tick, useAction } from './shared'
 import './pizza.css'
@@ -20,7 +20,7 @@ const menus = [
 ]
 const toppings = ['olive', 'ear-of-corn', 'pineapple', 'broccoli', 'cheese-wedge', 'hot-pepper']
 const extra = ['tomato', 'herb', 'bell-pepper', 'mushroom']
-type Serving = { size: number; count: number; wedges: number[]; topping: string; shift: number }
+type Serving = { size: number; count: number; wedges: number[]; topping: string[]; shift: number }
 function Wheel() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden>
@@ -75,8 +75,8 @@ function Plate({ serving }: { serving: Serving }) {
       </svg>
       {wedges.map((w, i) => (
         <span key={w} className="fj-full fj-pop">
-          <Art name={extra[(w + shift) % 4]} className="fj-at" size="24%" style={rad(i, size, 31)} />
-          <Art name={topping} className="fj-at" size="15%" style={rad(i, size, 12)} />
+          <Art name={extra[(w + shift) % 4]} className="fj-at" size={size===4 ? '12%' : '24%'} style={rad(i, size, size===4 ? 12 : 31)} />
+          <Art name={topping[w]} className="fj-at" size={size===4 ? '23%' : '18%'} style={rad(i, size, size===4 ? 30 : 13)} />
         </span>
       ))}
     </span>
@@ -85,7 +85,7 @@ function Plate({ serving }: { serving: Serving }) {
 export function PizzaParty({ round, win }: GameProps) {
   const menu = menus[round % 3]
   const [book, save] = useState<Serving[]>([])
-  const [sauce, pick] = useState(0)
+  const [sauce, pick] = useState([0, 0, 0, 0])
   const [dressed, dress] = useState(false)
   const [cuts, cut] = useState(0)
   const [slices, serve] = useState<number[]>([])
@@ -102,10 +102,15 @@ export function PizzaParty({ round, win }: GameProps) {
   const taken = [...book.slice(pizza * menu[0].length).flatMap(p => p.wedges), ...slices]
   const done = book.length === menu.flat().length
   const ingredient = (i: number) => toppings[(i + 2 * round + pizza) % toppings.length]
-  const topping = ingredient(sauce)
+  const topping = sauce.map(ingredient)
   const friend = (i: number) => pals[(i + round * 2) % pals.length]
   const serving = { topping, size, count, wedges: slices, shift }
   const free = range(size).filter(i => !taken.includes(i))
+  function customize(i: number) {
+    if (busy) return
+    pick(sauce.map((s, j) => i === j ? (s + 1) % 3 : s))
+    dress(true)
+  }
   function transfer(i: number) {
     if (ready || taken.includes(i)) nudge(help + 1)
     else {
@@ -123,7 +128,7 @@ export function PizzaParty({ round, win }: GameProps) {
       else {
         cut(0)
         dress(false)
-        pick(0)
+        pick([0, 0, 0, 0])
       }
     }
   }
@@ -149,10 +154,12 @@ export function PizzaParty({ round, win }: GameProps) {
             className="fj-at fj-pizza"
             style={at(31, 48)}
             onClick={e => {
-              if (!sliced || (e.target as Element).closest('button')) return
+              if ((e.target as Element).closest('button')) return
               const rect = e.currentTarget.getBoundingClientRect()
               const a = Math.atan2(e.clientX - rect.x - rect.width / 2, rect.y + rect.height / 2 - e.clientY)
-              transfer(Math.floor((a * size) / (2 * Math.PI) + size) % size)
+              const i = Math.floor((a * size) / (2 * Math.PI) + size) % size
+              if (sliced) transfer(i)
+              else customize(i)
             }}
           >
             <svg viewBox="0 0 100 100" aria-hidden>
@@ -161,10 +168,12 @@ export function PizzaParty({ round, win }: GameProps) {
               {!sliced && <path d={cuts ? 'M2 50H98' : 'M50 2V98'} stroke="#66264d" strokeWidth="2.4" strokeDasharray="4 3" />}
             </svg>
             {free.map(i => (
-              <span key={i} className="fj-full fj-sprinkle">
-                <Art name={topping} size="13%" style={rad(i, size, 12)} className="fj-at" />
-                <Art name={topping} size="11%" style={rad(i + 0.24, size, 30)} className="fj-at" />
-                <Art name={topping} size="11%" style={rad(i - 0.24, size, 30)} className="fj-at" />
+              <span key={i + topping[i]} className="fj-full fj-sprinkle">
+                {size===4 ? <Art name={extra[(i+shift)%4]} size="11%" style={rad(i, size, 12)} className="fj-at" /> : <>
+                  <Art name={topping[i]} size="13%" style={rad(i, size, 12)} className="fj-at fj-pop" />
+                  <Art name={topping[i]} size="11%" style={rad(i + 0.24, size, 30)} className="fj-at fj-pop" />
+                  <Art name={topping[i]} size="11%" style={rad(i - 0.24, size, 30)} className="fj-at fj-pop" />
+                </>}
               </span>
             ))}
             {free.map(i =>
@@ -174,13 +183,19 @@ export function PizzaParty({ round, win }: GameProps) {
                   className="fj-at fj-wedge"
                   style={{ ...rad(i, size, 29) }}
                   aria-label={'Serve slice ' + (i + 1)}
+                  aria-description={topping[i]}
                   onClick={() => transfer(i)}
                 >
-                  <Art name={extra[(i + shift) % 4]} size="70%" className={help ? 'fj-wiggle' : ''} />
+                  <Art name={size===4 ? topping[i] : extra[(i + shift) % 4]} size="70%" className={help ? 'fj-wiggle' : ''} />
                   {!ready && i === free[0] && <Hand key={help} later={slices.length > 0 && !help} />}
                 </button>
               ) : (
-                <Art key={i} name={extra[(i + shift) % 4]} size="21%" className="fj-at fj-shade" style={rad(i, size, 29)} />
+                <button key={i} className="fj-at fj-wedge" style={rad(i, size, 29)}
+                  aria-label={'Customize slice ' + (i + 1)} aria-description={topping[i]}
+                  disabled={busy} onClick={() => customize(i)}>
+                  <Art key={topping[i]} name={size===4 ? topping[i] : extra[(i + shift) % 4]} size="66%" className="fj-pop" />
+                  <RefreshCw />
+                </button>
               ),
             )}
             {busy && (
@@ -218,21 +233,21 @@ export function PizzaParty({ round, win }: GameProps) {
                     key={i}
                     className="fj-tile"
                     aria-label={'Add ' + ingredient(i)}
-                    aria-pressed={i === sauce}
+                    aria-pressed={sauce.slice(0, size).every(s => s === i)}
                     disabled={busy}
                     onClick={() => {
-                      pick(i)
+                      pick(sauce.map(() => i))
                       dress(true)
                     }}
                   >
                     <Art name={ingredient(i)} />
-                    {i === sauce && <Tick />}
-                    {!dressed && !i && !cuts && <Hand />}
+                    {sauce.slice(0, size).every(s => s === i) && <Tick />}
+                    {!dressed && i === 1 && !cuts && <Hand />}
                   </button>
                 ))}
                 <button className="fj-tile" aria-label="Cut pizza" aria-disabled={busy} onClick={() => run(570, () => cut(cuts + 1))}>
                   <Wheel />
-                  {!busy && <Hand left later={!dressed && !cuts} />}
+                  {!busy && (dressed || cuts > 0) && <Hand left />}
                 </button>
               </>
             ) : (

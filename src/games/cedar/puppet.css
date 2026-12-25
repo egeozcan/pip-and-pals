@@ -15,7 +15,14 @@
 .ce-actor-head { position: absolute; width: 87%; height: 61%; top: -3%; left: 6.5% }
 .ce-scene { position: absolute; width: min(41%, 41cqh); height: 51%; top: 21%; left: 50%; translate: -50% }
 .ce-performance { position: absolute; inset: 0; --beat: .78s }
-.ce-audience { position: absolute; right: 4%; bottom: 27%; width: min(19%, 21cqh); aspect-ratio: 1 }
+.ce-audience { position: absolute; right: 4%; bottom: 33%; width: min(19%, 18cqh); aspect-ratio: 1 }
+.ce-audience span:first-child { position: absolute; inset: 3% 6% 14% }
+.ce-audience > svg { position: absolute; width: 52%; height: auto; top: 72%; padding: 3%; color: white; background: #007670; border-radius: 50% }
+.ce-script > span { position: relative }
+.ce-replace > span:last-child { outline: 3px dashed #7e254e; outline-offset: 3px }
+.ce-stage .ce-edit-act { width: 61%; height: auto; position: absolute; right: -24%; top: -19%; padding: 8%; background: #7e254e; color: white; border-radius: 50% }
+.ce-credit { position: absolute; width: 66%; aspect-ratio: 1; bottom: -19%; left: -25%; background: white; border-radius: 50%; border: 2px solid #ffc96a }
+.ce-ovation { left: 15% }
 .ce-prop { position: absolute; width: 48%; left: 76%; top: 28%; aspect-ratio: 1; rotate: -22deg }
 .ce-effect { position: absolute; width: 21%; aspect-ratio: 1; animation: ce-props var(--beat) ease-out both; animation-delay: inherit }
 .ce-pop-0 { left: -47%; top: 18% }
@@ -51,3 +58,8 @@
 @keyframes ce-arrive { from { opacity: 0 } 8%,100% { opacity: 1 } }
 @keyframes ce-highlight { 50% { box-shadow: 0 0 18px 5px #fffa58; transform: scale(1.13) } }
 @keyframes ce-ovation { from { opacity: 0; transform: translateY(-95%) } }
+@media (prefers-reduced-motion: reduce) {
+  .ce-showtime .ce-performance { animation: none }
+  .ce-showtime .ce-performance[aria-hidden=true] { display: none }
+  .ce-script > span[data-current=true] { outline: 4px solid #08786d; outline-offset: 2px }
+}

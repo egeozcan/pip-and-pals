@@ -55,12 +55,16 @@
   filter:drop-shadow(-.3cqmin -.3cqmin white) drop-shadow(.3cqmin .3cqmin white) drop-shadow(0 .8cqmin .5cqmin #52304957);
 }
 .fj-hand.fj-left { left:auto; right:51%; rotate:22deg }
+.room:not(:has(.picture-hint[aria-pressed=true])) .fj-requested { display:none }
 .fj-hand.fj-later { opacity:0 }
 @media(prefers-reduced-motion:no-preference) {
   .fj-hand.fj-later { animation:fj-tap 1.4s infinite ease-in-out, fj-show .3s 3s forwards }
   .room:has(.picture-hint[aria-pressed=true]) .fj-hand.fj-later { animation:fj-tap 1.4s infinite ease-in-out }
 }
-@media(prefers-reduced-motion:reduce) { .fj-hand.fj-later {opacity:1} }
+@media(prefers-reduced-motion:reduce) {
+  .fj-hand.fj-later { animation:fj-show .001ms 3s forwards !important }
+  .room:has(.picture-hint[aria-pressed=true]) .fj-hand.fj-later { animation:none !important }
+}
 .fj-bob { animation:fj-bob 1.9s ease-in-out infinite }
 .fj-pop { animation:fj-pop .4s cubic-bezier(.15,.55,.3,1.42) both }
 .fj-wiggle { animation:fj-wiggle .5s both }

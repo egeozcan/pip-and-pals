@@ -1,9 +1,16 @@
 .fj-drop { display:block; position:relative; width:100%; height:100% }
 .fj-cell-mark { color:#85411f }
+.fj-cell:disabled { filter:grayscale(.52); opacity:.52 }
 .fj-stage .fj-cell-mark>svg { scale:.68 }
 .fj-cell-mark>.fj-mark { opacity:.58 }
 .fj-stage .fj-cell-mark>.fj-cell-return { width:95%; height:95%; border-radius:50%; color:#61321f; background:#fff1b7; stroke-width:3 }
 .fj-worker { pointer-events:none; transition:left .38s,top .38s }
+.fj-honey-level {
+  position:absolute; bottom:0; left:0; width:100%; transition:height .3s ease-out;
+  background:linear-gradient(90deg,#ffb224d4,#ffdf52cc 22%,#ffa710ec);
+  border-radius:50% 50% 8cqmin 8cqmin / 2cqmin 2cqmin 7cqmin 7cqmin;
+  box-shadow:inset 0 1cqmin #fff192, inset 0 -2cqmin #df7c16a1;
+}
 .fj-stage .fj-jar {
   display:block; width:38cqmin; height:37cqmin;
   background:linear-gradient(110deg,#fff3a7,#fff 15%,#ffedab 40%,#ffc129);
@@ -20,6 +27,17 @@
 .fj-drops { display:flex; flex-wrap:wrap; width:90%; height:76%; position:absolute; left:5%; top:21%; align-content:center; justify-content:center }
 .fj-drops .fj-drop { width:42%; height:49% }
 .fj-bee-crown { width:32%; height:32%; background:#fff3b8; border-radius:50%; padding:2% }
+.fj-jar-badge { border-radius:50%; background:#fffbe4; border:.65cqmin solid #aa5016; padding:.45cqmin }
 .fj-honey-stick { display:flex; padding:1cqmin; background:#fff7ca; border:.7cqmin solid #bb632d; border-radius:6cqmin }
-.fj-honey-stick i { width:8cqmin; height:8cqmin; padding:.7cqmin; border-radius:24% }
-.fj-honey-stick i svg { background:white; border-radius:50% }
+.fj-honey-stick .fj-drop { width:8.2cqmin; height:8.2cqmin }
+.fj-stage .fj-share-jars {
+  height:32cqmin; justify-content:space-around; border-radius:6cqmin;
+  background:#fff7d8df; border:.8cqmin solid white; box-shadow:0 1cqmin #ad6847;
+}
+.fj-share-jars .fj-jar { position:relative; width:27cqmin; height:26cqmin }
+.fj-share-jars .fj-jar-lid > svg { width:5.5cqmin; height:5.5cqmin; background:white; border-radius:50% }
+.fj-stage .fj-reserve { background:#fff4d1cc; box-shadow:0 0 0 .65cqmin #b77030 }
+.fj-reserve .fj-jar-lid { display:flex; align-items:center; justify-content:center; background:#fff2ba }
+.fj-reserve .fj-jar-lid { padding-left:4cqmin }
+.fj-reserve .fj-jar-lid span { width:4.7cqmin; height:4.7cqmin }
+.fj-reserve .fj-drops { opacity:.74 }

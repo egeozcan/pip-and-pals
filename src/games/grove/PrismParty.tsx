@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Flower2, Heart, Moon, Star } from 'lucide-react'
-import type { GameProps } from '../../kit'
+import { type GameProps, useStageHint } from '../../kit'
 import { At, B, Eyes, Finish, Smile, Spark, Stage, Svg, Tick, flip, ink, midway, seq } from './shared'
 
 const goals = [
@@ -107,20 +107,34 @@ export function PrismParty({ round, win }: GameProps) {
   const [order, save] = useState<number[]>([])
   const [wanted, request] = useState<number>()
   const [dance, show] = useState<number>()
+  const [partner, choose] = useState<number>()
+  const [mixes, collect] = useState<number[]>([])
   const all = order.length === 3
-  const row = all ? order : goals[r]
+  useStageHint(all ? 'prism-dance' : undefined)
+  const row = all
+    ? order
+    : round < 3
+      ? goals[r]
+      : [
+          [6, 3, 5],
+          [7, 1, 4],
+          [3, 6, 7],
+        ][r]
   const matches = row.includes(mask) && !order.includes(mask)
+  const cueMatch = matches && (wanted === undefined || mask === wanted)
   const target = wanted ?? row.find((m) => !order.includes(m)) ?? mask
   const next = marks(target ^ mask)[0]
-  const tap = (goal: number) => {
+  const tap = (goal: number, lead = false) => {
     if (all) {
       show(mask)
+      choose(lead ? goal : undefined)
+      if (!mixes.includes(mask)) collect([...mixes, mask])
       return
     }
     if (goal === mask && matches) {
       save([...order, goal])
       request(undefined)
-    } else request(goal && !order.includes(goal) ? goal : row.find((m) => !order.includes(m)))
+    } else request(row.includes(goal) && !order.includes(goal) ? goal : target)
   }
   return (
     <Stage id="prism-party">
@@ -148,11 +162,25 @@ export function PrismParty({ round, win }: GameProps) {
           h={28}
           key={v}
           label={(all ? 'Dance with ' : 'Wake ') + name(v)}
-          c={wanted === v && !matches ? 'gr-glow' : ''}
-          hand={matches && mask === v}
-          act={() => tap(v)}
+          c={wanted === v || (all && partner === v) ? 'gr-glow' : ''}
+          hand={cueMatch && mask === v}
+          act={() => tap(v, true)}
         >
-          <At x={50} y={50} w={100} h={100} c={order.includes(v) ? 'gr-bob' : mask === v ? 'gr-sway' : ''}>
+          <At
+            x={50}
+            y={50}
+            w={100}
+            h={100}
+            c={
+              all && dance !== undefined && (!partner || partner === v)
+                ? 'gr-jump'
+                : order.includes(v)
+                  ? 'gr-bob'
+                  : mask === v
+                    ? 'gr-sway'
+                    : ''
+            }
+          >
             <Moth r={r} mask={v} asleep={!order.includes(v) && v !== mask} />
           </At>
           {order.includes(v) && <Tick />}
@@ -169,19 +197,38 @@ export function PrismParty({ round, win }: GameProps) {
         act={() => tap(mask)}
       >
         {all ? (
-          <At x={50} y={50} w={100} h={100} c={dance === mask ? 'gr-jump' : ''}>
+          <At x={partner ? 77 : 50} y={50} w={partner ? 77 : 100} h={100} c={dance === mask ? 'gr-jump' : ''}>
             <Moth mask={mask} r={(r + 1) % 3} />
             {dance === mask && <Spark />}
+            {partner && (
+              <At x={-48} y={50} w={96} h={94} c="gr-sway gr-dance-partner">
+                <Moth mask={partner} r={r} />
+              </At>
+            )}
           </At>
         ) : (
           <Bloom mask={mask} />
         )}
       </B>
-      {order.map((v, i) => (
-        <At x={13} y={40 + 10 * i} w={18} h={9} key={v} c="gr-pattern">
-          <Marks mask={v} />
-        </At>
-      ))}
+      {!all &&
+        order.map((v, i) => (
+          <At x={13} y={40 + 10 * i} w={18} h={9} key={v} c="gr-pattern">
+            <Marks mask={v} />
+          </At>
+        ))}
+      {all &&
+        seq(8).map((v) => (
+          <At
+            key={v}
+            x={8 + (v % 2) * 10}
+            y={38 + Math.floor(v / 2) * 9}
+            w={9}
+            h={8}
+            c={mixes.includes(v) ? 'gr-pop gr-mix' : 'gr-mix-slot'}
+          >
+            {mixes.includes(v) && <Bloom mask={v} />}
+          </At>
+        ))}
       {all && dance === mask && (
         <Finish win={win} y={52} x={88}>
           <Flower2 />
@@ -204,8 +251,9 @@ export function PrismParty({ round, win }: GameProps) {
             act={() => {
               set(mask ^ bit)
               show(undefined)
+              choose(undefined)
             }}
-            hand={!all && !matches && next === i}
+            hand={!all && !cueMatch && next === i}
             later={!!mask && wanted === undefined}
           >
             <At x={50} y={44} w={88} h={88} style={{ rotate: (i - 1) * -25 + 'deg' }}>

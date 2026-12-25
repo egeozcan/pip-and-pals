@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeftRight, ArrowRight, Stars } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { At, B, Finish, Piece, Stage, Svg, Undo, midway, seq } from './shared'
 
 const dyes = [
@@ -14,7 +14,7 @@ const prizes = [
   ['gem-stone', 'sun', 'ribbon'],
 ]
 const hats = ['crown', 'goggles', 'womans-hat']
-type Row = { color: number; reverse: boolean }
+type Row = { color: number; reverse: boolean; right: boolean }
 function Cord({ r, color }: { r: number; color: number }) {
   return (
     <Svg view="0 0 100 20" stretch>
@@ -52,7 +52,7 @@ function crossing(r: number, row: number, col: number, reverse: boolean) {
         : (col + row * 2) % 5 < 2
   return reverse !== under
 }
-function Rug({ r, rows, preview }: { r: number; rows: Row[]; preview?: Row }) {
+function Rug({ r, rows, preview, active }: { r: number; rows: Row[]; preview?: Row; active?: number }) {
   const n = 3 + r
   return (
     <>
@@ -69,14 +69,28 @@ function Rug({ r, rows, preview }: { r: number; rows: Row[]; preview?: Row }) {
             w={100}
             h={100 / n}
             key={j}
-            c={j === rows.length ? 'gr-weft-preview' : j % 2 ? 'gr-weft gr-return' : 'gr-weft'}
+            c={j === rows.length ? 'gr-weft-preview' : row.right ? 'gr-weft gr-return' : 'gr-weft'}
           >
             <Cord r={r} color={row.color} />
-            {seq(5).map(
-              (i) =>
-                crossing(r, j, i, row.reverse) && (
-                  <At key={i} x={10 + i * 20} y={50} w={9} h={102} c="gr-warp" />
-                ),
+            {seq(5).map((i) => (
+              <At
+                key={i}
+                x={10 + i * 20}
+                y={50}
+                w={10}
+                h={102}
+                c={'gr-warp gr-thread' + (crossing(r, j, i, row.reverse) ? '' : ' gr-under')}
+              />
+            ))}
+            {j < rows.length && (
+              <Piece
+                name={prizes[r][row.color]}
+                x={row.right ? 0 : 100}
+                y={50}
+                w={17}
+                h={82}
+                c={'gr-bubble gr-knot' + (active === row.color ? ' gr-flight-medal' : '')}
+              />
             )}
           </At>
         )
@@ -98,24 +112,39 @@ export function MagicLoom({ round, win }: GameProps) {
   const r = round % 3,
     n = 3 + r
   const [rows, set] = useState<Row[]>([])
-  const [color, dye] = useState(0)
+  const [color, dye] = useState(Math.floor(round / 3) % 3)
   const [reverse, pedal] = useState(false)
   const [flying, fly] = useState(false)
+  useStageHint(flying ? 'loom-flight' : undefined)
   const [path, visit] = useState<number[]>([])
   const collected = Array.from(new Set(path))
   const last = path.at(-1),
     destinations = [19, 50, 81]
   const full = rows.length === n
   const y = midway(rows.length, n, 51 / n) - 14
-  const preview = full ? undefined : { color, reverse }
-  const move = () => {
-    set([...rows, { color, reverse }])
+  const preview = full ? undefined : { color, reverse, right: !!(rows.length % 2) }
+  const move = (side: number) => {
+    set([...rows, { color, reverse, right: !!side }])
     pedal(false)
+    visit([])
   }
   const first = prizes[r].findIndex((_, i) => !collected.includes(i))
   if (flying)
     return (
       <Stage id="magic-loom">
+        {last !== undefined && (
+          <At x={50} y={50} w={100} c="gr-flight-path">
+            <Svg stretch>
+              <path
+                d={'M' + (37 + last * 13) + ' 54 Q50 21 ' + destinations[last] + ' 19'}
+                stroke="white"
+                fill="none"
+                strokeWidth="1.5"
+                strokeDasharray="1 3"
+              />
+            </Svg>
+          </At>
+        )}
         {destinations.map((x, i) => (
           <B
             bare
@@ -149,9 +178,9 @@ export function MagicLoom({ round, win }: GameProps) {
             c={last !== undefined && last === path.at(-2) ? 'gr-loop' : 'gr-bob'}
             key={path.length}
           >
-            <Rug rows={rows} r={r} />
+            <Rug rows={rows} r={r} active={last} />
             <At x={50} y={2} w={40} h={70}>
-              <Mouse hat={prizes[r][collected[0]] || hats[r]} />
+              <Mouse hat={last === undefined ? hats[r] : prizes[r][last]} />
             </At>
             {collected.map((i, j) => (
               <Piece name={prizes[r][i]} key={i} x={16 + 34 * j} y={123} w={26} h={45} c="gr-sway" />
@@ -194,7 +223,7 @@ export function MagicLoom({ round, win }: GameProps) {
             h={23}
             key={i}
             label={i ? 'Right shuttle' : 'Left shuttle'}
-            act={move}
+            act={() => move(i)}
             hand={i === rows.length % 2}
             later={!!rows.length}
           >
@@ -203,7 +232,7 @@ export function MagicLoom({ round, win }: GameProps) {
                 width="90%"
                 height="90%"
                 strokeWidth={4}
-                style={{ rotate: rows.length % 2 ? '180deg' : '0deg' }}
+                style={{ rotate: i ? '180deg' : '0deg' }}
               />
             </At>
             {i === rows.length % 2 && (
@@ -235,7 +264,7 @@ export function MagicLoom({ round, win }: GameProps) {
           h={20}
           key={i}
           on={color === i}
-          label={'Spool ' + (i + 1)}
+          label={'Spool ' + (i + 1) + ', ' + ['zigzags', 'dashes', 'diamonds'][i]}
           act={full ? undefined : () => dye(i)}
         >
           <At x={50} y={50} w={65} h={76} c="gr-spool" style={{ backgroundColor: c }} />

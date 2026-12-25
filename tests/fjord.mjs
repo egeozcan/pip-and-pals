@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
-import { chromium } from 'playwright'
+import { launchBrowser, swipe } from './browser.mjs'
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5187/'
 const width = Number(process.env.WIDTH || 320)
@@ -18,7 +18,7 @@ const games = [
   'worm-world',
   'skate-lab',
 ]
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const page = await browser.newPage({
   viewport: { width, height },
   hasTouch: true,
@@ -42,6 +42,11 @@ const find = async (prefix, n = 0) => (await choices()).filter(name => name.star
 const idle = () => board.locator('button[aria-disabled=true]').first().waitFor({ state: 'detached' })
 const decode = () => page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
 const count = selector => board.locator(selector).count()
+// The portable build embeds the same pieces as data URLs.
+const showsPiece = (selector, name) => page.locator(selector).evaluateAll((images, path) => {
+  const expected = window.pipAssets?.[path] ?? path
+  return images.some(img => img.getAttribute('src') === expected)
+}, 'pieces/' + name + '.svg')
 let id, round
 async function shot(label) {
   if (!process.env.FJORD_SHOTS) return
@@ -75,6 +80,21 @@ async function verify(label) {
 
 async function shadow() {
   for (let i = 0; i < 2; i++) {
+    const guest = await find('Invite ')
+    await tap(guest)
+    assert.equal(await button(guest).getAttribute('aria-pressed'),'true')
+    await enter('Stage light')
+    assert.equal(await button('Stage light').getAttribute('aria-pressed'),'true')
+    await enter(guest)
+    if(i===1){
+      const spots=await choices('.fj-perch')
+      await tap(spots[0])
+      await tap(spots[3])
+      assert.ok(await button('Show puppet').isDisabled())
+      assert.ok(await board.locator('.fj-try-ear').isVisible())
+      await tap(spots[0])
+      await tap(spots[3])
+    }
     assert.ok(await button('Show puppet').isDisabled())
     await tap('Turn right ear')
     await tap('Turn right ear')
@@ -92,8 +112,18 @@ async function walnut() {
   for (let i = 0; i < 3; i++) {
     const target = (await choices('.fj-nut-memory'))[0].slice(7)
     if (i) assert.equal(target, snack)
+    await tap('Hide snack clues')
     await tap('Swap shells')
+    if (!process.env.FJORD_MOTION) {
+      const preview = await choices('.fj-walnut')
+      assert.ok(preview.includes('Lift ' + target + ' shell'))
+      assert.equal(await count('.fj-closed-eye'), 0)
+    }
     await idle()
+    const xs=await board.locator('.fj-walnut').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x))
+    assert.deepEqual(xs,[...xs].sort((a,b)=>a-b))
+    assert.ok((await choices('.fj-walnut')).every(name => name.startsWith('Lift mystery shell ')))
+    await enter('Show snack clues')
     const right = 'Lift ' + target + ' shell'
     const wrong = (await choices('.fj-walnut')).find(s => s !== right)
     await tap(wrong)
@@ -116,29 +146,46 @@ async function paint() {
   await tap('Undo pour')
   assert.ok(await button('Test spinner').isDisabled())
   await plate.tap({ position: { x: 12, y: 10 } })
-  await tap('Paint 2')
+  await tap(await find('Paint 2 '))
   await tap('Reverse wheel')
   await plate.press('ArrowDown')
   await board.locator('.aim-cursor').waitFor()
   await plate.press('Enter')
-  await tap('Paint 3')
+  await tap(await find('Paint 3 '))
   const box = await plate.boundingBox()
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4)
   await page.mouse.down()
+  await plate.dispatchEvent('pointercancel',{ pointerType:'touch', pointerId:992, isPrimary:false })
   await page.mouse.move(box.x + box.width * 1.04, box.y + box.height * 0.7, { steps: 20 })
   await page.mouse.up()
   assert.equal(await count('.fj-plate polyline'), 6)
+  await tap('Repeat pattern 1')
+  await enter('Repeat pattern 2')
+  assert.equal(await count('.fj-plate use'), 3)
   await tap('Test spinner')
   await verify('test')
   await tap('Paint more')
   await verify('pours')
   await tap('Test spinner')
-  await enter('Launch top 2')
+  await enter(await find('Launch top 2 '))
   assert.equal(await count('.fj-plate polyline'), 6)
+  assert.equal(await count('.fj-plate use'), 3)
 }
 
 async function glass() {
   assert.ok(await button('Shine a light').isDisabled())
+  await tap('Mirror glass')
+  await tap('Fill pane 1')
+  assert.equal(await button('Fill pane 4').getAttribute('aria-description'), 'Glass 1')
+  await tap('Undo glass')
+  assert.equal(await button('Fill pane 4').getAttribute('aria-description'), 'Empty')
+  await enter('Mirror glass')
+  if(round % 3 === 0) {
+    const glass = await board.locator('.fj-glass').boundingBox()
+    await page.touchscreen.tap(glass.x + glass.width * .87, glass.y + glass.height * .08)
+    assert.equal(await button('Fill pane 6').getAttribute('aria-description'), 'Glass 1')
+    await tap('Undo glass')
+  }
   await tap('Fill pane 1')
   await tap('Glass 2')
   await tap('Fill pane 1')
@@ -157,15 +204,30 @@ async function glass() {
   await tap('Shine a light')
   await enter('Light left')
   await tap('Hang ornament')
+  assert.equal(await count('.fj-sun'),0)
+  assert.equal(await count('.fj-hanging circle[stroke-dasharray], .fj-projection circle[stroke-dasharray]'),0)
 }
 
 async function honey() {
+  const crowns=()=>board.locator('.fj-bee-crown .fj-mark').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('fill')))
+  const bees=await crowns()
+  if(round) {
+    const shares=await choices('.fj-share-jars')
+    assert.equal(shares.length,2)
+    const choice=shares[round%2]
+    await tap(choice)
+    const [left,right]=choice.match(/\d+/g).map(Number)
+    assert.equal(await count('.fj-reserve .fj-drop'),right)
+    assert.equal(await count('button.fj-jar .fj-drop')-1,left)
+    await verify('share')
+  }
   for (let i = 1; i <= 2; i++) {
     const lid = 'Seal jar ' + i
     await tap(lid)
     const start = await choices('.fj-cell')
     const food = await find('Pour ')
     await tap(food)
+    if(i===1 && round) assert.equal(await count('.fj-reserve .fj-jar-lid > span'), start.length - 1)
     await enter('Return ' + food.slice(5))
     assert.deepEqual(await choices('.fj-cell'), start)
     if (i === 2) await tap(await find('Sealed '))
@@ -176,13 +238,21 @@ async function honey() {
     assert.equal(await count('.fj-ready'), 1)
     if (i === 1) {
       const current = await choices('.fj-cell')
-      await tap(await find('Pour '))
+      assert.ok(await button(await find('Save for next jar ')).isDisabled())
       assert.deepEqual(await choices('.fj-cell'), current)
     }
     await verify('recipe' + i)
     await enter(lid)
+    if (i === 1) {
+      await tap('Reopen first jar')
+      assert.equal(await count('.fj-ready'), 1)
+      await tap(lid)
+    }
   }
   assert.equal(await count('.fj-honey-stick'), 2)
+  assert.equal(await count('.fj-honey-stick .fj-drop'),4+round%3)
+  assert.equal(await count('.fj-jar-badge'),2)
+  if(round) assert.deepEqual(await crowns(),bees)
 }
 
 async function seats() {
@@ -195,6 +265,14 @@ async function seats() {
     await tap(seats[gate])
     const rider = (await choices('.fj-tray button:enabled')).at(-1)
     await tap(rider)
+    if(i===1){
+      await page.locator('.picture-hint').tap()
+      assert.equal(await page.locator('.fj-clue-count i').count(),distance)
+      assert.ok(await showsPiece('.clue-example img:first-child', rider.slice(10)))
+      await page.locator('.picture-hint').tap()
+    }
+    for (let j = 0; j < distance; j++) await tap(ticket)
+    assert.equal(await count('.fj-wheel .fj-counted'), distance)
     await tap(seats[gate])
     assert.deepEqual(await choices('.fj-cabin'), seats)
     assert.equal(await count('.fj-wheel .fj-step-bead'), distance)
@@ -224,10 +302,16 @@ async function pizza() {
   ][round % 3]
   for (const orders of menu) {
     await tap(await find('Add ', 2))
+    const slice = button('Customize slice 1')
+    const topping = await slice.getAttribute('aria-description')
+    await slice.tap()
+    const chosen = await slice.getAttribute('aria-description')
+    assert.notEqual(chosen, topping)
     while (await find('Cut pizza')) {
       await tap('Cut pizza')
       await idle()
     }
+    assert.equal(await button('Serve slice 1').getAttribute('aria-description'), chosen)
     for (const count of orders) {
       await tap('Give plate')
       const plate = 'Return last of ' + count + ' slices'
@@ -249,17 +333,24 @@ async function pizza() {
 async function bubbles() {
   for (let i = 0; i < 3; i++) {
     await tap('Send pulse')
-    await tap('Bubble 1')
-    await tap('Bubble 1')
+    await tap(await find('Bubble 1 '))
+    await tap(await find('Bubble 1 '))
     assert.equal(await count('.fj-charged'), 0)
     const bubbles = await choices('.fj-bubble')
-    const first = bubbles.length === 4 ? 2 : 1
+    const start = await button(bubbles[0]).boundingBox()
+    const end = await button(bubbles[1]).boundingBox()
+    await swipe(page, [start, end].map(box => [box.x + box.width / 2, box.y + box.height / 2]), 5)
+    assert.equal(await count('.fj-charged'), 2)
+    await tap(bubbles[0])
+    await tap(bubbles[1])
+    assert.equal(await count('.fj-charged'), 0)
+    const first = bubbles.length === 5 ? 3 : bubbles.length === 4 ? 2 : 1
     await tap(bubbles[first])
     await tap('Send pulse')
     assert.equal(await count('.fj-collected'), 0)
     await verify('gap' + i)
     if (bubbles.length > 2 && round % 2 === 0) {
-      for (const b of bubbles.slice(0, 2)) if ((await button(b).getAttribute('aria-pressed')) !== 'true') await tap(b)
+      for (const b of bubbles.slice(0, bubbles.length===5?3:2)) if ((await button(b).getAttribute('aria-pressed')) !== 'true') await tap(b)
       assert.equal(await count('.fj-collected'), 1)
     } else for (const b of bubbles) if (b !== bubbles[first]) await tap(b)
     assert.ok(await count('.fj-found'))
@@ -272,6 +363,11 @@ async function bubbles() {
 
 async function worm() {
   const soil = button('Dig a tunnel')
+  const crop = button('Choose crop 1')
+  const initial = await crop.getAttribute('aria-description')
+  await crop.press('Enter')
+  const planted = await crop.getAttribute('aria-description')
+  assert.notEqual(planted, initial)
   assert.ok(await button('Flood garden').isDisabled())
   await soil.press('ArrowUp')
   await board.locator('.aim-cursor').waitFor()
@@ -294,26 +390,34 @@ async function worm() {
   assert.equal(await count('.fj-watered'), 3)
   await verify('ready')
   await enter('Flood garden')
+  assert.equal(await count('.fj-tray'), 0)
+  assert.ok(await showsPiece('.fj-root img', planted))
 }
 
 async function skate() {
-  if (await find('Smooth track')) await tap('Smooth track')
+  const rug = button('Carpet')
+  if (await rug.count() && await rug.getAttribute('aria-pressed') === 'true') await rug.tap()
+  await tap('Jump')
   await tap('Ramp 2')
   await tap('Roll to 2')
   await idle()
+  assert.equal(await count('.fj-banner svg'), 1)
+  await enter('Jump')
   await tap('Roll to 2')
   await idle()
   assert.equal(await count('.fj-banner img'), 1)
-  if (await find('Add carpet')) {
-    await tap('Add carpet')
+  if (await rug.count()) {
+    await rug.tap()
+    assert.equal(await rug.getAttribute('aria-pressed'), 'true')
     assert.ok(await find('Roll to 1'))
   } else await tap('Ramp 1')
   await enter('Roll to 1')
   await idle()
   await tap('Ramp 3')
-  if (await find('Smooth track')) {
+  if (await rug.count()) {
     assert.ok(await find('Roll to 2'))
-    await tap('Smooth track')
+    await rug.tap()
+    assert.equal(await rug.getAttribute('aria-pressed'), 'false')
   }
   await verify('tall')
   await tap('Roll to 3')

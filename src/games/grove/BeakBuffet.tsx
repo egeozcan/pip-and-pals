@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Art, type GameProps } from '../../kit'
-import { At, B, Eyes, Finish, Piece, Spark, Stage, Svg, Tick, ink, palette, seq } from './shared'
+import { Art, type GameProps, useStageHint } from '../../kit'
+import { At, B, Eyes, Piece, Spark, Stage, Svg, Tick, ink, palette, seq } from './shared'
 
 const start = [
   [0, 1, 2],
@@ -134,15 +134,32 @@ function Nest({ r }: { r: number }) {
 export function BeakBuffet({ round, win }: GameProps) {
   const r = round % 3
   const [selected, pick] = useState(start[r][0])
-  const [patches, set] = useState(start[r])
+  const [patches, set] = useState(
+    round < 3
+      ? start[r]
+      : [
+          [0, 2, 1],
+          [1, 2, 2],
+          [2, 0, 0],
+        ][r],
+  )
   const [meal, feed] = useState([-1, -1, -1])
   const [order, save] = useState<number[]>([])
   const [last, visit] = useState(-1)
   const [miss, oops] = useState(-1)
   const [brood, hatch] = useState<number[]>()
   const [center, perch] = useState<number>()
+  const [shared, share] = useState<number[]>([])
+  const hatched = brood?.length === 3
+  const sharing = hatched && shared.length < 3
+  useStageHint(sharing ? 'beak-share' : hatched ? 'beak-finish' : brood ? 'beak-hatch' : undefined)
   if (brood) {
     const focus = center ?? order[0]
+    const next = hatched
+      ? !shared.includes(focus)
+        ? focus
+        : order.find((v) => !shared.includes(v))
+      : order.find((v) => !brood.includes(v))
     return (
       <Stage id="beak-buffet">
         {[
@@ -159,53 +176,73 @@ export function BeakBuffet({ round, win }: GameProps) {
             c="gr-bob"
           >
             <Bird kind={v} r={r} />
-            <Piece name={berries[r][meal[v]]} x={45} y={13} w={39} />
+            <Piece name={shared.includes(v) ? 'red-heart' : berries[r][meal[v]]} x={45} y={13} w={39} />
           </At>
         ))}
         {order.map((v, i) => (
           <B
             key={i}
             bare
-            label={'Hatch ' + birds[v]}
+            label={
+              shared.includes(v)
+                ? 'Choose ' + birds[v]
+                : brood.includes(v)
+                  ? 'Share with ' + birds[v]
+                  : 'Hatch ' + birds[v]
+            }
             x={19 + 31 * i}
             y={63}
             w={29}
             h={38}
             act={() => {
               if (!brood.includes(v)) hatch([...brood, v])
+              else if (!shared.includes(v)) share([...shared, v])
               perch(v)
             }}
-            hand={v === order.find((k) => !brood.includes(k))}
+            hand={next === v}
           >
             {brood.includes(v) ? (
               <At x={50} y={49} w={91} h={75} c={center === v ? 'gr-jump' : 'gr-pop'}>
                 <Bird kind={v} r={r} baby />
-                <Piece name={berries[r][meal[v]]} x={48} y={13} w={45} />
-                {center === v && (
+                {shared.includes(v) ? (
                   <>
-                    <Piece name="crown" x={45} y={-20} w={43} />
-                    <Piece name={treats[v]} x={96} y={44} w={42} />
+                    <Piece name="red-heart" x={45} y={-3} w={39} c="gr-pop" />
+                    <Piece name={berries[r][meal[v]]} x={96} y={44} w={46} c="gr-share" />
                   </>
+                ) : (
+                  center === v && (
+                    <>
+                      <Piece name="crown" x={45} y={-8} w={43} />
+                      <Piece name={treats[v]} x={96} y={44} w={42} />
+                    </>
+                  )
                 )}
               </At>
             ) : (
-              <Piece name="egg" x={50} y={50} w={89} h={74} />
+              <>
+                <Piece name="egg" x={50} y={50} w={89} h={74} />
+                <At x={50} y={49} w={50} h={43}>
+                  <Patch kind={v} />
+                </At>
+              </>
             )}
             <At x={50} y={86} w={100} h={34}>
               <Nest r={r} />
             </At>
           </B>
         ))}
-        {brood.length === 3 && (
-          <Finish win={win} x={50} y={89}>
-            <Art name="egg" />
-          </Finish>
+        {hatched && shared.length > 0 && (
+          <B go hand={!sharing} label="Finish" act={win} x={50} y={89}>
+            <Art name="red-heart" />
+            <Tick />
+          </B>
         )}
       </Stage>
     )
   }
   const done = order.length === 3
-  const target = patches.findIndex((k) => meal[k] < 0)
+  const selectedPatch = meal[selected] < 0 ? patches.indexOf(selected) : -1
+  const target = selectedPatch >= 0 ? selectedPatch : patches.findIndex((k) => meal[k] < 0)
   const hungry = meal.indexOf(-1)
   // If a target is missing, work clockwise through one habitat until it appears.
   const patch = miss >= 0 ? miss : target >= 0 ? target : patches.findIndex((v) => (v + 1) % 3 === hungry)
@@ -270,7 +307,7 @@ export function BeakBuffet({ round, win }: GameProps) {
             </>
           ) : (
             <>
-              <Piece name={treats[(patches[last] + 2) % 3]} x={40} y={51} w={84} c="gr-pop" />
+              <Piece name={treats[selected]} x={40} y={51} w={84} c="gr-pop" />
               <Spark />
             </>
           )}
@@ -301,6 +338,11 @@ export function BeakBuffet({ round, win }: GameProps) {
           <At x={50} y={50} w={100} h={100} c="gr-pop" key={v}>
             <Patch kind={v} />
           </At>
+          {miss < 0 && selected === v && (
+            <At x={25} y={15} w={46} h={24} c="gr-bubble">
+              <Bill kind={v} />
+            </At>
+          )}
           {last === i && <Piece name={treats[(v + 2) % 3]} x={14} y={92} w={38} h={33} c="gr-bubble" />}
           {selected === v && (
             <Piece name={berries[r][(meal[v] + 1) % 2]} x={78} y={15} w={42} h={39} c="gr-bubble" />

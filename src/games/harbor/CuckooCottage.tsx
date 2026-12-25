@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { RotateCw, RotateCcw } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
-import { Scene, Tile, Dock, Hand, Tick, Face, pos, seq, dyes } from './shared'
+import { RotateCw, RotateCcw, AudioLines } from 'lucide-react'
+import { Art, type GameProps, useStageHint } from '../../kit'
+import { Scene, Tile, Dock, Hand, Tick, Face, pos, seq, dyes, useDelay } from './shared'
 const orders = [
   [1, 3, 2],
   [2, 4, 1],
@@ -34,11 +34,31 @@ function Chick({ hue, left = hue, right = hue }: { hue: number; left?: number; r
     </svg>
   )
 }
-function Dial({ hour }: { hour: number }) {
+function Dial({ hour, goal }: { hour: number; goal: number }) {
   return (
     <svg viewBox="-50 -50 100 100" className="hb-shade" aria-hidden>
       <circle r="47" fill="#ffda86" stroke="#924129" strokeWidth="5" />
       <circle r="42" stroke="#cf7f31" strokeWidth="2" fill="#fff9df" />
+      <circle
+        r="8"
+        cx={Math.sin((goal * Math.PI) / 6) * 34}
+        cy={-Math.cos((goal * Math.PI) / 6) * 34}
+        stroke="#008284"
+        strokeDasharray={goal === hour ? undefined : '3 3'}
+        strokeWidth="2"
+        fill={goal === hour ? '#93ffc4' : '#fff3a0'}
+      />
+      {seq(hour).map((i) => (
+        <ellipse
+          key={i}
+          rx="2.7"
+          ry="3.5"
+          cx={Math.sin(((i + 1) * Math.PI) / 6) * 21}
+          cy={-Math.cos(((i + 1) * Math.PI) / 6) * 21}
+          fill={i < goal ? '#ffb921' : '#df6870'}
+          stroke="#a2672a"
+        />
+      ))}
       {seq(12).map((i) => (
         <text
           key={i}
@@ -66,14 +86,23 @@ function Dial({ hour }: { hour: number }) {
 }
 export function CuckooCottage({ round, win }: GameProps) {
   const n = round % 3
-  const goals = orders[n]
+  const goals =
+    round < 3
+      ? orders[n]
+      : [
+          [4, 1, 3],
+          [3, 5, 1],
+          [5, 1, 4],
+        ][n]
   const [hour, turn] = useState(0)
   const [out, hatch] = useState(false)
   const [families, keep] = useState<number[]>([])
   const [hue, dye] = useState(-1)
   const [open, toggle] = useState<number[]>([])
   const [miss, mistake] = useState(0)
+  const { busy, run } = useDelay()
   const stage = families.length
+  useStageHint(stage === 3 ? 'clock-doors' : undefined)
   const goal = goals[stage]
   const palette = [0, 1].map((i) => (stage * 2 + i + n * 2) % 6)
   const active = seq(3).filter((i) => open.includes(i))
@@ -81,21 +110,38 @@ export function CuckooCottage({ round, win }: GameProps) {
   const beads = active.flatMap((i) => seq(goals[i]).map(() => families[i]))
   return (
     <Scene id="cuckoo-cottage">
+      <span role="status" aria-atomic="true" className="hb-sr">
+        {stage === 3
+          ? active.length +
+            (active.length === 1 ? ' family out, ' : ' families out, ') +
+            beads.length +
+            (busy ? ' chicks chirp together!' : beads.length === 1 ? ' chick.' : ' chicks.')
+          : out
+            ? 'Family ' + (stage + 1) + ' has ' + goal + (goal === 1 ? ' chick.' : ' chicks.')
+            : hour + (hour === 1 ? ' egg.' : ' eggs.') + ' Match ' + goal + ' to hatch.'}
+      </span>
       <div className="hb-cottage" style={pos(50, 42, 90, 70)} />
       {stage === 3 ? (
         <>
           {goals.map((v, i) => (
             <button
               key={i}
-              aria-label={'Door ' + (i + 1)}
+              aria-label={'Door ' + (i + 1) + ', ' + v + (v === 1 ? ' chick' : ' chicks')}
               className="hb-card"
+              disabled={busy}
               aria-pressed={open.includes(i)}
               style={pos(20 + 30 * i, 20, 27, 23)}
               onClick={() => toggle(open.includes(i) ? open.filter((j) => j !== i) : [...open, i])}
             >
+              {busy && open.includes(i) && (
+                <span className="hb-chirp" style={pos(50, -18, 47, 38)}>
+                  <AudioLines strokeWidth={3} />
+                </span>
+              )}
               {seq(v).map((j) => (
                 <span
                   key={j}
+                  className={busy && open.includes(i) ? 'hb-chick-call' : ''}
                   style={pos(
                     50 + 31 * ((j % 3) - (Math.min(v - j + (j % 3), 3) - 1) / 2),
                     v <= 3 ? 50 : j < 3 ? 27 : 73,
@@ -121,7 +167,7 @@ export function CuckooCottage({ round, win }: GameProps) {
             </button>
           ))}
           <span style={{ ...pos(50, 47, 10, 34 + beads.length * 0.65), background: '#ffbd39' }} />
-          <span className="hb-card" style={pos(50, 45, 56, 22)}>
+          <span className="hb-card" aria-disabled={busy} style={pos(50, 45, 56, 22)}>
             {seq(10).map((i) => (
               <span
                 key={i}
@@ -151,8 +197,14 @@ export function CuckooCottage({ round, win }: GameProps) {
             </span>
           )}
           <Dock>
-            <Tile name="Ring bell" disabled={active.length < 2} hint go act={win}>
-              <Art name="bell" />
+            <Tile
+              name="Ring bell"
+              disabled={active.length < 2 || busy}
+              hint
+              go
+              act={() => run(1100, win, 650)}
+            >
+              <Art name="bell" className={busy ? 'hb-ring' : ''} />
             </Tile>
           </Dock>
         </>
@@ -207,8 +259,24 @@ export function CuckooCottage({ round, win }: GameProps) {
             role="img"
             aria-label={'Hour ' + (hour || 12)}
           >
-            <Dial hour={hour} />
+            <Dial hour={hour} goal={goal} />
           </span>
+          {families.map((color, i) => (
+            <span key={i} className="hb-card hb-family" style={pos(16, 40 + i * 22, 18, 19)}>
+              <Chick hue={color} />
+              <span className="hb-family-size" style={pos(92, 83, 49)}>
+                {goals[i]}
+              </span>
+            </span>
+          ))}
+          {!out && (
+            <button
+              aria-label="Turn clock"
+              style={pos(50, 54, 46)}
+              disabled={hour === 5}
+              onClick={() => turn(hour + 1)}
+            />
+          )}
           <Dock>
             {out ? (
               <>
@@ -217,7 +285,9 @@ export function CuckooCottage({ round, win }: GameProps) {
                     key={i}
                     name={'Feathers ' + (i + 1)}
                     selected={hue === v}
-                    hint={!i && hue < 0}
+                    invite={hue < 0}
+                    hint={i === (stage + round) % 2 && hue < 0}
+                    later
                     act={() => dye(v)}
                   >
                     <Chick hue={v} />
@@ -232,15 +302,28 @@ export function CuckooCottage({ round, win }: GameProps) {
                     keep([...families, hue])
                     hatch(false)
                     dye(-1)
+                    mistake(0)
                   }}
                 />
               </>
             ) : (
               <>
-                <Tile name="Rewind" disabled={hour === 0} act={() => turn(hour - 1)} hint={hour > goal}>
+                <Tile
+                  name="Rewind"
+                  disabled={hour === 0}
+                  act={() => turn(hour - 1)}
+                  hint={hour > goal}
+                  later={!!stage && !miss}
+                >
                   <RotateCcw />
                 </Tile>
-                <Tile name="Wind" disabled={hour === 5} act={() => turn(hour + 1)} hint={hour < goal}>
+                <Tile
+                  name="Wind"
+                  disabled={hour === 5}
+                  act={() => turn(hour + 1)}
+                  hint={hour < goal}
+                  later={!!stage && !miss}
+                >
                   <RotateCw />
                 </Tile>
               </>

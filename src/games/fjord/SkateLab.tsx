@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, Check, MoveHorizontal } from 'lucide-react'
+import { ArrowRight, ArrowUpFromLine, Check, Star } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, Hand, range, reduced, Scene, Sparkles, Tick, useAction } from './shared'
 import './skate.css'
@@ -51,6 +51,8 @@ export function SkateLab({ round, win }: GameProps) {
   const [order, save] = useState<number[]>([])
   const [last, record] = useState(-1)
   const [trick, flip] = useState(0)
+  const [jump, chooseJump] = useState(false)
+  const [hops, land] = useState<number[]>([])
   const { busy, run } = useAction()
   const rider = useRef<HTMLSpanElement>(null)
   const destination = Math.max(0, height - Number(rug))
@@ -61,6 +63,10 @@ export function SkateLab({ round, win }: GameProps) {
   const blocked = rug && goal === 2
   const again = order.includes(destination)
   const ramp = done ? 70 : top(height)
+  const lift = 9 + height * 5
+  const jumpStart = 38 + (stop - 38) * .04
+  const bonus = round % 3
+  const sticker = bonus === 1 ? 'crown' : 'ribbon'
   function roll() {
     if (busy || done) return
     if (!reduced()) {
@@ -71,13 +77,16 @@ export function SkateLab({ round, win }: GameProps) {
         const u = Math.min(1, t / 0.5) ** 1.5
         const coast = Math.max(0, (t - 0.5) * 2)
         const x = 12 * (1 - u) ** 2 + 2 * u * (1 - u) * 26 + 38 * u * u + (stop - 38) * (2 * coast - coast * coast)
-        const y = 70 - (70 - top(height)) * (1 - u) ** 2
-        return { left: x + '%', top: y + '%', transform: `scaleY(${1 - 0.14 * Math.sin(Math.PI * u)})` }
+        const air = jump ? Math.max(0, (x - jumpStart) / (stop - jumpStart)) : 0
+        const y = 70 - (70 - top(height)) * (1 - u) ** 2 - lift * 4 * air * (1 - air)
+        const lean = 20 * Math.sin(Math.PI * u) - 16 * Math.sin(Math.PI * 2 * air)
+        return { left: x + '%', top: y + '%', transform: `rotate(${lean}deg) scaleY(${1 - 0.14 * Math.sin(Math.PI * u)})` }
       })
       rider.current?.animate(frames, { duration: 1200, easing: 'linear' })
     }
     run(1200, () => {
       record(destination)
+      if (jump && !hops.includes(destination)) land([...hops, destination])
       if (again) flip(trick + 1)
       else {
         save([...order, destination])
@@ -94,10 +103,25 @@ export function SkateLab({ round, win }: GameProps) {
             <path key={i} d={`M${6 + i * 7} ${Math.min(72, ramp + 4 + (i * (69 - ramp)) / 3)}V76`} stroke="#e9b568" strokeWidth="3" />
           ))}
           <path d={`M2 ${ramp}H12Q26 70 38 70H98`} stroke="#503853" strokeWidth="2.7" fill="none" strokeLinecap="round" />
+          {rug && height > 0 && <path className="fj-brake" d={`M${stop} 73H${stops[height]}`} stroke="#ffdb42" strokeWidth="8" strokeLinecap="round" />}
           <path d="M39 73H98" stroke={rug ? '#c45382' : '#89ced8'} strokeWidth="4" />
           {rug && <path d="M39 73H98" stroke="#ffe0a6" strokeWidth="4" strokeDasharray="1 1.65" />}
           <path d={`M38 77H${stop}`} stroke="#1b727d" strokeWidth="1.5" strokeDasharray="2 2" />
+          {jump && !done && (
+            <path d={`M${jumpStart} 70Q${(jumpStart + stop)/2} ${70 - lift * 2} ${stop} 70`}
+              fill="none" stroke="#903862" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="1 3" />
+          )}
         </svg>
+        {!done && <button className="fj-at fj-tile fj-jump" style={at(30, 16)}
+          aria-label="Jump" aria-pressed={jump} aria-disabled={busy} onClick={() => { if (!busy) chooseJump(!jump) }}>
+          <ArrowUpFromLine />{jump && <Tick />}
+        </button>}
+        {bonus > 0 && !done && !hops.includes(bonus) && (
+          <span className="fj-at fj-air-prize" style={at((stops[bonus]+38)/2, 47-bonus*5, 11)} role="img"
+            aria-label={'Jump to stop ' + (bonus+1) + ' for a ' + sticker}>
+            <Art name={sticker} />
+          </span>
+        )}
         {stops.map((x, i) => (
           <span
             key={i}
@@ -106,7 +130,7 @@ export function SkateLab({ round, win }: GameProps) {
             className={'fj-at fj-stop' + (i === destination ? ' fj-aimed' : '')}
             style={at(x, 84, 15)}
           >
-            {order.includes(i) ? <Check /> : <Art name={label(i)} />}
+            {hops.includes(i) ? <Star fill="#ffb430" /> : order.includes(i) ? <Check /> : <Art name={label(i)} />}
             {last === i && <i />}
           </span>
         ))}
@@ -118,12 +142,16 @@ export function SkateLab({ round, win }: GameProps) {
         <span ref={rider} className={'fj-at fj-skater' + (done ? ' fj-victory' : '')} style={done ? at(50, 70) : at(12, top(height))}>
           <span key={trick} className={'fj-full' + (trick ? ' fj-trick' : '')}>
             <Rider round={round} badges={order.map(label)} />
+            {bonus > 0 && hops.includes(bonus) &&
+              <Art name={sticker} className="fj-at fj-pop" size="38%" style={at(75, 12)} />}
           </span>
           {done && <Sparkles />}
         </span>
         <div className="fj-at fj-banner" style={at(done ? 50 : 65, 14)}>
           {range(3).map(i => (
-            <span key={i}>{order[i] !== undefined && <Art name={label(order[i])} className="fj-pop" />}</span>
+            <span key={i}>{order[i] !== undefined && <Art name={label(order[i])} className="fj-pop" />}
+              {hops.includes(order[i]) && <Star fill="#ffed4e" className="fj-at" style={at(50,72)} />}
+            </span>
           ))}
         </div>
       </div>
@@ -150,16 +178,23 @@ export function SkateLab({ round, win }: GameProps) {
           {round % 3 !== 0 && (
             <button
               className="fj-tile"
-              aria-label={rug ? 'Smooth track' : 'Add carpet'}
+              aria-label="Carpet"
               aria-pressed={rug}
               aria-disabled={busy}
               onClick={() => {
                 if (!busy) switchTo(!rug)
               }}
             >
-              <span className={'fj-carpet' + (rug ? ' fj-ribbed' : '')}>
-                <MoveHorizontal />
-              </span>
+              <svg viewBox="0 0 52 48" aria-hidden>
+                <g stroke="#833150" strokeWidth="2.7" strokeLinejoin="round">
+                  <path d="M6 22L20 13L50 27L37 39Z" fill="#ef6793" />
+                  <path d="M25 29L38 20M32 33L45 24" stroke="#ffe888" />
+                  <path d="M3 19L16 8C27 3 35 17 26 24L14 33Z" fill="#fa92a4" />
+                  <ellipse cx="11" cy="25" rx="9" ry="9.5" fill="#ffedb5" />
+                  <path d="M15 27Q16 21 10 21Q6 23 10 26" fill="none" strokeLinecap="round" />
+                </g>
+              </svg>
+              {rug && <Tick />}
               {!busy && blocked && again && <Hand />}
             </button>
           )}

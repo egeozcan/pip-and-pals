@@ -2,6 +2,10 @@
 .fj-glass-strip { display:flex; flex-direction:column; padding:.7cqmin; gap:.6cqmin; width:10cqmin; border-radius:10cqmin; background:#fff9ddda; box-shadow:0 1cqmin #a6593466 }
 .fj-glass-strip svg { aspect-ratio:1; height:auto }
 .fj-stage .fj-pane { border-radius:50% }
+.fj-stage .fj-mirror { border-radius:50% }
+.fj-mirror > svg { position:absolute; bottom:-16%; max-width:52%; max-height:52%; color:#622c50; background:white; border-radius:30%; padding:5%; stroke-width:3 }
+.fj-mirror[aria-pressed=true] > svg { color:white; background:#018572 }
+.fj-mirror[aria-pressed=true] { box-shadow:0 0 0 .8cqmin white,0 0 0 1.5cqmin #018572 }
 .fj-sunbeam { width:32cqmin; height:87cqh; background:linear-gradient(#ffe143c2,#fffce5b5,#fbcb443d); transition:rotate .5s }
 .fj-hanging::before { content:""; position:absolute; width:1cqmin; height:25cqh; left:49%; bottom:88%; background:#73433b }
 .fj-projection { opacity:.9; filter:drop-shadow(0 1cqmin 1.5cqmin #ffbc00); transition:left .55s,transform .6s }

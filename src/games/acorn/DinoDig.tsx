@@ -1,8 +1,17 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Sticker, range, shuffle } from './common'
 
-function Egg({ hatchling, ready, hatched }: { hatchling: string, ready: boolean, hatched: boolean }) {
+const reactions: Record<string, [string, string]> = {
+  feather: ['ac-sneeze', 'sweat-droplets'],
+  'gem-stone': ['ac-jump', 'sparkles'],
+  'spiral-shell': ['ac-tilt', 'bubbles'],
+  blossom: ['ac-sway', 'two-hearts'],
+  bone: ['ac-nod', 'red-heart'],
+  rock: ['ac-wiggle', 'glowing-star'],
+}
+
+function Egg({ hatchling, ready, hatched, gift }: { hatchling: string, ready: boolean, hatched: boolean, gift?: string }) {
   return <div className={'ac-egg' + (ready && !hatched ? ' ac-sway' : '')}>
     <svg viewBox="0 0 180 215" aria-hidden="true">
       <path d="M7 136C5 73 51 9 90 9S175 73 173 136C169 235 11 235 7 136" fill="#ffffcc" stroke="#978350" strokeWidth="5" />
@@ -11,7 +20,7 @@ function Egg({ hatchling, ready, hatched }: { hatchling: string, ready: boolean,
       {ready && <path d="M95 10L78 43L97 62L82 83L98 98" fill="none" stroke="#764a39" strokeWidth="5" />}
     </svg>
     {hatched && <div className="ac-hatchling">
-      <Art name={hatchling} />
+      <Art name={hatchling} className={gift ? reactions[gift][0] : undefined} />
       <svg viewBox="0 0 180 90" aria-hidden="true">
         <path d="M8 16L38 35L69 12L95 37L119 9L145 34L172 16C166 105 13 105 8 16" stroke="#978350" strokeWidth="5" fill="#ffffcc" />
         <circle cx="69" cy="49" r="13" fill="#7ccfa2" />
@@ -28,10 +37,15 @@ export function DinoDig({ round, win }: GameProps) {
   const [treasures] = useState(() => shuffle(['spiral-shell', 'gem-stone', 'feather', 'bone', 'rock', 'blossom']))
   const [cleared, uncover] = useState<number[]>([])
   const [hatched, crack] = useState(false)
+  const [keepsake, keep] = useState<number>()
   const [hint, guide] = useState(false)
   const brush = useRef<number | null>(null)
-  const touchedEgg = useRef(false)
+  const previous = useRef([0, 0])
+  const touchedEgg = useRef<number | null>(null)
+  const pressedGift = useRef<number | null>(null)
   const ready = cleared.length === cells
+  const baby = ['sauropod', 't-rex', 'dragon-face'][round % 3]
+  useStageHint(hatched ? 'give-treasure' : ready ? 'hatch-egg' : undefined, hatched ? treasures[0] : 'egg', baby)
   const next = range(cells).find(i => !cleared.includes(i))
   function dig(id: number) {
     uncover(prev => prev.includes(id) ? prev : [...prev, id])
@@ -39,8 +53,10 @@ export function DinoDig({ round, win }: GameProps) {
   function sweep(e: PointerEvent<HTMLDivElement>, start: boolean) {
     if (ready || (!start && brush.current !== e.pointerId)) return
     const box = e.currentTarget.getBoundingClientRect()
-    const col = Math.floor(columns * (e.clientX - box.left) / box.width)
-    const row = Math.floor(3 * (e.clientY - box.top) / box.height)
+    const x = columns * (e.clientX - box.left) / box.width
+    const y = 3 * (e.clientY - box.top) / box.height
+    const col = Math.floor(x)
+    const row = Math.floor(y)
     if (col < 0 || col >= columns || row < 0 || row >= 3) return
     const id = row * columns + col
     if (start) {
@@ -48,18 +64,37 @@ export function DinoDig({ round, win }: GameProps) {
       e.currentTarget.setPointerCapture(e.pointerId)
       guide(cleared.includes(id))
     }
-    dig(id)
+    // Sample between pointer events so even a fast swipe clears a continuous path.
+    const [px, py] = previous.current
+    const steps = start ? 1 : Math.max(1, Math.ceil(Math.hypot(x-px,y-py)*3))
+    for (let i=1;i<=steps;i++) {
+      dig(Math.floor(py+(y-py)*i/steps)*columns + Math.floor(px+(x-px)*i/steps))
+    }
+    previous.current = [x,y]
   }
   return <div className="ac-stage ac-dig">
     <Sticker x={9} y={13} width="min(27cqw, 142px)" name="palm-tree" rotate={-15} />
     <Sticker x={88} y={12} width="min(21cqw, 104px)" name="sun" />
     <div className="ac-dig-site">
-      <div className="ac-sand" style={{ gridTemplateColumns: 'repeat(' + columns + ', 1fr)' }}
+      <div className="ac-sand" data-drag="" style={{ gridTemplateColumns: 'repeat(' + columns + ', 1fr)' }}
         onPointerDown={e => sweep(e, true)} onPointerMove={e => sweep(e, false)}
         onLostPointerCapture={e => { if (brush.current === e.pointerId) brush.current = null }}>
-        <Egg hatchling={['sauropod', 't-rex', 'dragon-face'][round % 3]} ready={ready} hatched={hatched} />
+        <Egg hatchling={baby} ready={ready} hatched={hatched} gift={keepsake === undefined ? undefined : treasures[keepsake]} />
+        {keepsake !== undefined && <Sticker name={reactions[treasures[keepsake]][1]} x={72} y={28} width={16} effect="ac-pop"/>}
         {[[14, 16], [86, 17], [14, 84], [86, 83]].map(([x, y], i) =>
-          <Sticker key={i} name={treasures[i]} width="min(17%, 96px)" x={x} y={y} rotate={i % 2 ? 19 : -21} effect={hatched ? 'ac-hop' : ''} />)}
+          hatched ? <button autoFocus={i === 0} className="ac-treasure" key={i} aria-label={'Give ' + treasures[i]}
+            style={{ left: x+'%', top: y+'%' }}
+            onPointerDown={e => { if (e.isPrimary) pressedGift.current = i }}
+            onPointerCancel={() => { pressedGift.current = null }}
+            onClick={e => {
+              // A compatibility click following the hatch must not choose a present.
+              if (e.detail && pressedGift.current !== i) return
+              keep(i)
+              win()
+            }}>
+            <Art name={treasures[i]} size="78%" className="ac-hop"/>
+            {i === 0 && keepsake === undefined && <HintHand/>}
+          </button> : <Sticker key={i} name={treasures[i]} width="min(17%, 96px)" x={x} y={y} rotate={i % 2 ? 19 : -21} />)}
         {range(cells).map(i => {
           const open = cleared.includes(i)
           const starting = !cleared.length && i === footprint
@@ -71,17 +106,25 @@ export function DinoDig({ round, win }: GameProps) {
             {(starting || (hint && i === next)) && <Sticker name="paintbrush" x={68} y={33} width="min(16cqw, 82px)" effect="ac-sway" />}
           </button>
         })}
-        {ready && !hatched && <button className="ac-hatch" aria-label="Hatch egg"
-          onPointerDown={() => { touchedEgg.current = true }}
-          onPointerCancel={() => { touchedEgg.current = false }}
-          onClick={e => {
-            // The final brush stroke can produce a synthetic click on the newly revealed egg.
-            if (e.detail && !touchedEgg.current) return
-            crack(true)
-            win()
-          }}>
+        {ready && !hatched && <button autoFocus className="ac-hatch" aria-label="Hatch egg"
+          onPointerDown={e => {
+            if (!e.isPrimary || e.button !== 0) return
+            // Prevent the compatibility mouse press from blurring the newly focused gift.
+            e.preventDefault()
+            touchedEgg.current = e.pointerId
+          }}
+          onPointerCancel={e => { if (e.pointerId === touchedEgg.current) touchedEgg.current = null }}
+          onPointerUp={e => {
+            // Finish on release. A quick swipe can suppress the next synthetic touch click.
+            if (e.pointerId !== touchedEgg.current) return
+            touchedEgg.current = null
+            const box = e.currentTarget.getBoundingClientRect()
+            if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) crack(true)
+          }}
+          onClick={e => { if (!e.detail) crack(true) }}>
           <HintHand />
         </button>}
+        {keepsake !== undefined && <Sticker name={treasures[keepsake]} x={50} y={68} width={19} effect="ac-pop"/>}
       </div>
     </div>
     <Sticker x={5} y={96} width="min(20cqw, 108px)" name="herb" />

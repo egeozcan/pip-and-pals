@@ -97,16 +97,18 @@ export function Finish({
   x = 89,
   y = 88,
   label = 'Finish',
+  later,
   children,
 }: {
   win: () => void
   x?: number
   y?: number
   label?: string
+  later?: boolean
   children?: ReactNode
 }) {
   return (
-    <B go hand x={x} y={y} label={label} act={win}>
+    <B go hand later={later} x={x} y={y} label={label} act={win}>
       {children || <Check />}
       {children && <Tick />}
     </B>

@@ -22,6 +22,10 @@ export function Tick() {
   return <span className="ce-tick" aria-hidden="true"><Check strokeWidth={4} /></span>
 }
 
+export function Announce({ children }: { children: ReactNode }) {
+  return <span className="ce-announce" role="status" aria-atomic="true">{children}</span>
+}
+
 type FinishProps = { undo: () => void, empty: boolean, finish: () => void, ready: boolean, children: ReactNode }
 export function Tools({ undo, empty, finish, ready, children }: FinishProps) {
   return <div className="ce-tools">

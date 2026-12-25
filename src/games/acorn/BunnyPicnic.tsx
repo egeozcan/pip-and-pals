@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Meadow, Sticker, range, shuffle } from './common'
 
 const accessories = ['crown', 'ribbon', 'billed-cap', 'cherry-blossom']
@@ -34,9 +34,17 @@ export function BunnyPicnic({ round, win }: GameProps) {
   const [parade, setParade] = useState<number[]>([])
   const [performer, repeat] = useState({ id: -1, turn: 0 })
   const [request, hint] = useState(false)
+  const [leader, lead] = useState<number>()
   const left = count - parade.length
+  useStageHint(!left ? 'bunny-leader' : undefined)
   const hungry = family.find(id => !parade.includes(id))
   function share(id: number) {
+    if (!left) {
+      lead(id)
+      setParade([id, ...parade.filter(b => b !== id)])
+      win()
+      return
+    }
     if (parade.includes(id)) {
       hint(true)
       repeat({ id, turn: performer.turn + 1 })
@@ -44,7 +52,6 @@ export function BunnyPicnic({ round, win }: GameProps) {
     }
     hint(false)
     setParade([...parade, id])
-    if (left === 1) win()
   }
   return <div className="ac-stage ac-picnic">
     <Meadow />
@@ -57,16 +64,20 @@ export function BunnyPicnic({ round, win }: GameProps) {
       <div className="ac-family">
         {family.map(id => {
           const fed = parade.includes(id)
-          return <button key={id} onClick={() => share(id)} disabled={!left} aria-label={(fed ? 'Cheer for ' : 'Feed ') + accessories[id] + ' bunny'}>
-            <Bunny buddy={id} fed={fed} />
-            <span className="ac-plate">
-              {fed ? <Sticker x={50} y={50} width={56} name="carrot" effect="ac-chomp" /> :
-                <Sticker x={50} y={50} width={56} name="carrot" effect="ac-hungry" />}
+          const order = parade.indexOf(id)
+          return <button key={id} onClick={() => share(id)} aria-label={(!left ? 'Lead picnic with ' : fed ? 'Cheer for ' : 'Feed ') + accessories[id] + ' bunny'}>
+            <span className={'ac-dancer' + (leader === undefined ? '' : ' ' + tricks[leader])}
+              style={{ animationDelay: Math.max(0, order) * 145 + 'ms' }}>
+              <Bunny buddy={id} fed={fed} />
+              {fed && <Sticker name={leader === id ? 'glowing-star' : 'red-heart'} width={leader === id ? 38 : 26} x={82} y={38} effect="ac-hop" />}
+              {leader !== undefined && <Sticker name="carrot" width={34} x={50} y={94} />}
             </span>
-            {fed && <Sticker name="red-heart" width={26} x={82} y={29} effect="ac-hop" />}
-            {id === hungry && (!parade.length || request) && <>
+            <span className="ac-plate">
+              {leader === undefined && <Sticker x={50} y={50} width={56} name="carrot" effect={fed ? 'ac-chomp' : 'ac-hungry'} />}
+            </span>
+            {id === hungry && <>
               <Sticker name="carrot" width={34} x={50} y={87} effect="ac-pass" />
-              <HintHand />
+              <HintHand delay={parade.length && !request ? 1.8 : 0} />
             </>}
           </button>
         })}
@@ -76,13 +87,15 @@ export function BunnyPicnic({ round, win }: GameProps) {
           const buddy = parade[i]
           if (buddy === undefined) return <span key={i} />
           const repeatTrick = buddy === performer.id
-          return <button key={i} aria-label={'Dance with ' + accessories[buddy]} disabled={!left}
-            onClick={() => repeat({ id: buddy, turn: performer.turn + 1 })}>
-            <span key={left ? (repeatTrick ? performer.turn : 'first') : 'finish'}
-              className={tricks[buddy]} style={{ animationDelay: left ? '0ms' : i * 165 + 'ms' }}>
+          return <button key={buddy + '-dancer'} aria-label={'Dance with ' + accessories[buddy]}
+            onClick={() => !left ? share(buddy) : repeat({ id: buddy, turn: performer.turn + 1 })}>
+            <span key={leader === undefined ? (repeatTrick ? performer.turn : 'first') : 'finish'}
+              className={tricks[leader ?? buddy]} style={{ animationDelay: left ? '0ms' : i * 165 + 'ms' }}>
               <Bunny buddy={buddy} fed />
             </span>
-            {i === 0 && parade.length === 1 && performer.turn === 0 && !request && <HintHand delay={.5} />}
+            {!left && leader === undefined && i === 0 && <HintHand/>}
+            {leader === buddy && <Sticker name="glowing-star" x={18} y={4} width={49} />}
+
           </button>
         })}
       </div>

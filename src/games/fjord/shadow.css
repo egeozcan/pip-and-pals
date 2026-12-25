@@ -14,3 +14,11 @@
 .fj-hinges { gap:9cqmin }
 .fj-hinges .fj-tile:not(.fj-go) { background:radial-gradient(white 40%,#ffce4d 45%,#ca7130); color:#814132; border-radius:50% }
 .fj-hinges .fj-tile:not(.fj-go)>svg { width:88%; height:88% }
+.fj-stage .fj-perch { width: max(47px,17cqmin); height:max(47px,17cqmin); border-radius:50% }
+.fj-perch:hover { box-shadow:inset 0 0 0 .7cqmin white }
+.fj-guest:has(.fj-sparkles) { box-shadow:0 0 0 .55cqmin #ffbf3e,0 0 0 1.1cqmin white }
+.fj-stage .fj-lantern { color:#b05326; border-radius:50% }
+.fj-stage .fj-lantern[aria-pressed=true] { box-shadow:0 0 7cqmin #f9ee36 }
+.fj-try-ear { width:16%; aspect-ratio:1; border-radius:50%; pointer-events:none; background:#fffbd5; outline:.75cqmin solid #ffb421 }
+.fj-turn-ear { animation:fj-turn-ear 1.65s ease-in-out infinite }
+@keyframes fj-turn-ear { 30%,55% { rotate:85deg } }

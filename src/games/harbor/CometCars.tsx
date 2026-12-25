@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Undo2, Flag, ChevronRight } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Undo2, Flag, ArrowLeftRight, ChevronRight } from 'lucide-react'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, pos, seq, dyes, useDelay, point, type Point } from './shared'
 type Race = { digit: number; road: number[]; team: number[] }
 const tracks: Record<number, number[][]> = {
@@ -75,9 +75,20 @@ function Car({ i }: { i: number }) {
     </svg>
   )
 }
-function Road({ race, drive = false }: { race: Race; drive?: boolean }) {
+function Road({
+  race,
+  drive = false,
+  reverse = false,
+  parked = false,
+}: {
+  race: Race
+  drive?: boolean
+  reverse?: boolean
+  parked?: boolean
+}) {
   const points = tracks[race.digit]
   const path = 'M' + points.join(' L')
+  const route = reverse ? [...points].reverse() : points
   return (
     <svg viewBox="0 0 100 100" aria-hidden>
       <path
@@ -116,12 +127,34 @@ function Road({ race, drive = false }: { race: Race; drive?: boolean }) {
               begin={i * 0.17 + 's'}
               dur="1.52s"
             />
-            <animateMotion path={path} begin={i * 0.17 + 's'} dur="1.52s" rotate="auto" fill="freeze" />
+            <animateMotion
+              path={'M' + route.join(' L')}
+              begin={i * 0.17 + 's'}
+              dur="1.52s"
+              rotate="auto"
+              fill="freeze"
+            />
             <g transform="translate(-14 -14) scale(.28)">
               <Car i={c} />
             </g>
           </g>
         ))}
+      {parked &&
+        race.team.map((c, i) => {
+          const index = Math.floor(((race.team.length - i - 0.5) * (route.length - 1)) / race.team.length)
+          const [x, y] = route[index]
+          const [u, v] = route[index + 1]
+          const angle = (Math.atan2(v - y, u - x) * 180) / Math.PI
+          return (
+            <g
+              key={i}
+              className="hb-parked"
+              transform={`translate(${x} ${y}) rotate(${angle}) translate(-12 -12) scale(.24)`}
+            >
+              <Car i={c} />
+            </g>
+          )
+        })}
     </svg>
   )
 }
@@ -132,61 +165,130 @@ export function CometCars({ round, win }: GameProps) {
   const [team, add] = useState<number[]>([])
   const [tire, swap] = useState(0)
   const [selected, choose] = useState(-1)
+  const [reverse, turn] = useState(false)
+  const [outside, cue] = useState(false)
   const { busy, run } = useDelay()
-  const drag = useRef<Point | null>(null)
+  const drag = useRef<{ from: Point; tracing: boolean } | null>(null)
   const final = saved.length === 2
-  const digit = [
-    [1, 2],
-    [2, 3],
-    [3, 5],
-  ][n][saved.length]
+  const digit =
+    round < 3
+      ? [
+          [1, 2],
+          [2, 3],
+          [3, 5],
+        ][n][saved.length]
+      : [
+          [2, 1],
+          [3, 2],
+          [5, 3],
+        ][n][saved.length]
   const race = final ? saved[Math.max(0, selected)] : { road, team, digit }
   const points = tracks[race.digit]
   const ready = race.road.length === points.length - 1
-  const [x, y] = points[race.road.length]
+  useStageHint(final ? 'comet-replay' : ready ? 'comet-team' : undefined)
+  const still = busy && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [x, y] = points[reverse ? 0 : race.road.length]
   function step() {
+    cue(false)
     pave((old) => (old.length < points.length - 1 ? [...old, tire] : old))
   }
   function trace(e: PointerEvent<HTMLButtonElement>) {
     if (!e.isPrimary || ready || e.button > 0) return
     const p = point(e)
     if (e.type === 'pointerdown') {
-      drag.current = p
+      drag.current = { from: p, tracing: false }
       e.currentTarget.setPointerCapture(e.pointerId)
-      step()
-    } else if (
-      drag.current &&
-      e.currentTarget.hasPointerCapture(e.pointerId) &&
-      Math.hypot(p.x - x, p.y - y) < 23 &&
-      Math.hypot(p.x - drag.current.x, p.y - drag.current.y) > 6
-    ) {
-      drag.current = p
-      step()
+      return
     }
+    if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+    const { from, tracing } = drag.current
+    const dx = p.x - from.x,
+      dy = p.y - from.y
+    const released = e.type === 'pointerup'
+    if (released) drag.current = null
+    // Wait for release to distinguish a generous tap from continuous tracing.
+    if (!tracing && Math.hypot(dx, dy) < 5) {
+      if (released) {
+        const [u, v] = points[road.length + 1]
+        if (Math.min(Math.hypot(p.x - x, p.y - y), Math.hypot(p.x - u, p.y - v)) < 30) step()
+        else cue(true)
+      }
+      return
+    }
+    if (!released) drag.current = { from: p, tracing: true }
+    if (!dx && !dy) return
+    cue(false)
+    // Intersect this stroke with the next endpoints in travel order. A quick
+    // sweep can cross several straight sections, but cannot skip a corner.
+    pave((old) => {
+      let end = old.length
+      let last = 0
+      while (end + 1 < points.length) {
+        const [u, v] = points[end + 1]
+        const t = Math.min(1, ((u - from.x) * dx + (v - from.y) * dy) / (dx * dx + dy * dy))
+        if (t < last || Math.hypot(from.x + t * dx - u, from.y + t * dy - v) > 8) break
+        last = t
+        end++
+      }
+      return end === old.length ? old : [...old, ...Array<number>(end - old.length).fill(tire)]
+    })
   }
   function raceNow(i: number) {
     if (busy) return
     if (final) choose(i)
-    run(2270, () => {
-      if (!final) {
-        park([...saved, race])
-        pave([])
-        add([])
-      }
-    })
+    run(
+      2270,
+      () => {
+        if (!final) {
+          park([...saved, race])
+          pave([])
+          add([])
+        }
+      },
+      850,
+    )
   }
   return (
     <Scene id="comet-cars">
+      <span className="hb-sr" role="status" aria-atomic="true">
+        {'Number ' +
+          race.digit +
+          '. ' +
+          race.road.length +
+          ' of ' +
+          (points.length - 1) +
+          ' sections paved. ' +
+          race.team.length +
+          ' of ' +
+          race.digit +
+          ' cars.' +
+          (outside ? ' Follow the arrow or tap Lay a section.' : '') +
+          (still ? ' Team at the finish!' : '')}
+      </span>
       <Art name="alien" className="hb-bob" style={pos(12, 13, 19)} />
+      <span className="hb-card hb-count" style={pos(88, 14, 17, 18)}>
+        {race.digit}
+      </span>
+      {seq(race.digit).map((i) => (
+        <span key={i} style={pos(88, 29 + i * 7.6, 8, 7)}>
+          {i < race.team.length ? (
+            <Car i={race.team[i]} />
+          ) : (
+            <span className="hb-car-slot" style={pos(50, 50, 72, 81)} />
+          )}
+        </span>
+      ))}
       <button
         aria-label="Build road"
+        data-drag
+        aria-disabled={busy}
         className="hb-pad"
         disabled={ready}
         style={pos(50, 32, 58)}
         onPointerDown={trace}
         onPointerMove={trace}
         onPointerCancel={() => (drag.current = null)}
-        onPointerUp={() => (drag.current = null)}
+        onPointerUp={trace}
         onClick={(e) => {
           if (!e.detail) step()
         }}
@@ -194,20 +296,39 @@ export function CometCars({ round, win }: GameProps) {
         <Road
           key={String(busy)}
           race={race}
-          drive={busy && !matchMedia('(prefers-reduced-motion: reduce)').matches}
+          reverse={reverse}
+          parked={(final && !busy) || still}
+          drive={busy && !still}
         />
         {ready ? (
           <Art name="chequered-flag" style={pos(x + 5, y - 7, 24)} />
         ) : (
-          <span style={pos(x, y, 22)}>
-            <span className="aim-cursor hb-aim" style={pos(50, 50, 100)}>
+          <span style={pos(x, y, 22)} className={outside ? 'hb-follow' : ''}>
+            <span
+              className="hb-next-paver"
+              style={{
+                ...pos(50, 50, 100),
+                background: tire ? '#ff8b59' : '#48e2dd',
+                rotate: Math.atan2(points[road.length + 1][1] - y, points[road.length + 1][0] - x) + 'rad',
+              }}
+            >
               <ChevronRight />
             </span>
-            <Hand later={!!road.length} />
+            {!outside && <Hand later={!!road.length} />}
           </span>
         )}
       </button>
-      {ready && (
+      {still && (
+        <span className="hb-finish-team hb-card" style={pos(50, 69, 92, 16)}>
+          {race.team.map((c, i) => (
+            <span key={i} style={{ width: '13cqmin' }}>
+              <Car i={c} />
+            </span>
+          ))}
+          <Art name="chequered-flag" size="14cqmin" />
+        </span>
+      )}
+      {ready && !still && (
         <span className="hb-card" style={pos(50, 69, 88, 15)}>
           {seq(race.digit).map((i) => (
             <span
@@ -233,6 +354,9 @@ export function CometCars({ round, win }: GameProps) {
       <Dock>
         {final ? (
           <>
+            <Tile name="Reverse race" act={() => turn(!reverse)} selected={reverse} disabled={busy}>
+              <ArrowLeftRight />
+            </Tile>
             {saved.map((r, i) => (
               <Tile
                 key={i}
@@ -267,6 +391,9 @@ export function CometCars({ round, win }: GameProps) {
             <Tile name="Lift road" act={() => pave(road.slice(0, -1))} disabled={!road.length}>
               <Undo2 />
             </Tile>
+            <Tile name="Lay a section" act={step} hint={outside}>
+              <ChevronRight />
+            </Tile>
           </>
         ) : (
           <>
@@ -283,7 +410,9 @@ export function CometCars({ round, win }: GameProps) {
                 name={'Car ' + (i + 1)}
                 act={() => add([...team, n + i])}
                 disabled={team.length === digit || busy}
-                hint={!i}
+                invite={team.length > 0 && team.length < digit}
+                later={team.length > 0}
+                hint={i === team.length % 3}
               >
                 <Car i={n + i} />
               </Tile>

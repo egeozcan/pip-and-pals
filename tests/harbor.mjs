@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser.mjs'
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5187/'
 const width = Number(process.env.WIDTH || 320)
 const height = Number(process.env.HEIGHT || 480)
 const rounds = Number(process.env.ROUNDS || 1)
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const page = await browser.newPage({
   viewport: { width, height },
   hasTouch: true,
@@ -87,12 +87,20 @@ async function cog() {
       await key(peg)
     }
     const toy = await find('Balance ', i)
-    assert.ok(await button(toy).isDisabled())
-    await tap('Swap gears')
+    const arrows = board.locator('.hb-gear-arrow svg')
+    const before = await arrows.evaluateAll((els) => els.map((el) => el.outerHTML))
+    await key('Turn key')
+    const after = await arrows.evaluateAll((els) => els.map((el) => el.outerHTML))
+    assert.ok(after.length > 1)
+    assert.notDeepEqual(before, after)
+    assert.ok(await button(toy).isEnabled())
+    assert.equal(await board.locator('.hb-prop-target').count(), 1)
     if (i) await tap('Swap gears')
     await check('prop' + i)
     await tap(toy)
   }
+  assert.ok(await button('Take a bow').isEnabled())
+  await tap(await find('Change toy for '))
   await key('Reverse act')
   await check('show')
   await tap('Take a bow')
@@ -104,11 +112,29 @@ async function bag() {
     await check('half' + i)
     await key('Scan row 2')
     const right = await hint()
+    if (i) {
+      assert.equal(await board.locator('.hb-compare-toy').count(), 2)
+      const delay = await button(right)
+        .locator('.hb-hand')
+        .evaluate((el) => getComputedStyle(el).animationDelay)
+      assert.match(delay, /8\.5s/)
+    }
+    assert.equal(await board.locator('.hb-not-a-match').count(), 0)
     const wrong = (await choices()).find((s) => s.startsWith('Case ') && s !== right)
+    await tap('Scan row 1')
+    await tap(await find(right.split(',')[0]))
+    assert.ok(await button(await find('Return to ')).isDisabled())
+    assert.equal(await board.locator('.hb-found-toy').count(), 1)
+    await key('Scan row 1')
+    assert.equal(await board.locator('.hb-found-toy').count(), 2)
     await tap(wrong)
     const send = await find('Return to ')
+    assert.match(send, /looking for .* and /)
+    assert.equal(await hint(), right)
+    assert.equal(await board.locator('.hb-not-a-match').count(), 1)
     await tap(send)
     assert.equal(await hint(), right)
+    assert.equal(await button(right).locator('.hb-later').count(), 0)
     await check('both' + i)
     await tap(right)
     await tap(send)
@@ -117,6 +143,7 @@ async function bag() {
   await check('train')
   await key(await find('Carriage '))
   await tap('Depart')
+  assert.equal(await board.locator('.hb-depart .hb-train-wheel').count(), 6)
 }
 async function post() {
   const pad = button('Ink block')
@@ -124,24 +151,39 @@ async function post() {
   await tap('Peel print')
   assert.ok(await button('Press card').isDisabled())
   for (let i = 1; i <= 3; i++) {
-    await tap('Stamp ' + i)
+    if (i === 2) await key('Turn stamp')
+    if (i > 1) await tap('Resize stamp')
+    await tap(await find('Stamp ', i - 1))
     await pad.press('ArrowRight')
     await pad.press('Enter')
   }
   await check('block')
   await tap('Press card')
   await tap('Edit block')
+  await tap('Peel print')
+  await pad.tap({ position: { x: 1, y: 1 } })
   await pad.tap({ position: { x: 1, y: 1 } })
   await tap('Press card')
   await check('post')
-  await key('Send 2')
+  await key(await find('Send to ', 1))
   await tap('Turn postcard')
   await check('reply')
+  assert.ok(await board.locator('.hb-reply-print').count())
+  assert.ok(
+    await button('Turn postcard')
+      .locator('.hb-post')
+      .first()
+      .locator('.hb-print')
+      .last()
+      .evaluate((el) => el.classList.contains('hb-reply-print')),
+  )
   await key('Turn postcard')
   assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Turn postcard')
   await tap('Keep both')
 }
 async function buns() {
+  await tap('Shape ear 2')
+  assert.equal(await board.locator('.hb-ear-guide').count(), 1)
   await tap('Paw 2')
   await tap('Paw 2')
   await key('Paw 1')
@@ -150,31 +192,60 @@ async function buns() {
   await tap('Undo filling')
   await button('Add filling').press('ArrowUp')
   await key('Add filling')
-  await tap('Filling 2')
+  await tap(await find('Filling ', 1))
   await button('Add filling').tap({ position: { x: 25, y: 5 } })
   await tap('Reshape')
   await tap('Paw 1')
   await tap('Paw 1')
   await tap('Fill bun')
+  if (round % 2 === 0) {
+    await tap(await find('Filling ', 2))
+    for (let i = 0; i < 8; i++) {
+      await button('Add filling').press('ArrowRight')
+      await key('Add filling')
+    }
+  }
   await check('fill')
   await tap('Fold bun')
-  for (const n of [1, 2]) {
-    await tap('Fold ' + n)
-    await check('fold' + n)
+  for (const shape of ['spiral', 'petals']) {
+    await tap('Fold ' + shape)
+    const positions = await board
+      .locator('.hb-filling')
+      .evaluateAll((els) => els.map((el) => parseFloat(el.parentElement.style.left)))
+    assert.ok(positions[1] < positions[0])
+    await check(shape)
   }
   await tap('Start oven')
   for (let i = 0; i < 4; i++) await key('Turn oven knob')
   await check('bake')
   await tap('Take out')
   await tap('Peek inside bun')
+  assert.equal(await board.locator('.hb-bun-slice').count(), round % 2 === 0 ? 10 : 2)
+  const firstBite = await board.locator('.hb-bun-center').getAttribute('src')
   await tap('Peek inside bun')
+  await tap('Peek inside bun')
+  assert.notEqual(await board.locator('.hb-bun-center').getAttribute('src'), firstBite)
+  await check('hidden')
   await tap('Serve')
 }
 async function duck() {
+  const before = await board.locator('.hb-extra').count()
+  assert.equal(await board.locator('.hb-missing').count(), 0)
+  await tap('Show me a duck')
+  assert.equal(await board.locator('.hb-slide-cue').count(), 1)
+  assert.equal((await choices()).filter((s) => s.startsWith('Slide duck ')).length, 3 + (round % 3))
   await tap('Slide duck 2')
   await idle()
+  assert.equal(await board.locator('.hb-extra').count(), before - 1)
   await tap('Slide duck 1')
   await idle()
+  if (before === 1) {
+    assert.equal(await board.locator('.hb-missing').count(), 1)
+    assert.equal(await board.locator('.hb-extra').count(), 0)
+    await tap('Show me a duck')
+    assert.equal(await board.locator('.hb-lift-cue').count(), 1)
+    await check('lift')
+  }
   await key('Lift duck 2')
   await idle()
   for (let i = 0; i < 14 && !(await find('Lead duck ')); i++) {
@@ -185,42 +256,66 @@ async function duck() {
   }
   await tap('Lead duck 2')
   await key('Lead duck 1')
+  assert.equal(await board.locator('.hb-parade-hat').count(), 3 + (round % 3))
   await check('parade')
   await tap('Splash parade')
 }
 async function clock() {
   for (let i = 0; i < 3; i++) {
     const target = await find('Hatch ')
+    if (i > 0) assert.equal(await board.locator('.hb-hand.hb-later').count(), 1)
     await tap(target)
+    assert.equal(await board.locator('.hb-hand.hb-later').count(), 0)
+    if (i === 0) {
+      for (let j = 0; j < 5; j++) await key('Turn clock')
+      assert.ok(await button('Wind').isDisabled())
+      assert.ok(await button('Turn clock').isDisabled())
+    }
+    assert.equal(await board.locator('.hb-family').count(), i)
     for (let j = 0; j < 7 && (await hint()) !== target; j++) await tap(await hint())
     await check('hour' + i)
     await key(target)
+    assert.equal(await board.locator('.hb-invite').count(), 2)
     await tap('Feathers ' + ((i % 2) + 1))
     await check('chicks' + i)
     await tap('Tuck in')
   }
-  for (const i of [1, 2, 3]) await tap('Door ' + i)
+  const doors = (await choices()).filter((n) => n.startsWith('Door '))
+  for (const door of doors) await tap(door)
+  assert.match(await board.getByRole('status').textContent(), /3 families out/)
   await check('all')
-  await tap('Door 1')
+  await tap(doors[0])
   assert.ok(await button('Ring bell').isEnabled())
-  await tap('Door 2')
+  await tap(doors[1])
   assert.ok(await button('Ring bell').isDisabled())
-  await tap('Door 1')
+  await tap(doors[0])
   await key('Ring bell')
+  assert.equal(await board.locator('.hb-chirp').count(), 2)
+  assert.ok(await board.locator('.hb-chick-call').count())
+  assert.equal(await board.locator('.hb-hop').count(), 0)
+  await shot('bell')
 }
 async function cars() {
   for (let i = 0; i < 2; i++) {
-    await tap('Build road')
+    await button('Build road').tap({ position: { x: 1, y: 1 } })
+    assert.ok(await button('Lift road').isDisabled())
+    assert.match(await board.getByRole('status').textContent(), /Follow the arrow/)
+    await tap('Lay a section')
     await key('Lift road')
-    if (round % 3 === 0 && !i) {
+    if (round === 0) {
       const area = await button('Build road').boundingBox()
       const move = (x, y) =>
         page.mouse.move(area.x + (area.width * x) / 100, area.y + (area.height * y) / 100, { steps: 5 })
-      await move(31, 29)
+      if (i) await move(23, 34)
+      else await move(31, 29)
       await page.mouse.down()
-      await move(51, 11)
-      await move(51, 30)
+      if (i) await move(32, 17)
+      else await move(51, 11)
+      assert.match(await board.getByRole('status').textContent(), /1 of \d+ sections paved/)
+      if (i) await move(50, 11)
+      else await move(51, 35)
       await page.mouse.up()
+      assert.match(await board.getByRole('status').textContent(), /2 of \d+ sections paved/)
       await key('Lift road')
       assert.ok(await button('Lift road').isEnabled(), 'Drag lays multiple paving stones')
     }
@@ -228,25 +323,54 @@ async function cars() {
     await tap('Tires 2')
     for (let j = 0; j < 15 && (await button('Build road').isEnabled()); j++) await key('Build road')
     await tap('Car 2')
+    if (await button('Race').isDisabled()) {
+      assert.equal(await board.locator('.hb-invite').count(), 3)
+      assert.equal(await board.locator('.hb-invite .hb-hand.hb-later').count(), 1)
+      assert.equal(await hint(), 'Car 2')
+    }
     await tap('Undo car')
     for (let j = 0; j < 6 && (await button('Race').isDisabled()); j++) await tap('Car ' + ((j % 3) + 1))
     await check('team' + i)
     await tap('Race')
+    if (!process.env.HARBOR_MOTION) {
+      assert.equal(await board.locator('.hb-finish-team').count(), 1)
+      assert.match(await board.getByRole('status').textContent(), /Team at the finish/)
+    }
     if (i === 0) await button('Tires 2').waitFor()
     else await button('Replay road 1').waitFor()
   }
   await check('arcade')
+  await key('Reverse race')
+  assert.equal(await button('Reverse race').getAttribute('aria-pressed'), 'true')
   await tap('Replay road 2')
   await tap('Replay road 1')
+  await idle()
+  await button('Raise trophy').waitFor()
+  await board.locator('.hb-parked').first().waitFor({ state: 'attached' })
+  assert.equal(await board.locator('.hb-parked').count(), round < 3 ? round + 1 : [2, 3, 5][round % 3])
   await tap('Raise trophy')
 }
 async function fountain() {
+  const gauge = await board.locator('.hb-gauge').boundingBox()
+  const wheel = await button('Aim at wheel 3').boundingBox()
+  assert.ok(wheel.x + wheel.width < gauge.x)
+  await tap('Aim at wheel 2')
+  assert.equal(await button('Aim at wheel 2').locator('.hb-aim-ring').count(), 1)
   await tap('Pump')
+  if (round % 3 === 1) {
+    assert.equal(await board.locator('.hb-absorbed').count(), 1)
+    assert.equal(await board.locator('.hb-pump-pulse').count(), 2)
+  }
   await tap('Drain')
   await tap('Change ball')
+  assert.match(await board.getByRole('status').textContent(), /Wheel 2 .*ball. Lift/)
   for (let i = 0; i < 18 && !(await find('Star ')); i++) {
     await check('wheel' + i)
     await tap(await hint())
+    if (await board.locator('.hb-gauge[aria-disabled=true]').count()) {
+      assert.ok(await board.locator('.hb-spray').count())
+      await idle()
+    }
   }
   await tap('Star 3')
   await tap('Star 3')
@@ -261,37 +385,64 @@ async function cuttle() {
     await tap(await hint())
     const right = await hint()
     assert.match(right, /Skin/)
-    await tap('Skin ' + ((Number(right.at(-1)) % 3) + 1))
+    if (i > 0) assert.equal(await board.locator('.hb-hand.hb-later').count(), 1)
+    await tap((await choices()).find((s) => s.startsWith('Skin ') && s !== right))
     await tap('Hide')
     await check('miss' + i)
+    assert.equal(await board.locator('.hb-compare').count(), 1)
     assert.equal(await hint(), right)
     await tap(right)
-    if ((await hint()) === 'Turn skin') await key('Turn skin')
+    if ((await hint()) === 'Turn skin') {
+      await key('Turn skin')
+      assert.equal(await button(right).count(), 0)
+    }
     await tap('Hide')
+    assert.match(await board.getByRole('status').textContent(), /Hidden in/)
     await check('hidden' + i)
     await tap('Pop out')
   }
-  await tap('Lead friend 1')
-  await tap('Lead friend 2')
+  await tap(await find('Lead friend 1'))
+  await tap(await find('Lead friend 2'))
+  assert.match(
+    await board.getByRole('status').textContent(),
+    /Friend 2 leads, body with .*fins with .*Original fins/,
+  )
+  await key('Trade fins')
+  assert.match(
+    await board.getByRole('status').textContent(),
+    /Friend 2 leads, body with .*fins with .*Fins traded/,
+  )
+  assert.equal(await board.locator('.hb-mixed-fin').count(), 1)
   await check('school')
   await key('Ink heart')
 }
 async function forge() {
   for (let i = 0; i < 2; i++) {
-    await tap('Mineral ' + (i + 1))
+    await tap(await find('Mineral ', i))
+    assert.equal(await board.locator('.hb-invite').count(), 2)
+    assert.equal(await board.locator('.hb-hand.hb-later').count(), 1)
+    await tap('Snow')
+    assert.equal(await board.locator('.hb-rain').count(), 2)
+    await key('Undo forge step')
+    assert.equal(await board.locator('.hb-rain').count(), 0)
     await key('Rain')
     while (await find('Snow')) await tap('Snow')
     await check('cool' + i)
+    assert.match(await board.getByRole('status').textContent(), /Tap the stone twice/)
     await tap('Chip stone')
     await key('Chip stone')
     await check('open' + i)
     await tap('Keep crystals')
   }
-  await tap('Crown 1')
+  await tap(await find('Crown 1'))
   await tap('Switch light')
-  await tap('Crown 2')
+  await tap(await find('Crown 2'))
+  assert.match(await board.getByRole('status').textContent(), /Moonlight. Center .*crystals/)
   await check('crown')
   await key('Fly')
+  assert.equal(await board.locator('.hb-takeoff [aria-pressed=true]').count(), 1)
+  await page.waitForTimeout(330)
+  await shot('fly')
 }
 const games = {
   'cog-circus': cog,
@@ -317,6 +468,8 @@ try {
       await check('start')
       await solve()
       await button('Next round').waitFor()
+      if (id === 'crystal-forge')
+        assert.equal(await board.locator('.hb-takeoff > svg[viewBox="0 0 80 70"]').count(), 2)
       await shot('won')
       console.log('Passed ' + id + ' at ' + width + '×' + height + ', round ' + (round + 1))
       if (round + 1 < rounds) await tap('Next round')

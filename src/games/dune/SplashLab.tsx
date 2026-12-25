@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, RotateCcw, Waves } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, RotateCcw, Waves } from 'lucide-react'
 import type { GameProps } from '../../kit'
 import { Art } from '../../kit'
 import { at, Burst, Hand, Stage, useMotion } from './shared'
@@ -27,7 +27,7 @@ function Fountain() {
 }
 
 export function SplashLab({ round, win }: GameProps) {
-  const tests = sets[round % sets.length]
+  const [tests, reorder] = useState(sets[round % sets.length])
   const [index, setIndex] = useState(0)
   const [guess, setGuess] = useState<boolean>()
   const [falling, setFalling] = useState(false)
@@ -36,6 +36,7 @@ export function SplashLab({ round, win }: GameProps) {
   const item = tests[index]
   const tested = guess !== undefined
   const floats = item % 2 === 0
+  const Result = guess === floats ? Check : floats ? ArrowUpRight : ArrowDownRight
   function test(prediction: boolean) {
     if (falling || tested) return
     setGuess(prediction)
@@ -48,11 +49,16 @@ export function SplashLab({ round, win }: GameProps) {
     setIndex(index+1)
   }
   return <Stage id="splash-lab">
-    <div className="du-pos du-notes" style={at(20,11)} role="img" aria-label="Test results">
-      {tests.map((n,i) => <span key={n}>{(i < index || (i === index && tested && !falling)) ?
+    <span className="du-observation" role="status">{tested && !falling ?
+      items[item].replaceAll('-',' ') + (floats ? ' floats.' : ' sinks.') : ''}</span>
+    {!show && <div className="du-pos du-notes" style={at(30,11)} role="group" aria-label="Test results">
+      {tests.map((n,i) => <button key={n} disabled={tested || i < index} aria-label={'Try ' + items[n]}
+        aria-pressed={i === index && !tested}
+        onClick={() => reorder(tests.map((v,j) => j === index ? n : j === i ? item : v))}>
+        {(i < index || (i === index && tested && !falling)) ?
         <Sample picture={items[n]} floats={n % 2 === 0} /> :
-        <Art name={items[n]} style={{ opacity: .4, filter: 'grayscale(1)' }} />}</span>)}
-    </div>
+        <Art name={items[n]} />}</button>)}
+    </div>}
     <div className="du-tank"><span className="du-waterline" />
       <Art name="duck" size="21%" style={{ position: 'absolute', left: 0, top: '11%' }} className="du-bob" />
       <Art name="rock" size="21%" style={{ position: 'absolute', right: 0, bottom: '5%' }} />
@@ -69,9 +75,11 @@ export function SplashLab({ round, win }: GameProps) {
       {tested && <span className="du-pos du-prediction" style={at(30, guess ? 33 : 56, 17)} role="img" aria-label={guess ? 'Guessed float' : 'Guessed sink'}>
         <Art name={items[item]} />
       </span>}
-      <span key={index} className={'du-pos du-lab-item' + (tested ? floats ? ' du-floats' : ' du-sinks' : '')}
+      {tested && !falling && <Result className="du-pos du-result du-pop" strokeWidth={4}
+        style={at(44, guess === floats ? (floats ? 33 : 56) : 45, 10)} />}
+      <span key={item} className={'du-pos du-lab-item' + (tested ? floats ? ' du-floats' : ' du-sinks' : '')}
         role="img" aria-label={items[item] + (!tested ? ' ready' : floats ? ' floats' : ' sinks')}
-        style={at(tested ? 59 : 51, tested ? floats ? 33 : 56 : 12, 21)}>
+        style={at(tested ? 59 : 73, tested ? floats ? 33 : 56 : 12, 21)}>
         <Art name={items[item]} className={tested && floats ? 'du-bob' : 'du-shadow'} />
         {tested && <Burst color="#a6faff" />}
       </span>
@@ -79,7 +87,6 @@ export function SplashLab({ round, win }: GameProps) {
         <button key={i} className="du-btn du-pos du-predict" onClick={() => test(answer)}
           aria-label={answer ? 'Guess float' : 'Guess sink'} style={at(i ? 70 : 30, 83)}>
           <Sample picture={items[item]} floats={answer} />
-          {(index + round) % 2 === i && <Hand left={i === 1} />}
         </button>) : !falling && <>
           <button className="du-btn du-pos" aria-label="Test again" onClick={() => setGuess(undefined)} style={at(33,83)}><RotateCcw /></button>
           <button className="du-btn du-pos du-next-test" aria-label={index < 2 ? 'Next object' : 'Start fountain'} onClick={advance} style={at(65,83)}>

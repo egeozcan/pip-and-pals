@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync, readdirSync } from 'node:fs'
 import { icons } from '@iconify-json/fluent-emoji'
+import { stageHints } from './src/stageHints.ts'
 
 // Serve just the requested illustrations in development. Ship a small subset
 // of the collection as separate, cacheable images in a static build.
@@ -24,7 +25,7 @@ function illustrations(): Plugin {
       })
     },
     generateBundle() {
-      const names = new Set<string>()
+      const names = new Set(Object.values(stageHints).flatMap(([, action, result]) => [action, result]))
       for (const dir of readdirSync('src/games', { withFileTypes: true })) {
         if (!dir.isDirectory()) continue
         const art = JSON.parse(readFileSync(`src/games/${dir.name}/art.json`, 'utf8'))

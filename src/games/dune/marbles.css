@@ -15,6 +15,10 @@
 .du-mask { width: 94%; position: absolute; left: 3%; top: 39% }
 .du-cup-front { position: absolute; inset: 45% -2% -2%; border-radius: 15% 15% 42% 42%; border-top: 1cqmin solid #ffdb8d; background: repeating-linear-gradient(90deg, #f16b4b 0 3cqmin, #fc8e58 3cqmin 6cqmin); display: grid; place-items: center }
 .du-cup-front svg { color: white; width: 8cqmin; height: 8cqmin; stroke-width: 3.7 }
+.du-cup[aria-pressed=true] .du-cup-front svg { animation: du-pop .5s; stroke: #713e29 }
+.du-cup[aria-pressed=false]:enabled .du-cup-front { background: #217dc6 }
+.du-try-cup { animation: du-wake .6s ease-in-out 2; background: #ffe580 }
+@keyframes du-wake { 50% { transform: scale(1.13); box-shadow: 0 0 4cqmin 1cqmin #fff6c1 } }
 .du-sleep-bubble { position: absolute; top: -23%; right: 0; width: 35%; aspect-ratio: 1; background: #cef7ffbb; border-radius: 50%; border: 2px solid white; animation: du-pop .5s both }
 .du-roll { pointer-events: none; width: 10cqmin; height: 10cqmin; animation: du-roll .93s both }
 .du-toss { width: 9cqmin; height: 9cqmin; left: 50%; top: 61%; animation: du-toss 2.4s infinite linear }

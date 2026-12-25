@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUp } from 'lucide-react'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { Hills, range, rotate, Sky, Sparkles, useFinds, useSeed } from './shared'
 
 const formations = [
@@ -26,17 +26,32 @@ function Ticket({ n }: { n: number }) {
 }
 
 const puppyColors = ['none', 'grayscale(1)', 'sepia(.7)', 'hue-rotate(323deg)', 'saturate(.6) brightness(.93)']
+const badges = ['billed-cap','ribbon','glasses','crown','top-hat']
 function Pup({ number, round }: { number: number; round: number }) {
-  return <Art name="dog-face" style={{ filter: puppyColors[(number + round - 1) % puppyColors.length] }} />
+  const index = (number + round - 1) % puppyColors.length
+  return <span className="bl-pup">
+    <Art name="dog-face" style={{ filter: puppyColors[index] }} />
+    <Art name={badges[index]} className={'bl-pup-badge' + (index === 2 ? ' bl-pup-glasses' : '')} />
+  </span>
 }
 
 export function PuppyBus({ win, round }: GameProps) {
   const count = 3 + Math.min(round, 2)
-  const seed = useSeed()
+  const queue = useRef<HTMLDivElement>(null)
   const [seated, setSeated] = useState(0)
   const [misses, setMisses] = useState<number[]>([])
   const seats = range(count).map(i => i + 1)
-  const riders = rotate(seats, (seed % (count - 1)) + 1)
+  const [riders] = useState(() => {
+    const order = [...seats]
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    return order
+  })
+  useLayoutEffect(() => {
+    if (seated) queue.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true })
+  }, [seated])
   const active = seated + 1
   const full = seated === count
   function board(n: number) {
@@ -52,13 +67,14 @@ export function PuppyBus({ win, round }: GameProps) {
       <Art name={['evergreen-tree', 'deciduous-tree', 'palm-tree'][round % 3]} className="bl-road-tree" size="min(23cqw,180px)"/>
       {!full &&
         <div className="bl-call-ticket bl-row" role="img" aria-label={'Seat ' + active} key={active}>
-          <Pup number={active} round={round}/><Ticket n={active}/><ArrowDown size={30} strokeWidth={4} className="bl-bob"/>
+          <Pup number={active} round={round}/><Ticket n={active}/>
         </div>}
       {full && <><div className="bl-road"/><Art name="school" className="bl-school bl-pop" size="min(39cqw, 206px)"/></>}
       <div className={'bl-bus bl-row' + (full ? ' bl-drive' : '')}>
         {seats.map(n => (
           <span className={'bl-window bl-row' + (n === active ? ' bl-now' : '')} key={n}>
-            {n <= seated ? <span className="bl-pop"><Pup number={n} round={round}/></span> :
+            {n <= seated ? <><span className="bl-pop"><Pup number={n} round={round}/></span>
+              <b className="bl-seat-number">{n}</b></> :
               <>
                 {n === active && <Art name="dog-face" className="bl-shadow-pup"/>}
                 <span className={misses.at(-1) === n ? 'bl-wiggle' : ''} key={misses.length}>{n}</span>
@@ -68,7 +84,8 @@ export function PuppyBus({ win, round }: GameProps) {
         <i className="bl-wheel"/><i className="bl-wheel"/>
         {full && <Art name="two-hearts" className="bl-bus-hearts bl-pop" size="70%"/>}
       </div>
-      <div className="bl-passengers bl-row">
+      <span className="game-reader" role="status">{full ? "All aboard!" : "Find ticket " + active}</span>
+      <div ref={queue} className="bl-passengers bl-row">
         {riders.map(n => (
           <button key={n} aria-label={'Puppy with ticket ' + n} onClick={() => board(n)}
             disabled={n <= seated} className={n === active && (misses.length || seated === 0) ? 'bl-hint' : ''}>
@@ -102,7 +119,9 @@ function Whale({ total }: { total: number }) {
 
 export function WhaleWishes({ win, round }: GameProps) {
   const seed = useSeed()
-  const { found, total, step, miss, hint, choose } = useFinds(win)
+  const { found, total, step, miss, hint, choose } = useFinds()
+  const [shower, spray] = useState(0)
+  useStageHint(total === 3 ? 'spray-stars' : undefined)
   const wanted = rotate([2, 4, 3, 5, 1], round)[step]
   const amounts = rotate([wanted, wanted % 5 + 1, (wanted + 3) % 5 + 1], seed + step)
   return (
@@ -112,13 +131,27 @@ export function WhaleWishes({ win, round }: GameProps) {
         {bands.map((color, i) => <path key={i} d={`M${18 + i * 26} 245a${232 - i * 26} ${232 - i * 26} 0 0 1 ${464 - i * 52} 0`}
           fill="none" stroke={total > i ? color : '#ffffff45'} strokeWidth="26" />)}
       </svg>
-      <div className={'bl-whale-bubbles bl-row' + (total === 3 ? ' bl-show-rainbow' : '')}>
+      {total === 3 ? <div className="bl-whale-bubbles bl-row bl-wishes">
+        {rotate([2,4,3,5,1],round).slice(0,3).map((n, i) =>
+          <button autoFocus={i === 0} key={'spray-' + n} aria-label={'Spray ' + n + ' stars'}
+            onClick={() => { spray(n); win() }}>
+            <span className="bl-bubble" style={{background: bands[i]}}><Dots stars n={n}/></span>
+            {i === 0 && !shower && <Art name="backhand-index-pointing-up" className="bl-finger" />}
+          </button>)}
+      </div> : <div className="bl-whale-bubbles bl-row">
         {amounts.map((n, i) =>
           <button key={i} className={n === wanted ? found ? 'bl-burst' : hint ? 'bl-hint' : '' : ''}
             aria-label={`Bubble with ${n} stars`} aria-disabled={found} onClick={() => choose(i, n === wanted)}>
             <span className="bl-bubble" style={{ rotate: round % 2 === 1 ? '12deg' : undefined }}><Dots stars n={n}/></span>
           </button>)}
-      </div>
+      </div>}
+      {shower > 0 && <div className="bl-star-spray">
+        {range(shower).map(i => {
+          const angle = (i - (shower-1) / 2) * .66
+          return <Art key={i} name="glowing-star" className="bl-pop"
+            style={{ left: 50 + Math.sin(angle)*41 + '%', top: 84-Math.cos(angle)*68+'%', animationDelay: i*85+'ms' }}/>
+        })}
+      </div>}
       {total < 3 && <div className="bl-wish bl-row">
         <div className="bl-thought" role="img" aria-label={`Whale wants ${wanted} stars`}>
           <Dots stars n={wanted}/>
@@ -126,7 +159,7 @@ export function WhaleWishes({ win, round }: GameProps) {
         {!found && miss !== undefined && <div className="bl-compare bl-wiggle" key={miss}><Dots stars n={amounts[miss]}/></div>}
       </div>}
       <div className="bl-tide"/>
-      <div className={'bl-whale-wrap' + (found ? ' bl-pop' : ' bl-bob')}>
+      <div className={'bl-whale-wrap' + (found ? ' bl-pop' : ' bl-float')}>
         <Whale total={total}/>{found && <Sparkles/>}
       </div>
       {total === 3 && <div className="bl-double-spray bl-row"><Art name="sweat-droplets"/><Art name="sweat-droplets"/></div>}
@@ -138,11 +171,19 @@ const animals = ['giraffe', 'lion', 'panda', 'koala', 'monkey-face', 'zebra', 'f
 const heights = [[1, 3, 5], [2, 4, 3], [3, 1, 2]]
 export function TallTails({ win, round }: GameProps) {
   const seed = useSeed()
-  const { found, step, total, miss, hint, choose } = useFinds(win)
-  const towers = heights.map((row, i) => i === 0 ? row : rotate(row, seed + i))
+  const { found, step, total, miss, hint, choose } = useFinds()
+  const [lift, build] = useState([0,0,0])
+  useStageHint(total === 3 ? 'taller-towers' : undefined)
+  const towers = heights.map((row, i) => i === 0 && round === 0 ? row : rotate(row, seed + i + round))
   const cast = rotate(animals, round + seed)
-  const current = towers[step]
+  const finalists = towers.map((row,i) => cast[i*3+row.indexOf(Math.max(...row))])
+  const current = total === 3 ? towers.map((row,i) => Math.max(...row) + lift[i]) : towers[step]
   const tallest = Math.max(...current)
+  function raise(i: number) {
+    if (current[i] >= tallest) return
+    build(lift.map((n,j) => i===j ? n+1 : n))
+    if (current.reduce((sum,n) => sum + tallest - n, 0) === 1) win()
+  }
   return (
     <div className="bl-board bl-heights">
       <Sky /><Hills/>
@@ -156,21 +197,27 @@ export function TallTails({ win, round }: GameProps) {
             </>}
           </span>
         ))}
-        {total === 3 && <><Art name="party-popper" size="62%" className="bl-pop"/><Art name="party-popper" size="62%" className="bl-pop"/></>}
+        {total === 3 && current.every(n => n===tallest) && <><Art name="party-popper" size="62%" className="bl-pop"/><Art name="party-popper" size="62%" className="bl-pop"/></>}
       </div>
       <div className="bl-towers bl-row">
+        {total === 3 && <i className="bl-line" style={{bottom:'100%'}}/>}
         {miss !== undefined && !found && <i className="bl-line" style={{ bottom: current[miss] * 20 + '%' }}/>}
         {current.map((n, i) => {
-          const animal = cast[step * 3 + i]
+          const animal = total === 3 ? finalists[i] : cast[step * 3 + i]
           return (
-            <button key={i} aria-label={`${animal} on ${n} blocks`} aria-disabled={found}
-              onClick={() => choose(i, n === tallest)} style={{ height: n * 20 + '%' }}>
+            <button key={i} aria-label={total === 3 ? 'Lift ' + animal + ', ' + n + ' of ' + tallest + ' blocks' : `${animal} on ${n} blocks`} aria-disabled={found && total < 3}
+              disabled={total===3 && n===tallest}
+              onClick={() => total === 3 ? raise(i) : choose(i, n === tallest)}
+              style={{ height: 'calc(' + n * 20 + '% + var(--label-space))' }}>
               {range(n).map(j => (
                 <span key={j} className="bl-block">
                   {j === 0 && <Art name={animal} className={n === tallest && (hint || found) ? 'bl-hint' : ''} />}
                 </span>))}
               <b>{n}</b>
-              {i === 2 && step === 0 && <ArrowUp className="bl-up" strokeWidth={3} size={40}/>}
+              {n === tallest && !found && step === 0 && (round === 0 || miss !== undefined) && <ArrowUp className="bl-up" strokeWidth={3} size={40}/>}
+              {total === 3 && n < tallest && <ArrowUp className="bl-up bl-bob" strokeWidth={3} size={32}/>}
+              {total === 3 && i === current.indexOf(Math.min(...current)) && n < tallest &&
+                <Art name="backhand-index-pointing-up" className="bl-finger"/>}
               {found && n === tallest && <Sparkles/>}
             </button>
           )

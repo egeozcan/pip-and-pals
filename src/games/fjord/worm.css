@@ -1,5 +1,9 @@
 .fj-stage .fj-soil { height:76%; border-radius:2cqmin; overflow:visible }
-.fj-plant-badge { width:13cqmin; height:13cqmin; border-radius:50%; background:#fff8ce; outline:.75cqmin solid #bc7931 }
+.fj-stage .fj-bloom { top:10%; transition:top .45s ease-out }
+.fj-stage .fj-plant-badge { border-radius:50% }
+.fj-plant-badge .fj-tick { padding:.3cqmin }
+.fj-stage .fj-plant-badge .fj-dry { background:#86502b }
+.fj-stage .fj-plant-badge:disabled { filter:none; opacity:1 }
 .fj-worm { pointer-events:none; transition:left .24s,top .24s }
 .fj-worm:has(.fj-sparkles)::before {
   content:""; position:absolute; inset:50% 24% -32%; border-radius:50%; background:linear-gradient(#3eb5ff,#7efffc00);

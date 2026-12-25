@@ -16,5 +16,14 @@
 .fj-ticket span { display:flex; align-items:center; justify-content:center; gap:1cqmin; width:100% }
 .fj-ticket span svg { width:8cqmin; height:8cqmin }
 .fj-ticket b { font:800 9cqmin/1 var(--display) }
+.fj-clue-count { display:grid; grid-template-columns:repeat(2, 10px); gap:3px; justify-content:center }
+.fj-clue-count i { width:10px; height:10px; border-radius:50%; background:#1b9edb; border:1px solid #264791 }
+.fj-ticket-pulse { animation:fj-ticket-pulse .75s 1.15s ease-in-out }
+@keyframes fj-ticket-pulse { 50% { background:#ffdf60; box-shadow:0 0 0 1cqmin white, 0 0 4cqmin #fc9525 } }
+.fj-stage .fj-ticket { border-radius:2cqmin; box-shadow:0 .8cqmin #98473075 }
+.fj-step-bead.fj-counted { border-color:#994517; background:#ffdf62; box-shadow:0 0 .4cqmin white }
+.fj-wheel .fj-counted { display:grid; place-items:center; width:8cqmin; height:8cqmin; font:800 6cqmin/1 var(--display) }
+.fj-from-ticket { animation:fj-ticket-trail .66s ease-in-out both; z-index:2 }
+@keyframes fj-ticket-trail { from { transform:translate(var(--from-x),var(--from-y)) } }
 .fj-wheel-spin { animation:fj-rotate 10s infinite linear }
 .fj-wheel-upright { animation:fj-rotate 10s infinite linear reverse }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { type GameProps } from '../../kit'
-import { HintHand, Sticker, range, shuffle } from './common'
+import { Done, useStageHint, type GameProps } from '../../kit'
+import { HintHand, Sticker, Undo, range, shuffle } from './common'
 
 function Firefly() {
   return <svg viewBox="0 0 64 62" className="ac-firefly" aria-hidden="true">
@@ -33,6 +33,13 @@ export function FireflyCount({ round, win }: GameProps) {
   const [miss, setMiss] = useState({ group: 0, tries: 0 })
   const filled = groups.reduce((sum, n) => sum + n, 0)
   const left = count - filled
+  const [flight, release] = useState<number>()
+  useStageHint(!left ? 'firefly-flight' : undefined)
+  const flights = [
+    [[18,30],[50,68],[82,30],[30,51],[70,51]],
+    [[19,63],[50,27],[81,63],[34,42],[66,42]],
+    [[18,38],[51,50],[82,62],[34,44],[66,56]],
+  ]
 
   function invite(n: number) {
     if (n > left) {
@@ -41,7 +48,6 @@ export function FireflyCount({ round, win }: GameProps) {
     }
     setGroups([...groups, n])
     setMiss({ group: 0, tries: 0 })
-    if (n === left) win()
   }
   return <div className="ac-stage ac-fireflies">
     <Sticker x={9} y={11} width="min(13cqw, 75px)" name="crescent-moon" />
@@ -51,21 +57,34 @@ export function FireflyCount({ round, win }: GameProps) {
     <div className="ac-stars">
       {groups.map((size, i) => <Constellation key={i} size={size} />)}
     </div>
-    <div className="ac-jar" style={{ boxShadow: '0 0 ' + (15 + filled * 9) + 'px #fff87588' }}>
+    {flight !== undefined ? <div key={flight} className="ac-flight">
+      {flights[flight].slice(0, count).map(([x,y], i) => <span key={i}
+        style={{left:x+'%', top:y+'%',animationDelay:i*85+'ms'}}><Firefly/></span>)}
+    </div> : <div className="ac-jar" style={{ boxShadow: '0 0 ' + (15 + filled * 9) + 'px #fff87588' }}>
       <span className="ac-lid">{count}</span>
       <div className="ac-sockets" role="status" aria-label={filled + ' of ' + count}>
         {range(count).map(i => i < filled ? <span key={i} className="ac-lit"><Firefly /></span> :
           <span key={i + '-' + miss.tries} className={miss.tries ? 'ac-empty ac-shimmer' : 'ac-empty'} />)}
       </div>
       {!left && range(count).map(i => <div key={i} className="ac-wisp" style={{ left: 10 + i * 18 + '%', animationDelay: i * 80 + 'ms' }} />)}
-    </div>
-    <div className="ac-action-row ac-pads">
+    </div>}
+    {!left ? <div className="ac-action-row ac-visitors">
+      <Undo disabled={false} onClick={() => { release(undefined); setGroups(groups.slice(0,-1)) }} />
+      {flights.map((points, i) => <button key={'flight-' + i} autoFocus={i === 0} className="ac-tile" aria-label={'Fly in a ' + ['V', 'high arch', 'sloping line'][i]}
+        aria-pressed={flight === i} onClick={() => release(i)}>
+        <svg viewBox="0 0 100 100" width="100%" aria-hidden>
+          {points.slice(0,count).map(([x,y]) => <circle key={x} cx={x} cy={y} r={10} fill="#684195"/>)}
+        </svg>
+        {!i && flight === undefined && <HintHand/>}
+      </button>)}
+      <Done disabled={flight === undefined} onClick={win}/>
+    </div> : <div className="ac-action-row ac-pads">
       {pads.map(n => <button key={n} disabled={!left} onClick={() => invite(n)} aria-label={'Invite ' + n}>
         <span key={miss.tries + '-' + groups.length} className={miss.group === n ? 'ac-wiggle' : 'ac-pop'}>
           {range(n).map(i => <Firefly key={i} />)}
         </span>
         {n === 1 && !!left && <HintHand key={'help-' + groups.length + '-' + miss.tries} delay={miss.tries >= 2 ? 0 : (groups.length ? 6 : .4)} />}
       </button>)}
-    </div>
+    </div>}
   </div>
 }

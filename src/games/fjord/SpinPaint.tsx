@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { ArrowLeft, Check, RotateCcw, RotateCw, Undo2 } from 'lucide-react'
 import { type GameProps } from '../../kit'
 import { at, clamp, colors, Hand, Mark, point, range, Scene, Sparkles, Tick, useAim, type Point } from './shared'
@@ -6,6 +6,9 @@ import './paint.css'
 
 type Pour = { paint: number; points: Point[]; end: number }
 const center = { x: 50, y: 50 }
+const paints = ['pink', 'blue', 'orange', 'purple', 'green', 'berry red']
+const lines = ['solid', 'dots', 'dashes']
+const shapes = ['flower', 'heart', 'star', 'moon']
 function onBand(p: Point) {
   const d = Math.hypot(p.x - 50, p.y - 50)
   const k = clamp(d, 17, 38) / (d || 1)
@@ -31,9 +34,13 @@ export function SpinPaint({ round, win }: GameProps) {
   const [draft, draw] = useState<Pour>()
   const [paint, pick] = useState(0)
   const [direction, reverse] = useState(1)
+  const [copies, repeat] = useState(1)
+  const patternId = useId()
+  const angleOf = (i: number) => i * 360 / copies
   const [testing, test] = useState(false)
   const [top, launch] = useState<number>()
   const active = useRef<Pour | undefined>(undefined)
+  const drawingId = useRef<number | undefined>(undefined)
   const tip = useRef(center)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => clearInterval(timer.current), [])
@@ -51,13 +58,16 @@ export function SpinPaint({ round, win }: GameProps) {
     if (p.points.length < 14) add(p, turn / 3)
     save([...history, p])
     active.current = undefined
+    drawingId.current = undefined
     draw(undefined)
   }
   function pour(e: PointerEvent<HTMLButtonElement>) {
     if (!e.isPrimary || testing || (e.type === 'pointerdown' && e.button !== 0)) return
+    if (drawingId.current !== undefined && drawingId.current !== e.pointerId) return
     const here = point(e)
     tip.current = onBand(here)
     if (e.type === 'pointerdown') {
+      drawingId.current = e.pointerId
       e.currentTarget.setPointerCapture(e.pointerId)
       move({ x: clamp(here.x, 5, 95), y: clamp(here.y, 5, 95) })
       const fresh = { paint, points: [spin(tip.current, -angle)], end: angle }
@@ -74,7 +84,9 @@ export function SpinPaint({ round, win }: GameProps) {
       else draw({ ...active.current })
     }
   }
-  function cancel() {
+  function cancel(e: PointerEvent<HTMLButtonElement>) {
+    if (e.pointerId !== drawingId.current) return
+    drawingId.current = undefined
     clearInterval(timer.current)
     active.current = undefined
     draw(undefined)
@@ -83,18 +95,25 @@ export function SpinPaint({ round, win }: GameProps) {
   const marks = top === undefined ? [] : range(8)
   const example = range(16).map(i => spin({ x: 50, y: 21 }, (-direction * i * turn) / 15))
   const plate = (
-    <svg viewBox="0 0 100 100" aria-hidden className="fj-shade">
+    <svg viewBox="0 0 100 100" aria-hidden className="fj-shade" style={{ animationDirection: direction > 0 ? 'normal' : 'reverse' }}>
       <g className={!draft ? 'fj-painted' : ''} style={{ rotate: (draft?.end ?? angle) + 'deg', transformOrigin: '50% 50%' }}>
         <circle cx="50" cy="50" r="48" stroke="#61355a" strokeWidth="2" fill={['#15a493', '#ef9953', '#8e6dd2'][round % 3]} />
         <circle cx="50" cy="50" r="45" stroke="#ffe997" strokeDasharray="1 5" strokeLinecap="round" strokeWidth="2.5" fill="none" />
         <circle cx="50" cy="50" r="42" stroke="#5b3769" strokeWidth=".8" fill={['#fff9db', '#ffedf8', '#ecfffe'][round % 3]} />
-        {history.map((p, i) => (
-          <Streak key={i} pour={p} round={round} />
+        <g id={patternId}>
+          {history.map((p, i) => (
+            <Streak key={i} pour={p} round={round} />
+          ))}
+          {draft && <Streak pour={draft} round={round} />}
+        </g>
+        {range(copies).slice(1).map(i => (
+          <use key={i} href={'#' + patternId} transform={`rotate(${angleOf(i)} 50 50)`} />
         ))}
-        {draft && <Streak pour={draft} round={round} />}
       </g>
-      {!draft && !history.length && (
+      {!draft && !history.length && range(copies).map(i => (
         <polyline
+          key={i}
+          transform={`rotate(${angleOf(i)} 50 50)`}
           points={example.map(p => p.x + ',' + p.y).join(' ')}
           fill="none"
           stroke={colors[(round * 2 + paint) % 6]}
@@ -102,7 +121,7 @@ export function SpinPaint({ round, win }: GameProps) {
           strokeWidth="3"
           strokeLinecap="round"
         />
-      )}
+      ))}
       <circle cx="50" cy="50" r="7" fill="#fdce58" stroke="#af703d" strokeWidth="2" />
       <circle cx="49" cy="48" r="3" fill="#ffffbf" />
     </svg>
@@ -114,6 +133,17 @@ export function SpinPaint({ round, win }: GameProps) {
           <button className="fj-at fj-tile" style={at(11, 25)} disabled={!!draft} aria-label="Reverse wheel" onClick={() => reverse(-direction)}>
             {direction === 1 ? <RotateCw /> : <RotateCcw />}
           </button>
+          <button className="fj-at fj-tile" style={at(11, 53)} disabled={!!draft}
+            aria-label={'Repeat pattern ' + copies} onClick={() => repeat(copies === 4 ? 1 : copies * 2)}>
+            <svg viewBox="0 0 40 40" aria-hidden>
+              <circle cx="20" cy="20" r="4" fill="#ffb332" />
+              {range(4).map(i => (
+                <path key={i} d="M20 15Q4 6 20 1Q36 6 20 15Z" transform={`rotate(${i * 90} 20 20)`}
+                  stroke={i % (4 / copies) ? '#c29d82' : '#783155'} strokeWidth="1.5"
+                  fill={i % (4 / copies) ? '#fff1cc' : colors[(round * 2 + paint) % 6]} />
+              ))}
+            </svg>
+          </button>
           <button
             className="fj-at fj-plate fj-draw"
             style={at(57, 39)}
@@ -123,6 +153,7 @@ export function SpinPaint({ round, win }: GameProps) {
             onPointerMove={pour}
             onPointerUp={pour}
             onPointerCancel={cancel}
+            onLostPointerCapture={cancel}
             onClick={e => {
               if (!e.detail && !active.current) {
                 tip.current = aim
@@ -149,7 +180,7 @@ export function SpinPaint({ round, win }: GameProps) {
               <button
                 key={i}
                 className="fj-tile"
-                aria-label={'Paint ' + (i + 1)}
+                aria-label={`Paint ${i+1} ${paints[(round * 2 + i) % 6]} ${lines[(i + round) % 3]}`}
                 disabled={!!draft}
                 aria-pressed={i === paint}
                 onClick={() => pick(i)}
@@ -170,7 +201,7 @@ export function SpinPaint({ round, win }: GameProps) {
             ))}
             <button className="fj-tile fj-go" aria-label="Test spinner" disabled={!history.length || !!draft} onClick={() => test(true)}>
               <Check />
-              {history.length > 0 && <Hand left later />}
+              {history.length > 0 && <span className={'fj-full' + (history.length < 3 ? ' fj-requested' : '')}><Hand left later /></span>}
             </button>
           </div>
         </>
@@ -199,7 +230,7 @@ export function SpinPaint({ round, win }: GameProps) {
                 <button
                   key={i}
                   className="fj-tile"
-                  aria-label={'Launch top ' + (1 + i)}
+                  aria-label={`Launch top ${i+1} ${shapes[i + round % 3]}`}
                   onClick={() => {
                     launch(i + (round % 3))
                     win()

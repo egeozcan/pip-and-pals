@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Waves } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { ArrowDown, ArrowUp, Waves } from 'lucide-react'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { at, Hand, Pal, range, Smile, Spray, Stage, Sticker, Tick, Undo } from './shared'
-type Plot={ tower:number; crown?:number }
+type Plot={ tower:number; crown?:number; height?:number }
 type Castle=(Plot|null)[]
 const tops = [
   ['spiral-shell','triangular-flag','star'],
@@ -19,7 +19,7 @@ const paint=['#f24f5e','#226da7','#149b79']
 function Tower({ shape, r, mold=false, full=false }: { shape:number; r:number; mold?:boolean; full?:boolean }) {
   const rim=mold?paint[shape]:['#c76e35','#ac542e','#c9773e'][r]
   const sand=mold?['#ff8b7b','#4ec9f4','#66dca1'][shape]:['#ffd175','#ffa967','#ffe09a'][r]
-  return <svg viewBox="0 0 100 130" className="em-fill em-shadow" aria-hidden>
+  return <svg viewBox="0 0 100 130" preserveAspectRatio={mold?'xMidYMid':'none'} className="em-fill em-shadow" aria-hidden>
     <g fill={sand} stroke={rim} strokeWidth="4" strokeLinejoin="round">
       <path d="M22 44H78L93 121Q50 132 7 121Z"/>
       <path d={roofs[shape]}/>
@@ -63,6 +63,7 @@ export function SandPalace({ round, win }: GameProps) {
   const r=round%3
   const [history, record]=useState<Castle[]>([[null,null,null]])
   const [mode, decorate]=useState(false)
+  useStageHint(mode?'sand-decorate':undefined)
   const [pick, choose]=useState(-1)
   const [miss,hint]=useState(0)
   const [done, finish]=useState(false)
@@ -72,8 +73,14 @@ export function SandPalace({ round, win }: GameProps) {
   const ready=castle.some(p=>p?.crown!==undefined)
   const target=mode ? Math.max(0,bare) : Math.max(0,empty)
   function apply(i:number) {
-    if(pick===-1) return hint(miss+1)
     const next=castle.slice()
+    if(pick===-1) {
+      const tower=castle[i]
+      if(!tower) return hint(miss+1)
+      next[i]={...tower,height:((tower.height??0)+1)%3}
+      record([...history,next]);hint(0)
+      return
+    }
     next[i]=mode ? {...castle[i]!,crown:pick} : { ...castle[i],tower:pick }
     record([...history,next])
     choose(-1)
@@ -86,17 +93,23 @@ export function SandPalace({ round, win }: GameProps) {
     {castle.map((plot,i)=>{
       const x=19+31*i
       const y=[[47,47,47],[49,39,49],[52,46,40]][r][i]
+      const height=plot?.height??0
       const ghost=!mode && pick>=0
-      return <button key={i} className="em-at em-plot" style={at(x,y,29,44)} aria-label={'Plot '+(i+1)+(plot?' tower '+(plot.tower+1):' empty')} onClick={()=>apply(i)}>
+      const raised={height:(100+12*height)+'%',top:(-12*height)+'%'}
+      const topper=mode && pick>=0 ? pick : plot?.crown
+      return <button key={i} className="em-at em-plot" style={at(x,y,29,44)}
+        aria-label={'Plot '+(i+1)+(plot?' tower '+(plot.tower+1):' empty')+(plot?.crown!==undefined?' with '+tops[r][plot.crown]:'')}
+        aria-description={plot && pick<0?'Height '+(height+1)+' of 3, tap to resize':undefined} onClick={()=>apply(i)}>
         <span className="em-sandbase"/>
-        {plot && <span className="em-fill em-drop" key={plot.tower+'-'+history.length}>
-          <Tower r={r} shape={plot.tower}/>
-          <span className={'em-at '+(done?'em-bob':'')} style={at(50,68,12)}><Pal n={friends[r][i]}/></span>
-          {plot.crown!==undefined && <Sticker name={tops[r][plot.crown]} size={14} x={50} y={5} className="em-sway"/>}
-          <Spray color="#ffc266"/>
+        {(plot || ghost) && <span className="em-fill em-drop" key={[plot?.tower,plot?.crown,height].join('-')} style={raised}>
+          <span className={'em-fill'+(ghost?' em-ghost':'')}><Tower r={r} shape={ghost?pick:plot!.tower}/></span>
+          {plot && <span className={'em-at '+(done?'em-bob':'')} style={at(50,68,12)}><Pal n={friends[r][i]}/></span>}
+          {topper!==undefined && <Sticker name={tops[r][topper]} size={14} x={50} y={5} className={mode&&pick>=0?'em-ghost':'em-sway'}/>}
+          {!done && pick<0 && <span className="em-at em-height" style={at(87,87,7)}>
+            {height===2?<ArrowDown/>:<ArrowUp/>}
+          </span>}
+          {plot && <Spray color="#ffc266"/>}
         </span>}
-        {ghost && <span className="em-fill em-ghost"><Tower shape={pick} r={r}/></span>}
-        {mode && pick>=0 && <Sticker name={tops[r][pick]} x={50} y={2} size={14} className="em-ghost"/>}
         {!plot && !ghost && <div className="em-dune"/>}
         {i===target && pick>=0 && <Hand left={i===2}/>}
       </button>
@@ -105,7 +118,7 @@ export function SandPalace({ round, win }: GameProps) {
       <Sticker name={tops[r][plot?.crown??1]} x={50} y={13} size={14}/>
       <svg className="em-fill" viewBox="0 0 90 60" aria-hidden><path d="M4 28H86L69 52H24Z" fill={paint[i]} stroke="white" strokeWidth="4"/><path d="M34 40H58" stroke="#fff4b1" strokeDasharray="1 11" strokeLinecap="round" strokeWidth="6"/></svg>
     </div>) : <>
-      {pick>=0 && <span className="em-at em-pop" style={at(50,13,16,19)}>
+      {pick>=0 && <span className="em-at em-pop em-builder" style={at(65.5,9,13,15)}>
         {mode ? <Art name={tops[r][pick]}/> : <span className="em-fill em-tip"><Tower shape={pick} r={r} mold full/></span>}
       </span>}
       <Undo label="Undo castle" x={10} back={history.length>1 ? ()=>{
@@ -118,8 +131,8 @@ export function SandPalace({ round, win }: GameProps) {
         {pick===i && <Tick/>}
         {pick<0 && i===target && (!ready||miss>0) && <Hand wait={!miss && history.length>1 && !mode}/>}
       </button>)}
-      {mode && <button className="em-at em-btn" aria-label="Build towers" style={at(11,14)} onClick={()=>{decorate(false);choose(-1)}}>
-        <span className="em-at" style={at(50,49,12,15)}><Tower shape={1} r={r} mold/></span>
+      {empty===-1 && <button className="em-at em-btn" aria-label={mode?'Build towers':'Decorate towers'} style={at(11,14)} onClick={()=>{decorate(!mode);choose(-1)}}>
+        {mode?<span className="em-at" style={at(50,49,12,15)}><Tower shape={1} r={r} mold/></span>:<Art name={tops[r][0]}/>}
       </button>}
       <button className="em-at em-btn em-go" aria-label="Bring wave" style={at(90,88)} disabled={!ready} onClick={()=>{finish(true);choose(-1);win()}}>
         <Waves/>{ready && <Hand left wait/>}

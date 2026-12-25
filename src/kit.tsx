@@ -1,8 +1,28 @@
 import { asset } from './assets'
+import { stageHints, type StageExample } from './stageHints'
+import { createContext, useContext, useLayoutEffect } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 
-export type GameProps = { round: number; win: () => void }
+export type GameProps = {
+  round: number
+  win: () => void
+  /** While a picture hint is open, a game may render its live example here. */
+  hintTarget?: HTMLSpanElement | null
+}
+export const StageHintContext = createContext<(example?: StageExample) => void>(() => {})
+
+/** Replace the opening instruction while a new part of a game is active. */
+export function useStageHint(id?: keyof typeof stageHints, action?: string, result?: string) {
+  const setHint = useContext(StageHintContext)
+  useLayoutEffect(() => {
+    if (!id) return
+    const [hint, first, last, kind] = stageHints[id]
+    setHint([hint, action ?? first, result ?? last, kind])
+    return () => setHint(undefined)
+  }, [id, action, result, setHint])
+}
+
 export type Category = 'Puzzles' | 'Create' | 'Numbers' | 'Explore'
 
 export type Game = {
@@ -29,10 +49,10 @@ export function Art({ name, size = '100%', className, style, alt = '' }: ArtProp
   )
 }
 
-export function Done({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+export function Done({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children?: React.ReactNode }) {
   return (
     <button className="game-done" aria-label="Done" disabled={disabled} onClick={onClick}>
-      <Check size={34} strokeWidth={4} />
+      <Check size={34} strokeWidth={4} />{children}
     </button>
   )
 }

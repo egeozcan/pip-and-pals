@@ -6,6 +6,7 @@
 .fj-nut-memory .fj-match { background:white; outline:.75cqmin solid #ff9a19 }
 .fj-shell { filter:drop-shadow(.4cqmin 1cqmin .4cqmin #5b33224d); transition:transform .35s }
 .fj-shell.fj-open { transform:translateY(-56%) rotate(9deg) }
+.fj-closed-eye { color:#814320; width:36%; height:36% }
 .fj-nut-shadow { position:absolute; top:70%; width:98%; height:24%; border-radius:50%; background:#4d2a274a }
 .fj-swap { animation:fj-cross 2.15s both }
 .fj-juggle { animation:fj-juggle 1.8s infinite ease-in-out }

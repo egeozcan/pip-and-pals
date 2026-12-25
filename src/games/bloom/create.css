@@ -37,6 +37,7 @@
 .bl-party .bl-tray { background: #ffe4ad; }
 .bl-party .bl-tray button, .bl-tabs button { box-shadow: 0 5px #de96a3; }
 .bl-mirror { position: absolute; left: 57%; translate: -50%; top: 5%; height: 62%; width: min(71%, 370px); border-radius: 46% 46% 15% 15%; background: linear-gradient(120deg, #aae7fc, #e1fbff 45%, #bee6ff 46%); border: 8px solid white; box-shadow: 0 8px #db96a4; }
+.bl-mirror:not(.bl-photo) .bl-model { width: min(84%, 37cqh, 222px); }
 .bl-model { width: min(84%, 222px); position: absolute; left: 50%; top: 57%; translate: -50% -50%; }
 .bl-panda { position: relative; display: block; aspect-ratio: 1; width: 100%; filter: var(--lift); }
 .bl-panda > img { display: block; }
@@ -44,7 +45,6 @@
 .bl-acc-0 { width: 57%; top: -25%; left: 21.5%; }
 .bl-acc-1 { width: 73%; top: 19%; left: 13.5%; }
 .bl-acc-2 { width: 37%; bottom: -18%; left: 31.5%; }
-.bl-photo .bl-model { scale: .88; }
 .bl-tabs { position: absolute; display: flex; flex-direction: column; left: 4%; top: 0; height: 72%; justify-content: center; gap: 14px; }
 .bl-tabs button { width: clamp(48px, 14cqw, 84px); padding: 4px; }
 .bl-tabs button[aria-pressed=true] { outline: 4px solid #9546c3; }
@@ -67,3 +67,25 @@
   .bl-mirror { left: 60%; }
   .bl-tabs { left: 3%; }
 }
+
+.bl-orbit-trail { display: flex; flex-direction: column; position: absolute; left: 6%; top: 27%; gap: 8px; z-index: 1; }
+.bl-orbit-trail span { width: min(14cqw,64px); aspect-ratio: 1; border: 3px dashed #fff; background: #312962; border-radius: 50%; }
+.bl-tray button .bl-visited { position: absolute; width: 38%; right: 0; bottom: 0; background: teal; color: white; border-radius: 50%; }
+.bl-guest { width: 36%; aspect-ratio: 1; border-radius: 50%; }
+.bl-guest-hat { position: absolute; top: -30%; left: 25%; }
+.bl-pose-button[aria-pressed=true] { outline: 4px solid #9546c3; }
+.bl-party .bl-camera { color: white; background: #128c81; padding: 5%; }
+.bl-camera:disabled { opacity: .46; }
+.bl-camera > svg { height: 100%; }
+
+.bl-acc-1.bl-goggles { top: 6%; width: 68%; left: 16%; }
+.bl-welcome { position: absolute; top: 39%; right: 9%; }
+.bl-glint { position: absolute; left: 3%; bottom: 4%; }
+.bl-photo .bl-model { scale: .69; left: 42%; top: 51%; }
+.bl-photo .bl-party-prop { inset: 3% 3% auto auto; width: 24% !important; height: 24% !important; }
+.bl-photo .bl-guest { bottom: 1%; right: 1%; width: 30%; min-width: 46px; }
+
+.bl-guest .bl-swap { position: absolute; z-index: 1; right: 0; bottom: 0; width: clamp(24px, 5cqw, 36px); height: auto; padding: 4px; background: white; border-radius: 100%; color: #5e3a9c; }
+.bl-party[data-captured=true] .bl-movement { animation-play-state: paused; }
+.bl-party[data-captured=true] .bl-mirror::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: white; pointer-events: none; animation: bl-shutter .36s both; }
+@keyframes bl-shutter { from { opacity: .84 } to { opacity: 0 } }

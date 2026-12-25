@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser.mjs'
 
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5187/'
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
 const errors = []

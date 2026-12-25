@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Star } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
-import { Stage, Hint, range } from './common'
+import { Art, useStageHint, type GameProps } from '../../kit'
+import { Stage, Announce, Hint, range } from './common'
 import './bowling.css'
 
 const clusters = [[[1,2], [3,1]], [[1,2,1], [1,3,1]], [[2,1,2], [3,2,1]]]
@@ -35,6 +35,9 @@ export function StarBowling({ round, win }: GameProps) {
   const [scores, award] = useState<number[]>([])
   const [aim, roll] = useState(-1)
   const [misses, hint] = useState(0)
+  const [counted, mark] = useState<number[]>([])
+  const [settled, settle] = useState(false)
+  const [showAnswer, reveal] = useState(false)
   const frame = Math.min(1, scores.length)
   const sets = clusters[level][frame]
   const count = sets.reduce((a, b) => a + b)
@@ -43,14 +46,34 @@ export function StarBowling({ round, win }: GameProps) {
   const possible = [...new Set([...sets, ...range(count - 1).map(i => i + 1)])]
   const options = range(sets.length).map(i => count - possible[(i + level + frame) % sets.length])
   const done = scores.length === 2
+  useStageHint(aim >= 0 && !done ? 'standing-pins' : undefined)
+  useEffect(() => {
+    if (aim === -1) return
+    // Leave room for both the roll and the impact. Also guard against accidental double taps.
+    const timer = window.setTimeout(() => settle(true),
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : 780)
+    return () => window.clearTimeout(timer)
+  }, [aim])
+  // A motion preference should never shorten a child's time to count.
+  useEffect(() => {
+    if (!settled) return
+    const timer = window.setTimeout(() => reveal(true), misses ? 400 : 4000)
+    return () => window.clearTimeout(timer)
+  }, [settled, counted, misses])
+  const center = (i: number) => (sets.slice(0,i).reduce((a,b) => a+b, 0) + sets[i] / 2) / count
   function match(n: number) {
+    if (!settled) return
+    reveal(false)
     if (n !== left) return hint(misses + 1)
     award([...scores, aim])
+    mark([])
+    settle(false)
     hint(0)
     if (frame) win()
     else roll(-1)
   }
   return <Stage id="star-bowling">
+    <Announce>{settled && counted.length + (counted.length === 1 ? ' pin counted.' : ' pins counted.')}</Announce>
     <div className="ce-alley">
       <div className="ce-lane"/>
       <div className="ce-scores">
@@ -58,21 +81,35 @@ export function StarBowling({ round, win }: GameProps) {
           <Star fill={scores[i] === undefined ? 'none' : '#ffda54'} className={scores[i] === undefined ? '' : 'ce-enter'}/>
         </span>)}
       </div>
-      <div className="ce-pins" key={frame}>
+      <div className={'ce-pins' + (settled || done ? ' ce-settled' : '')} key={frame}>
         {sets.map((n, lane) => <div key={lane} className="ce-cluster" style={{ flex: n }}>
           {range(n).map(i => <span key={i} className={'ce-pin' + (aim === lane ? ' ce-down' : '')}>
-            <span key={misses} className={misses && aim !== lane ? 'ce-hop' : ''}
-              style={{ animationDelay: .15 * (sets.slice(0, lane).reduce((a,b) => a+b, 0) + i) + 's' }}>
+            <span key={aim === lane ? 0 : misses} className={misses && aim !== lane ? 'ce-hop' : ''}
+              style={misses && aim !== lane ? { animationDelay: .15 * (sets.slice(0, lane).reduce((a,b) => a+b, 0) + i) + 's' } : undefined}>
               <Pin/>
             </span>
             {aim === lane && <Art name="glowing-star" className="ce-hit-star"/>}
+            {settled && aim !== lane && !done && <button className="ce-pin-counter"
+              aria-label={'Count pin in ' + ['left', sets.length === 2 ? 'right' : 'middle', 'right'][lane] + ' group' +
+                (n > 1 ? ', ' + (i === 0 ? 'left' : i === n - 1 ? 'right' : 'middle') : '') +
+                (counted.includes(lane * 3 + i) ? ', counted as ' + (counted.indexOf(lane * 3 + i) + 1) : '')}
+              aria-pressed={counted.includes(lane * 3 + i)}
+              onClick={() => {
+                const id = lane * 3 + i
+                reveal(false)
+                hint(0)
+                mark(counted.includes(id) ? counted.filter(p => p !== id) : [...counted,id])
+              }}>
+              {counted.includes(lane * 3 + i) ? <span className="ce-enter">{counted.indexOf(lane * 3 + i) + 1}</span> : <i/>}
+              {!showAnswer && !misses && !counted.length && i === 0 && lane === Number(aim === 0) && <Hint delay={.15}/>}
+            </button>}
           </span>)}
         </div>)}
       </div>
       {aim < 0 && <svg className="ce-aim-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {sets.map((size, i) => {
+        {sets.map((_, i) => {
           const start = 100 * (i + .5) / sets.length
-          const end = 100 * (sets.slice(0,i).reduce((a,b) => a+b, 0) + size / 2) / count
+          const end = 100 * center(i)
           return <g key={i} stroke={colors[i]} strokeWidth="4" fill="none">
             <path vectorEffect="non-scaling-stroke" strokeDasharray="8 7" d={'M' + start + ' 98L' + end + ' 4'}/>
             <path vectorEffect="non-scaling-stroke" d={'M' + (end - 3) + ' 14L' + end + ' 1L' + (end + 3) + ' 14'}/>
@@ -80,17 +117,20 @@ export function StarBowling({ round, win }: GameProps) {
         })}
       </svg>}
       {aim >= 0 && !done && <>
-        <span className="ce-rolling" style={{ left: (50 + 100 * aim) / sets.length + '%' }}><Ball level={level} index={aim}/></span>
+        <span className="ce-rolling" style={{ left: 3 + 94 * (aim + .5) / sets.length + '%', '--land': 6 + 88 * center(aim) + '%' } as CSSProperties}>
+          <Ball level={level} index={aim}/>
+        </span>
         {misses > 0 && <div className="ce-ghost-pins">{range(left).map(i => <Pin key={i}/>)}</div>}
       </>}
       {!done ? <div className="ce-rack">
         {aim === -1 ? sets.map((_, i) => <button key={'roll' + i} className="ce-ball"
           aria-label={'Roll ball ' + (i + 1)} onClick={() => roll(i)}>
           <Ball level={level} index={i}/>{i === frame && <Hint delay={.5}/>}
-        </button>) : options.map(n => <button key={'guess' + n} className="ce-tile ce-answer"
+        </button>) : settled && options.map(n => <button key={'guess' + n} className="ce-tile ce-answer"
           aria-label={n + ' standing'} onClick={() => match(n)}>
           {range(n).map(i => <Pin key={i}/>)}
-          {left === n && <Hint key={misses} delay={misses ? .4 : 4}/>}
+          <span className="ce-number">{n}</span>
+          {left === n && showAnswer && <Hint/>}
         </button>)}
       </div> : <div className="ce-trophy ce-enter">
         <Art name="trophy" size="73%"/>

@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { ArrowLeftRight, RotateCcw } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeftRight, Eye, EyeClosed, RotateCcw } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
-import { at, Hand, range, Scene, Sparkles, useAction } from './shared'
+import { at, Hand, range, reduced, Scene, Sparkles, useAction } from './shared'
 import './walnut.css'
 
 const snacks = ['strawberry', 'peanuts', 'pear', 'carrot', 'cherries', 'chestnut', 'red-apple', 'grapes', 'mushroom']
@@ -52,7 +52,8 @@ function Shell({ food, up }: { food: string; up: boolean }) {
         <ellipse cx="50" cy="51" rx="23" ry="25" fill="#fff1bc" stroke="#7f412a" strokeWidth="2.8" />
         <path d="M8 72Q55 85 92 72" fill="none" stroke="#ffbd64" strokeWidth="4" strokeLinecap="round" />
       </svg>
-      <Art name={food} size="40%" className="fj-at" style={at(50, 50)} />
+      {food ? <Art name={food} size="40%" className="fj-at" style={at(50, 50)} /> :
+        <span className="fj-at fj-closed-eye" style={at(50, 50)}><EyeClosed /></span>}
     </span>
   )
 }
@@ -61,6 +62,11 @@ export function WalnutWiggle({ round, win }: GameProps) {
   const [gifts, give] = useState<string[]>([])
   const [stage, set] = useState<'look' | 'guess' | 'gift'>('look')
   const [opened, open] = useState<number[]>([])
+  const [hidden, hide] = useState(false)
+  const leftmost = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (stage === 'guess') leftmost.current?.focus({ preventScroll: true })
+  }, [stage])
   const { busy, run } = useAction()
   const n = gifts.length,
     count = n || round % 3 ? 3 : 2
@@ -71,11 +77,18 @@ export function WalnutWiggle({ round, win }: GameProps) {
   const first = (home + 1 + ((round + n) % (count - 1))) % count
   const second = n === 2 || (count === 3 && round % 3 > 0 && n >= 1)
   const last = second ? 3 - home - first : first
+  const middleAt = (i: number) => i === home ? first : i === first ? home : i
+  const finalAt = (i: number) => middleAt(i) === first ? last : middleAt(i) === last ? first : middleAt(i)
+  const order = range(count)
+  if (stage === 'guess') order.sort((a,b) => finalAt(a) - finalAt(b))
   const x = (i: number) => 50 + (i - (count - 1) / 2) * (count === 2 ? 43 : 32)
   function shuffle() {
+    if (busy) return
     set('look')
     open([])
-    run(second ? 2190 : 1290, () => set('guess'))
+    // With no movement to follow, offer the shuffled layout as a still
+    // picture before covering the clues. Watch again repeats the same view.
+    run(second ? 2190 : 1290, () => set('guess'), hidden ? 2200 : 35)
   }
   function lift(i: number) {
     if (stage !== 'guess' || busy) return
@@ -111,10 +124,13 @@ export function WalnutWiggle({ round, win }: GameProps) {
               </span>
             ))}
           </div>
-          {foods.map((food, i) => {
-            const middle = i === home ? first : i === first ? home : i
-            const destination = middle === first ? last : middle === last ? first : middle
-            const up = i === home ? !busy && (stage !== 'guess' || !!opened.length) : opened.includes(i)
+          {order.map(i => {
+            const food = foods[i]
+            const middle = middleAt(i)
+            const destination = finalAt(i)
+            const up = i === home ? !busy && (stage !== 'guess' || (!hidden && !!opened.length)) : opened.includes(i)
+            const preview = busy && reduced()
+            const covered = hidden && !preview && (busy || (stage === 'guess' && !up))
             const move = (from: number, to: number) => (from === to ? 0 : from < to ? -11 : 11)
             const motion = {
               '--start': x(i) + '%',
@@ -126,10 +142,11 @@ export function WalnutWiggle({ round, win }: GameProps) {
             return (
               <button
                 key={i}
-                className={'fj-at fj-walnut' + (busy ? ' fj-swap' : '')}
-                style={{ ...motion, ...at(x(stage === 'look' ? i : destination), 53, count === 2 ? 36 : 31) }}
+                ref={destination === 0 ? leftmost : undefined}
+                className={'fj-at fj-walnut' + (busy && !preview ? ' fj-swap' : '')}
+                style={{ ...motion, ...at(x(stage === 'look' && !preview ? i : destination), 53, count === 2 ? 36 : 31) }}
                 disabled={stage !== 'guess' || busy}
-                aria-label={'Lift ' + food + ' shell'}
+                aria-label={covered ? 'Lift mystery shell ' + (destination + 1) : 'Lift ' + food + ' shell'}
                 onClick={() => lift(i)}
               >
                 <span className="fj-nut-shadow" />
@@ -141,12 +158,21 @@ export function WalnutWiggle({ round, win }: GameProps) {
                   ) : (
                     <Art name="mushroom" size="52%" />
                   ))}
-                <Shell food={food} up={up} />
-                {i === home && stage === 'guess' && !busy && <Hand later={!opened.length} />}
+                <Shell food={covered ? '' : food} up={up} />
+                {!hidden && i === home && stage === 'guess' && !busy &&
+                  <span className={'fj-full' + (!opened.length ? ' fj-requested' : '')}><Hand /></span>}
               </button>
             )
           })}
           <div className="fj-tray">
+            {stage !== 'gift' && (
+              <button className="fj-tile" aria-pressed={hidden} aria-disabled={busy}
+                aria-label={hidden ? 'Show snack clues' : 'Hide snack clues'}
+                onClick={() => { if (!busy) hide(!hidden) }}>
+                {hidden ? <EyeClosed /> : <Eye />}
+                {hidden && opened.length > 0 && <Hand later />}
+              </button>
+            )}
             {stage === 'gift' ? (
               [0, 1].map(i => {
                 const food = choices[(i + n * 2 + round + 2) % choices.length]

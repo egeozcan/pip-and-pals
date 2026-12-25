@@ -1,15 +1,17 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, colors, Hand, pals, range, Scene, Sparkles, Tick, useAction } from './shared'
 import './wheel.css'
 
-export function StarSeats({ round, win }: GameProps) {
+export function StarSeats({ round, win, hintTarget }: GameProps) {
   const size = round % 3 === 0 ? 4 : 5
   const direction = round % 3 === 2 ? -1 : 1
   const [picked, pick] = useState(-1)
   const [turns, turn] = useState(0)
   const [help, nudge] = useState(0)
+  const [count, countStep] = useState(0)
   const [rides, board] = useState<{ seat: number; rider: number }[]>([])
   const { busy, run } = useAction()
   const done = rides.length === 3
@@ -34,6 +36,7 @@ export function StarSeats({ round, win }: GameProps) {
     if (picked < 0 || i !== seatAt(target)) return nudge(help + 1)
     turn(turns + target)
     nudge(0)
+    countStep(0)
     run(780, () => {
       board([...rides, { seat: i, rider: picked }])
       pick(-1)
@@ -44,6 +47,12 @@ export function StarSeats({ round, win }: GameProps) {
   const rotate = turns * stepAngle
   return (
     <Scene id="star-seats">
+      {hintTarget && !done && createPortal(<>
+        <Art name={animals[picked < 0 ? waiting : picked]} size={30} />
+        <Star size={24} fill="#ffcc30" stroke="#c47700" />
+        <Arrow size={23} strokeWidth={3} />
+        <span className="fj-clue-count">{range(target).map(i => <i key={i}/>)}</span>
+      </>, hintTarget)}
       <div className="fj-at fj-wheel" style={at(50, done ? 50 : 38)}>
         <svg viewBox="0 0 100 100" aria-hidden className="fj-full">
           <path d="M22 96H78M37 95L50 49L63 95" stroke="#975340" strokeWidth="7" strokeLinecap="round" fill="none" />
@@ -69,7 +78,7 @@ export function StarSeats({ round, win }: GameProps) {
                   key={i}
                   className="fj-at fj-cabin"
                   style={{ ...coordinate(i), rotate: -rotate + 'deg' }}
-                  aria-label={`Cabin ${i + 1} ${rider ? animals[rider.rider] : 'empty'}`}
+                  aria-label={`Cabin ${i + 1}, ${(i - turns % size + size) % size} stops from the star, ${rider ? animals[rider.rider] : 'empty'}`}
                   aria-disabled={busy}
                   onClick={() => sit(i)}
                 >
@@ -77,7 +86,7 @@ export function StarSeats({ round, win }: GameProps) {
                     <span className="fj-full fj-pod" style={{ background: colors[i] }}>
                       <span>{rider && <Art name={animals[rider.rider]} className="fj-pop" />}</span>
                     </span>
-                    {right && picked >= 0 && !busy && <Hand key={help} later={!help && rides.length > 0} left={direction === 1} />}
+                    {right && picked >= 0 && !busy && <Hand key={help} later={!help && count < target} left={direction === 1} />}
                   </span>
                 </button>
               )
@@ -92,9 +101,22 @@ export function StarSeats({ round, win }: GameProps) {
             <span className="fj-at fj-rim-arrow" style={{ ...coordinate(0.46, 36), rotate: -stepAngle * 0.46 + 'deg' }}>
               <Arrow strokeWidth={4} />
             </span>
-            {range(help || !rides.length ? target : 1).map(i => (
-              <span key={i} className="fj-at fj-step-bead" style={coordinate(i + 1, 23.5)} />
-            ))}
+            {range(target).map(i => {
+              const theta = (i + 1) * stepAngle * Math.PI / 180
+              const radius = 73 * .235
+              const from = (i - (target - 1) / 2) * 6.5 - 30
+              return (
+                <span key={i + '-' + picked} className={'fj-at fj-step-bead' + (i < count ? ' fj-counted' : ' fj-from-ticket')}
+                  style={{
+                    ...coordinate(i + 1, 23.5),
+                    '--from-x': from - radius * Math.sin(theta) + 'cqmin',
+                    '--from-y': 'calc(49cqh + ' + (4 - radius * Math.cos(theta)) + 'cqmin)',
+                    animationDelay: i * .24 + 's',
+                  } as CSSProperties}>
+                  {i < count && <b className="fj-pop">{i + 1}</b>}
+                </span>
+              )
+            })}
           </>
         )}
         <div className="fj-at fj-operator" style={at(50, 50)}>
@@ -104,7 +126,9 @@ export function StarSeats({ round, win }: GameProps) {
       </div>
       {!done && (
         <div className="fj-tray">
-          <div className="fj-ticket" role="img" aria-label={`Count ${target} ${direction === 1 ? 'right' : 'left'}`}>
+          <button className={'fj-ticket' + (picked >= 0 && !busy ? ' fj-ticket-pulse' : '')} aria-label={`Count ${target} ${direction === 1 ? 'right' : 'left'}`}
+            aria-description={count + ' of ' + target + ' stops'} aria-disabled={busy}
+            onClick={() => { if (!busy) countStep((count + 1) % (target + 1)) }}>
             <span>
               <Star fill="#ffbb27" />
               <Arrow strokeWidth={4} />
@@ -112,10 +136,10 @@ export function StarSeats({ round, win }: GameProps) {
             </span>
             <span>
               {range(target).map(i => (
-                <i key={i} className="fj-step-bead" />
+                <i key={i} className={'fj-step-bead' + (i < count ? ' fj-counted' : '')} />
               ))}
             </span>
-          </div>
+          </button>
           {animals.map((name, i) => (
             <button
               key={i}

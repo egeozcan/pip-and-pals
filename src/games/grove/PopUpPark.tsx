@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BookOpenCheck, Pencil, Tickets } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
-import { At, B, Finish, Piece, Spark, Stage, Svg, Undo, ink, palette, seq, useSteps } from './shared'
+import { Art, type GameProps, useStageHint } from '../../kit'
+import { At, B, Finish, Piece, Spark, Stage, Svg, Undo, ink, palette, seq } from './shared'
 
 const toys = [
   ['slide', 'swing', 'spring'],
@@ -89,25 +89,41 @@ function Ride({ type, i, tall = false }: { type: string; i: number; tall?: boole
 }
 export function PopUpPark({ round, win }: GameProps) {
   const r = round % 3
-  const { value, add, undo } = useSteps<(Fold | null)[]>([null, null, null])
+  const [value, set] = useState<(Fold | null)[]>([null, null, null])
+  const [history, record] = useState<{ slot: number; old: Fold | null; ticket: number }[]>([])
   const [tab, pick] = useState(0)
   const [play, open] = useState(false)
+  useStageHint(play ? 'park-visitors' : undefined, friends[r][0])
   const [who, select] = useState(0)
   const [passengers, seat] = useState([-1, -1, -1])
   const [serial, turn] = useState([0, 0, 0])
   const ready = value.every((v) => v !== null)
-  const finish = passengers.filter((v) => v !== -1).length >= 2
-  const target = play ? passengers.indexOf(-1) : value.indexOf(null)
-  const page = (i: number, person: number) => seat(passengers.map((v, j) => (j === i ? person : v)))
+  const finish = passengers.includes(0) && passengers.includes(1)
+  const favorite = (person: number) => (person + r + Math.floor(round / 3)) % 3
+  const built = (ride: number) => value.some((v) => v?.ride === ride)
+  const offer = !ready && built(tab) ? [favorite(0), favorite(1), 0, 1, 2].find((i) => !built(i)) : undefined
+  const wished = value.findIndex((v, i) => passengers[i] === -1 && v?.ride === favorite(who))
+  const target = play ? (wished >= 0 ? wished : passengers.indexOf(-1)) : value.indexOf(null)
+  const switchRider = play && !finish && passengers.includes(who)
+  const page = (i: number, person: number) =>
+    seat(passengers.map((v, j) => (j === i ? person : v === person ? -1 : v)))
+  function undo() {
+    const { slot, old, ticket } = history.at(-1)!
+    set(value.map((ride, j) => (slot === j ? old : ride)))
+    if (value[slot]?.ride !== old?.ride) page(slot, ticket)
+    record(history.slice(0, -1))
+  }
   function fold(i: number) {
     if (play) {
       page(i, who)
+      if (!passengers.includes(1 - who) || passengers[i] === 1 - who) select(1 - who)
       turn(serial.map((v, j) => (i === j ? v + 1 : v)))
       return
     }
     const old = value[i]
     if (old?.ride !== tab) page(i, -1)
-    add(value.map((item, k) => (k === i ? { ride: tab, mirror: old?.ride === tab && !old.mirror } : item)))
+    record([...history, { slot: i, old, ticket: passengers[i] }])
+    set(value.map((item, k) => (k === i ? { ride: tab, mirror: old?.ride === tab && !old.mirror } : item)))
   }
   return (
     <Stage id="pop-up-park">
@@ -123,13 +139,19 @@ export function PopUpPark({ round, win }: GameProps) {
           <B
             key={i}
             bare
-            label={'Slot ' + (i + 1) + ' ' + (folded ? type + (folded.mirror ? ' left' : ' right') : 'empty')}
+            label={
+              'Slot ' +
+              (i + 1) +
+              ' ' +
+              (folded ? type + (folded.mirror ? ' left' : ' right') : 'empty') +
+              (visitor >= 0 ? ', riding ' + friends[r][visitor] : '')
+            }
             x={20 + i * 30}
             y={37 + steps[r][i]}
             w={29}
             h={45}
             act={() => fold(i)}
-            hand={i === target && !(play && finish)}
+            hand={i === target && (play ? !switchRider && !finish : offer === undefined)}
             later={i > 0}
           >
             <At x={50} y={81} w={96} h={7} c="gr-slot" />
@@ -152,6 +174,9 @@ export function PopUpPark({ round, win }: GameProps) {
               )}
             </At>
             {visitor >= 0 && <Piece name={friends[r][visitor]} x={50} y={106} w={46} h={29} c="gr-ticket" />}
+            {visitor >= 0 && favorite(visitor) === folded?.ride && (
+              <Piece key={serial[i]} name="red-heart" x={79} y={100} w={36} h={24} c="gr-pop gr-favorite" />
+            )}
           </B>
         )
       })}
@@ -163,15 +188,20 @@ export function PopUpPark({ round, win }: GameProps) {
           {friends[r].map((v, i) => (
             <B
               key={v}
-              label={'Visitor ' + v}
+              label={'Visitor ' + v + ', favorite ' + toys[r][favorite(i)]}
               x={38 + i * 24}
               y={87}
               w={21}
               h={20}
               act={() => select(i)}
               on={i === who}
+              hand={switchRider && i !== who}
+              later
             >
               <Art name={v} />
+              <At x={10} y={15} w={63} h={61} c="gr-bubble">
+                <Ride type={toys[r][favorite(i)]} i={r + favorite(i)} tall={r === 2} />
+              </At>
             </B>
           ))}
           {finish && (
@@ -182,7 +212,7 @@ export function PopUpPark({ round, win }: GameProps) {
         </>
       ) : (
         <>
-          <Undo y={87} act={undo} />
+          <Undo y={87} act={history.length ? undo : undefined} />
           {toys[r].map((v, i) => (
             <B
               key={v}
@@ -193,8 +223,23 @@ export function PopUpPark({ round, win }: GameProps) {
               h={21}
               act={() => pick(i)}
               on={tab === i}
+              hand={i === offer}
             >
               <Ride type={v} i={i + r} tall={r === 2} />
+              {friends[r].map(
+                (guest, person) =>
+                  favorite(person) === i && (
+                    <Piece
+                      name={guest}
+                      key={guest}
+                      x={10}
+                      y={7}
+                      w={56}
+                      h={50}
+                      c={i === offer ? 'gr-bubble gr-choice-pulse' : 'gr-bubble'}
+                    />
+                  ),
+              )}
             </B>
           ))}
           <B go x={89} y={87} label="Invite visitors" act={ready ? () => open(true) : undefined} hand={ready}>

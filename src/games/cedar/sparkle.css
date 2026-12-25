@@ -1,7 +1,8 @@
 .ce-sparkle-sky { background: #312262 }
 .ce-sky { position: absolute; inset: 0 0 auto; width: 100%; height: 77%; touch-action: manipulation; background: linear-gradient(transparent 85%, #25194483) }
 .ce-sky:focus-visible { outline-offset: -6px }
-.ce-sky-guide { position: absolute; top: 28%; left: 45%; width: 7%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed #ffe49a }
+.ce-sky-guide { width: min(10cqw, 9cqh); border-radius: 50%; border: 3px dashed #ffe49a; background: radial-gradient(circle,#fff 15%,#ffbe3963 18%,transparent 73%) }
+.ce-secret { position: absolute; left: 103%; bottom: -3%; width: 38%; aspect-ratio: 1; color: #fff3ae; filter: drop-shadow(0 0 10px #ffe387) }
 .ce-spark { width: min(16cqw, 14cqh) }
 .ce-blossom { position: absolute; inset: 0; animation: ce-open 1s both }
 .ce-core { position: absolute; inset: 13%; filter: drop-shadow(0 0 7px currentColor) }

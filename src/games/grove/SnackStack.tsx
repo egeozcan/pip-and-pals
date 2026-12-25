@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowDownUp, ChefHat } from 'lucide-react'
-import type { GameProps } from '../../kit'
-import { At, B, Eyes, Finish, Piece, Spark, Stage, Svg, Undo, flip, ink, midway, seq } from './shared'
+import { ArrowDownUp, ChefHat, ChevronRight } from 'lucide-react'
+import { type GameProps, useStageHint } from '../../kit'
+import { At, B, Eyes, Finish, Piece, Spark, Stage, Svg, Tick, Undo, flip, ink, midway, seq } from './shared'
 
 const orders = [
   ['01', '100'],
@@ -64,6 +64,7 @@ function Plate({
   top,
   bites = 0,
   target,
+  copied,
 }: {
   bands: string[]
   r: number
@@ -71,6 +72,7 @@ function Plate({
   top?: boolean
   bites?: number
   target?: number
+  copied?: number
 }) {
   const steps = bands.join('').length,
     total = steps + ghost.length,
@@ -90,6 +92,16 @@ function Plate({
           c={i >= steps ? 'gr-unfilled' : i >= steps - bitten ? 'gr-bitten' : 'gr-pop'}
         >
           <Fill n={r * 2 + Number(v)} />
+          {copied !== undefined && i < copied && (
+            <At x={10} y={50} w={13} h={82} c="gr-recipe-check">
+              <Tick />
+            </At>
+          )}
+          {copied === i && (
+            <At x={104} y={50} w={19} h={127} c="gr-arrow">
+              <ChevronRight width="100%" height="100%" strokeWidth={4} />
+            </At>
+          )}
         </At>
       ))}
       {bands.map(
@@ -159,13 +171,20 @@ export function SnackStack({ round, win }: GameProps) {
   const [bands, set] = useState<string[]>([])
   const [reverse, turn] = useState(false)
   const [stray, catchFood] = useState('')
+  const [tries, toss] = useState(0)
   const [bites, bite] = useState([0, 0])
   const [trick, perform] = useState('')
-  const order = orders[r][packed.length] || ''
+  useStageHint(packed.length === 2 ? 'snack-bite' : undefined)
+  const recipe = orders[r][packed.length] || ''
+  const order =
+    round < 3
+      ? recipe
+      : Array.from(recipe, (v, i) => String(Number(v) ^ ((Math.floor(round / 3) >> i) & 1))).join('')
   const remaining = order.slice(bands.join('').length)
   const combo = reverse ? '10' : '01'
   const flipNeeded = remaining.startsWith(reverse ? '01' : '10')
   const demoPair = (r > 0 || packed.length > 0) && (flipNeeded || remaining.startsWith(combo))
+  const describe = (ingredients: string) => [...ingredients].map((v) => foods[r][Number(v)]).join(' then ')
   if (packed.length === 2)
     return (
       <Stage id="snack-stack">
@@ -223,7 +242,14 @@ export function SnackStack({ round, win }: GameProps) {
     )
   return (
     <Stage id="snack-stack">
-      <At x={50} y={17} w={32} h={31}>
+      <span className="gr-sr" role="status" aria-atomic="true">
+        {'Recipe from bottom to top. ' +
+          describe(order) +
+          '. ' +
+          (remaining ? 'Next add ' + describe(remaining[0]) + '.' : 'Layers complete. Pick a roll.') +
+          (stray ? ' Try again.' : '')}
+      </span>
+      <At x={50} y={17} w={32} h={31} c={stray ? 'gr-rock' : ''} key={tries}>
         <Chef />
       </At>
       <Undo
@@ -239,38 +265,51 @@ export function SnackStack({ round, win }: GameProps) {
       />
       <Piece x={86} y={12} w={17} name={packed.length ? 'star' : 'blossom'} />
       {stray && (
-        <At x={50} y={7} w={26} h={7} c="gr-rock">
-          <Fill n={r * 2 + Number(stray[0])} />
+        <At x={26} y={21} w={22} h={14} key={'toss' + tries} c="gr-bubble gr-pop">
+          <At x={50} y={50} w={87} h={51}>
+            <Fill n={r * 2 + Number(remaining[0])} />
+          </At>
         </At>
       )}
       <At x={25} y={49} w={44} h={49}>
         <At x={50} y={60 + (5 - order.length) * 4} w={100} h={81 - (5 - order.length) * 8} c="gr-panel" />
-        <Plate bands={[...order]} r={r} />
+        <Plate bands={[...order]} r={r} copied={order.length - remaining.length} />
       </At>
       <At x={74} y={49} w={42} h={49}>
         <Plate bands={bands} target={order.length} ghost={remaining[0] || ''} r={r} />
       </At>
       {remaining ? (
         <>
+          <At x={73} y={87} w={51} h={23} c="gr-pair-tray" />
           {['0', '1', combo].map((s, i) => (
             <B
               x={[12, 35, 62][i]}
               y={87}
               w={i === 2 ? 27 : 20}
               h={20}
-              label={'Add ' + [...s].map((v) => foods[r][Number(v)]).join(' then ')}
+              label={'Add ' + describe(s)}
               key={i}
               act={() => {
                 if (remaining.startsWith(s)) {
                   set([...bands, s])
                   catchFood('')
-                } else catchFood(s)
+                } else {
+                  catchFood(s)
+                  toss(tries + 1)
+                }
               }}
               hand={demoPair ? i === 2 && !flipNeeded : i === Number(remaining[0])}
               later={!stray && bands.length > 0}
             >
               {Array.from(s).map((v, j) => (
-                <At x={50} y={midway(j, s.length, -37)} w={90} h={s.length === 2 ? 36 : 50} key={v}>
+                <At
+                  x={50}
+                  y={midway(j, s.length, -31)}
+                  w={90}
+                  h={31}
+                  key={v}
+                  c={i === 2 ? 'gr-flip-layer' : ''}
+                >
                   <Fill n={r * 2 + Number(v)} />
                 </At>
               ))}
@@ -281,6 +320,7 @@ export function SnackStack({ round, win }: GameProps) {
             x={89}
             y={87}
             label="Turn pair over"
+            c="gr-turn-pair"
             act={() => {
               turn(!reverse)
               catchFood('')
@@ -288,7 +328,16 @@ export function SnackStack({ round, win }: GameProps) {
             hand={demoPair && flipNeeded}
             later={!stray && !!bands.length}
           >
-            <ArrowDownUp />
+            <At x={51} y={50} w={84} h={80}>
+              {[...combo].map((v, j) => (
+                <At key={v} x={36} y={midway(j, 2, -37)} w={62} h={33} c="gr-flip-layer">
+                  <Fill n={r * 2 + Number(v)} />
+                </At>
+              ))}
+              <At x={77} y={50} w={61} h={87}>
+                <ArrowDownUp width="100%" height="100%" strokeWidth={4} />
+              </At>
+            </At>
           </B>
         </>
       ) : (
@@ -305,9 +354,12 @@ export function SnackStack({ round, win }: GameProps) {
               set([])
               turn(false)
             }}
-            hand={!i}
+            hand={i === (round + packed.length) % 2}
+            later
           >
-            <Top pointy={pointy} />
+            <At x={50} y={50} w={80} h={80} c="gr-choice-pulse">
+              <Top pointy={pointy} />
+            </At>
           </B>
         ))
       )}

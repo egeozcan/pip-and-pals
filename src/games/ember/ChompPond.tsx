@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { at, Hand, pct, range, Smile, Spray, Stage, Sticker, Tick } from './shared'
 type Snack = { count:number; total:number; fruit:string }
 const fruitSets=[['strawberry','tangerine','grapes'],['lemon','cherries','pear'],['kiwi-fruit','red-apple','strawberry']]
@@ -53,27 +53,33 @@ export function ChompPond({round,win}:GameProps) {
   const [share,setShare]=useState(shares[r][0])
   const [miss,hint]=useState(0)
   const [moves,move]=useState(0)
+  const [change,transfer]=useState(0)
   const leg=Math.min(cars.length,2)
   const total=portions[r][leg],fruit=fruitSets[r][leg]
   const target=Math.floor(total/2)+1
   const ready=share>=target
+  useStageHint(ready?'chomp-ready':undefined, 'crocodile', fruit)
   const reverse=r===1 || (r===2 && leg===1)
   const done=cars.length===3
   const order=range(total)
   if(reverse) order.reverse()
-  function split(i:number) {
-    if(i===total-1) return hint(miss+1)
-    setShare(i<share ? i : i+1); move(moves+1); hint(0)
+  function give(next:number) {
+    if(next<0 || next>=total) return hint(miss+1)
+    transfer(next-share)
+    setShare(next); move(moves+1); hint(0)
   }
   function chomp() {
     if(!ready) return hint(miss+1)
     record([...cars,{count:share,total,fruit}])
-    move(0);hint(0)
+    move(0);hint(0);transfer(0)
     if(leg===2)win()
     else setShare(shares[r][leg+1])
   }
   const divider=(n:number)=>pct(100*(reverse?total-n:n)/total)
   return <Stage id="chomp-pond">
+    <span role="status" className="em-speech">
+      {done?'Train ready':`Gator has ${share}, turtle has ${total-share}. ${ready?'Ready to chomp!':'Give gator more.'}`}
+    </span>
     <div className={'em-train em-at'+(done?' em-roll':'')} style={at(50,done ? 64 : 14)}>
       {cars.map((s,i)=><Wagon key={i} snack={s}/>)}
       {!done && range(3-cars.length).map(i=><div key={i} className="em-empty-car"/>)}
@@ -89,12 +95,15 @@ export function ChompPond({round,win}:GameProps) {
           {gator ? <button className="em-at em-jaws" style={at(16,y,27,22)} aria-label={'Chomp '+share} onClick={chomp}>{face}
             {ready && <><Tick/><Hand/></>}
           </button>:<span className="em-at" style={at(16,y,25,21)}>{face}</span>}
-          <div className="em-at em-plate" style={at(65,y)} aria-label={(gator?'Gator':'Turtle')+' plate '+n} role="img">
+          <button className="em-at em-plate" style={at(65,y)} onClick={()=>give(share+(gator?1:-1))}
+            aria-label={(gator?'Gator':'Turtle')+' plate '+n} aria-description="Move one fruit to this plate">
             {range(total).map(i=><span key={i} className={i<n && i>=total-n ? 'em-extra':''}>
-              {i<n && <Art name={fruit} className="em-pop"/>}
+              {i<n && <Art name={fruit} className={i>=n-(gator?change:-change) ? (side?'em-share-down':'em-share-up'):'em-pop'}/>}
             </span>)}
             <strong>{n}</strong>
-          </div>
+            {n<(gator?total-1:total) && <Plus/>}
+            {gator && !ready && !miss && <Hand wait={!!moves}/>}
+          </button>
         </div>
       })}
       <div className="em-at em-platter" style={at(50,84)}>
@@ -102,14 +111,14 @@ export function ChompPond({round,win}:GameProps) {
           const guard=i===total-1
           const Arrow=(i<share)===reverse ? ArrowLeft : ArrowRight
           return <button key={i} aria-label={guard?'Turtle keeps one':'Give gator '+(i<share?i:i+1)} className={i<share?'em-gator-side':'em-turtle-side'}
-            onClick={()=>split(i)}>
+            onClick={()=>give(i<share ? i : i+1)}>
             <Art name={fruit} className={guard&&miss?'em-rock':'em-pop'}/>
             {guard?<span className="em-paw"/>:<Arrow/>}
-            {i===target-1 && !ready && <Hand left={reverse} wait={moves>0 && !miss}/>}
+            {i===target-1 && !ready && miss>0 && <Hand left={reverse}/>}
           </button>
         })}
         <span className="em-break" style={{left:divider(share)}}/>
-        {!ready && <span className="em-target" style={{left:divider(target)}}/>}
+        {!ready && miss>0 && <span className="em-target" style={{left:divider(target)}}/>}
         {[false,true].map(end=><span key={String(end)} className="em-at em-sign" style={at(end?90:10,1,12,10)}>{end===reverse?<Gator/>:<Turtle/>}</span>)}
       </div>
     </>}

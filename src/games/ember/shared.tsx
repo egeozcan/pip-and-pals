@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Undo2 } from 'lucide-react'
 import { Art, Backdrop } from '../../kit'
 
@@ -30,6 +30,51 @@ export function Undo({ label, back, x = 11, y = 88 }: { label: string; back?: ()
 }
 export function Spray({ color = '#ffcb28' }: { color?: string }) {
   return <span aria-hidden className="em-spray">{range(12).map(i => <i key={i} style={{ rotate: i * 30 + 'deg', background: i % 2 ? color : 'white' }}/>)}</span>
+}
+// Chromium may treat a fast swipe as a fling and eat the very next tap.
+// React's touchmove handlers are passive, so listen on the draggable itself.
+function keepTouch(button: HTMLElement | null) {
+  if (!button) return
+  const prevent = (event: TouchEvent) => { if (event.cancelable) event.preventDefault() }
+  button.addEventListener('touchmove', prevent, { passive: false })
+  return () => button.removeEventListener('touchmove', prevent)
+}
+
+// Keep native clicks for taps, keyboard and assistive devices. Only a real
+// drag consumes the synthetic click that can follow pointerup.
+export function useDrag() {
+  const start = useRef<{x:number;y:number;id:number}|undefined>(undefined)
+  const moved = useRef(false)
+  return function bind<T extends HTMLElement = HTMLButtonElement>(
+    click: () => void,
+    move: (e: PointerEvent<T>, end: boolean) => void,
+    cancel: () => void,
+  ): React.HTMLAttributes<T> & React.RefAttributes<T> {
+    function drag(e:PointerEvent<T>) {
+      const p=start.current
+      if(!p || p.id!==e.pointerId || !e.currentTarget.hasPointerCapture(p.id)) return
+      const end=e.type==='pointerup'
+      if(moved.current || Math.hypot(e.clientX-p.x,e.clientY-p.y)>7) {
+        moved.current=true
+        move(e,end)
+      }
+      if(end) start.current=undefined
+    }
+    return {
+      ref: keepTouch,
+      onPointerDown(e) {
+        if(!e.isPrimary || e.button!==0) return
+        start.current={x:e.clientX,y:e.clientY,id:e.pointerId}
+        moved.current=false
+        e.currentTarget.setPointerCapture(e.pointerId)
+      },
+      onPointerMove:drag, onPointerUp:drag,
+      onLostPointerCapture(e) {
+        if(e.pointerId===start.current?.id){start.current=undefined;cancel()}
+      },
+      onClick(e) { if(!moved.current || !e.detail) click() },
+    }
+  }
 }
 // Lock just the crane during travel. Its landing is a new, stationary target.
 export function usePending(after: () => void, delay: number) {

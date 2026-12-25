@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Circle, Diamond, Heart, Star, Undo2 } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { at, Burst, Hand, pals, Stage, useMotion } from './shared'
 import './bridge.css'
 
@@ -39,13 +39,22 @@ export function BridgeCrew({ round, win }: GameProps) {
   const prefix = round % 3 > 0 && width < 4 ? 1 : 0
   const used = laid.reduce((a,b) => a+b,0)
   const left = width - used
-  const options = [1, width === 4 ? 2 : 3, width === 3 ? 2 : width]
+  useStageHint(!left ? 'drive-across' : undefined)
+  const options = width === 4 && round > 0 ? [1,2,3] : [1, width === 4 ? 2 : 3, width === 3 ? 2 : width]
   const rack = [0,1,2].map(n => options[(n+round+crossingNo) % 3])
   const step = 80 / (prefix + width - 1 + Math.max(...rack))
   const start = 18 + prefix * step
   const edge = start + step * width
   const guide = Math.max(...rack.filter(n => n <= left))
   const friend = (n: number) => pals[(round * 3 + n + 4) % pals.length]
+  const wagon = useRef<HTMLButtonElement>(null)
+  const firstPlank = useRef<HTMLButtonElement>(null)
+  const ready = left === 0
+  useLayoutEffect(() => {
+    if (crossing) return
+    if (ready) wagon.current?.focus({preventScroll:true})
+    else if (crossingNo > 0 || laid.length) firstPlank.current?.focus({preventScroll:true})
+  }, [ready, crossing, crossingNo])
 
   function build(n: number) {
     if (crossing) return
@@ -53,15 +62,16 @@ export function BridgeCrew({ round, win }: GameProps) {
     setTrial(0)
     const next = [...laid, n]
     setLaid(next)
-    if (n === left) {
-      setCrossing(true)
-      after(910, () => {
-        setBridges([...bridges,next])
-        if (bridges.length === 2) { win(); return }
-        setLaid([])
-        setCrossing(false)
-      })
-    }
+  }
+  function cross() {
+    if (left || crossing) return
+    setCrossing(true)
+    after(910, () => {
+      setBridges([...bridges,laid])
+      if (bridges.length === 2) { win(); return }
+      setLaid([])
+      setCrossing(false)
+    })
   }
   return <Stage id="bridge-crew">
     <span className="du-pos du-worker" style={at(15,13,22)}><Art name="beaver" /><Art name="rescue-workers-helmet" size="52%" /></span>
@@ -70,7 +80,7 @@ export function BridgeCrew({ round, win }: GameProps) {
     <div className="du-abutment" style={{ width: (100-edge) + '%', right: 0 }} />
     {prefix > 0 && <span className="du-laid du-fixed" style={{ left:'18%', width:step + '%' }}><Beam size={1} /></span>}
     <div className="du-span" style={{ left: start + '%', width: step * width + '%' }} role="img" aria-label={'Gap of ' + left}>
-      {Array.from({ length: width },(_,i) => <span key={i}><i /></span>)}
+      {Array.from({ length: width },(_,i) => <span key={i}><i>{i >= used && i-used+1}</i></span>)}
     </div>
     <div className="du-laid" style={{ left: start + '%', width: used * step + '%' }}>
       {laid.map((n,i) => <span key={i} className="du-pop" style={{ flex: n }}><Beam size={n} /></span>)}
@@ -79,17 +89,24 @@ export function BridgeCrew({ round, win }: GameProps) {
     {trial > 0 && <div className="du-laid du-jiggle" key={'trial-' + trial} style={{ left: (start + used*step) + '%', width: trial*step + '%' }}>
       <Beam size={trial} extra={trial-left} />
     </div>}
-    <div key={crossingNo} className="du-pos du-wagon" style={at(crossing ? Math.min(89,edge+4) : 10, 30, 17)}>
-      <Art name={friend(crossingNo)} size="84%" /><span />
-    </div>
+    <button key={crossingNo} className="du-pos du-wagon" style={at(crossing ? Math.min(89,edge+4) : 10, 30, 17)}
+      ref={wagon} aria-label="Drive across" onClick={cross} disabled={!!left || crossing} aria-disabled={crossing}>
+      <Art name={friend(crossingNo)} size="84%" /><span className="du-cart" />
+      {!left && !crossing && <Hand/>}
+    </button>
     {bridges.length === 3 && bridges.map((_,n) => <span key={n} className="du-pos du-splash-friends" style={{ ...at(62+n*9,13,10), animationDelay: n * .15 + 's' }}>
       <Art name={friend(n)} />
     </span>)}
     <div className="du-stock">
-      {rack.map((n,i) => {
-        const beginning = start + (crossing ? 0 : used * step)
+      {!left && <div className="du-build-sum du-pop">
+        {laid.length === 1 && <span className="du-measure"><Beam size={width}/></span>}
+        {laid.map((n,i) => <span key={i}>{i > 0 && '+'}<b style={{background:paint[n-1]}}>{n}</b></span>)}
+        {laid.length > 1 && ' = ' + width}
+      </div>}
+      {!!left && rack.map((n,i) => {
+        const beginning = start + used * step
         const quiet = !trial && (round !== 0 || bridges.length > 0 || laid.length > 0)
-        return <button key={i} aria-label={'Place plank ' + n} onClick={() => build(n)}
+        return <button key={i} ref={i === 0 ? firstPlank : undefined} aria-label={'Place plank ' + n} onClick={() => build(n)}
           className={'du-stock-piece' + (quiet ? ' du-quiet' : '')} aria-disabled={crossing}
           style={{ top: (16+i*33.3) + '%', left: beginning + '%', width: `max(50px, ${step*n}cqw)` }}>
           <span style={{ width: (step * n) + 'cqw', height: '100%' }}><Beam size={n} /></span>

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { ArrowUp } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { Art, useStageHint, type GameProps } from '../../kit'
 import { at, Hand, Pal, pals, range, Smile, Stage, Sticker, Tick, Undo } from './shared'
 type Point={ x:number; y:number }
-type Ribbon={ path:string; end:Point; reel:number }
+type Ribbon={ path:string; end:Point; reel:number; caught:number[] }
 const paper = [
   'M0 -21L23 -4L0 23L-23 -4Z',
   'M0 -8C-25 -37 -32 -8 -15 0C-31 16 -9 23 0 7C9 23 31 16 15 0C32 -8 25 -37 0 -8',
@@ -15,6 +15,18 @@ const palsBySky=[[2,0,1],[4,8,7],[6,3,5]]
 const dash=['','3 3','.2 3.5']
 const pt=(p:Point)=>p.x+' '+p.y
 const clamp=(v:number)=>Math.min(93,Math.max(7,v))
+const charms=['star','blossom','red-heart']
+const trails=[
+  [{x:34,y:62},{x:48,y:81},{x:80,y:75}],
+  [{x:18,y:79},{x:51,y:64},{x:76,y:88}],
+  [{x:75,y:59},{x:45,y:74},{x:18,y:86}],
+]
+// Test the whole stroke so a fast swipe can catch a charm between samples.
+function nearSegment(p:Point,a:Point,b:Point) {
+  const dx=b.x-a.x,dy=b.y-a.y
+  const u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+  return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)<9
+}
 
 function Bow({ ink, n }: { ink:string; n:number }) {
   return <g strokeLinecap="round" strokeLinejoin="round">
@@ -39,19 +51,29 @@ export function KiteClub({ round, win }: GameProps) {
   const [lines, record]=useState<Ribbon[]>([])
   const [ink, select]=useState(0)
   const [flight, fly]=useState(false)
+  useStageHint(flight?'kite-invite':undefined, ['rabbit-face', 'baby-chick', 'fox'][r])
   const [passengers, board]=useState<number[]>([])
   const [draft, draw]=useState<Point[]>([])
   const [cursor, steer]=useState<Point>({x:28,y:77})
   const [miss,hint]=useState(0)
   const knot=lines.at(-1)?.end ?? {x:50,y:48}
   function section(points:Point[]):Ribbon {
+    // A first touch on the kite itself should still leave a visible tail.
+    if(!lines.length && points.every(p=>p.x>=20 && p.x<=80 && p.y<53)) points=[trails[r][0]]
     const end=points.at(-1)!
     const tap=points.length<3
-    const path='M'+pt(knot)+(tap ? Math.hypot(end.x-knot.x,end.y-knot.y)<7
+    const bend={x:knot.x*.33+end.x*.67,y:Math.min(96,Math.max(end.y,knot.y)+9)}
+    const close=Math.hypot(end.x-knot.x,end.y-knot.y)<7
+    const path='M'+pt(knot)+(tap ? close
       ? ' c-18 -14 18 -14 0 0L'+pt(end)
-      : ' Q'+(knot.x*.33+end.x*.67)+' '+Math.min(96,Math.max(end.y,knot.y)+9)+' '+pt(end)
+      : ' Q'+pt(bend)+' '+pt(end)
       : ' L'+points.map(pt).join(' '))
-    return {path,end,reel:ink}
+    const stroke=tap && !close ? range(11).map(i=>{
+      const t=i/10,u=1-t
+      return {x:u*u*knot.x+2*t*u*bend.x+t*t*end.x,y:u*u*knot.y+2*t*u*bend.y+t*t*end.y}
+    }) : [knot,...points]
+    const caught=range(3).filter(i=>stroke.some((p,j)=>j>0 && nearSegment(trails[r][i],stroke[j-1],p)))
+    return {path,end,reel:ink,caught}
   }
   function pointer(e:PointerEvent<HTMLButtonElement>) {
     if(!e.isPrimary || e.button>0) return
@@ -78,18 +100,28 @@ export function KiteClub({ round, win }: GameProps) {
   const x=(i:number)=>[21,50,79][i]
   const y=(i:number)=>[[71,81,71],[81,70,78],[71,79,83]][r][i]
   const target=passengers.at(-1)
-  const home=target===undefined ? 50 : x(target)
+  const home=target===undefined ? 50 : Math.max(34,x(target))
+  const ribbons=[...lines,...(draft.length?[section(draft)]:[])]
+  const badges=new Set(ribbons.flatMap(line=>line.caught))
   const craft=<svg className="em-fill em-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-    {!lines.length && !draft.length && <path d="M50 48Q24 56 48 78T80 75" stroke="white" fill="none" strokeWidth="1.5" strokeDasharray="3 3"/>}
-    <Kite r={r}/>
-    {[...lines,...(draft.length?[section(draft)]:[])].map(({path,end,reel},i)=><g key={i} className="em-ribbon">
+    {!ribbons.length && <path d={'M50 48L'+trails[r].map(pt).join(' ')} stroke="white" fill="none" strokeWidth="1.5" strokeDasharray="3 3"/>}
+    {ribbons.map(({path,end,reel},i)=><g key={i} className="em-ribbon">
       <path d={path} stroke="white" strokeWidth="4"/>
       <path d={path} stroke={inks[r][reel]} strokeWidth="3.1"/>
       <path d={path} stroke="#fff9" strokeWidth="1" strokeDasharray={dash[reel]}/>
       <g transform={'translate('+pt(end)+')'}><Bow ink={inks[r][reel]} n={reel}/></g>
     </g>)}
+    <Kite r={r}/>
     <circle cx="50" cy="48" r="2.1" fill="#fcb93b" stroke="white" strokeWidth="1"/>
   </svg>
+  const patches=trails[r].map((p,i)=>{
+    const sewn=badges.has(i)
+    if(!sewn && flight) return null
+    return <span key={i} className={'em-at em-patch'+(sewn?' em-earned':'')}
+      style={at(sewn?[34,50,66][i]:p.x,sewn?[19,10,19][i]:p.y,flight?6:11)}>
+      <Art name={charms[r]}/>
+    </span>
+  })
   if(flight) return <Stage id="kite-club">
     {done && <svg viewBox="0 0 100 100" className="em-fill" preserveAspectRatio="none" aria-hidden>
       {passengers.map((n,i)=><path key={n} d={'M'+x(n)+' '+y(n)+'Q50 '+(39+i*8)+' '+home+' 31'} stroke={inks[r][i]} fill="none" strokeWidth="1.3" strokeDasharray="3 2"/>)}
@@ -97,12 +129,13 @@ export function KiteClub({ round, win }: GameProps) {
     <div className={'em-at em-flying'+(done?' em-glide':'')} style={{...at(home,21,39,36),
       ...(done ? { '--em-dx': (x(passengers[0])-home)+'cqw','--em-dy':(y(passengers[0])-y(target!))*.5+'cqh' } : {})}}>
       <svg className="em-fill" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M36 19L22 132H78L64 19" stroke="#815738" strokeWidth="1.25" fill="none"/></svg>
-      {craft}
-      {passengers.length>0&&<div className="em-at em-gondola" style={at(50,129,28,12)}>
+      {craft}{patches}
+      <div className="em-at em-gondola" style={at(50,129,28,12)}>
+        {range(2).map(i=>i>=passengers.length && <span key={i} className="em-at em-seat" style={at(27+46*i,16,12)}/>)}
         {passengers.map((i,j)=><span className="em-at em-pop" style={at(27+46*j,16,14)} key={i}>
           <Pal n={sky[i]}/>{j===0 && <Sticker name="goggles" x={50} y={23} size={9}/>}
         </span>)}
-      </div>}
+      </div>
     </div>
     {sky.map((n,i)=>{
       const collected=passengers.includes(i)
@@ -117,12 +150,12 @@ export function KiteClub({ round, win }: GameProps) {
         {collected && <Tick/>}{sky.findIndex((_,j)=>!passengers.includes(j))===i && <Hand wait={passengers.length>0&&!miss}/>}
       </button>
     })}
-    {!done && <Undo label="Back to kite" x={12} y={14} back={()=>{if(passengers.length)board([]);else fly(false)}}/>}
+    {!done && <Undo label={passengers.length?'Remove passenger':'Back to kite'} x={12} y={14} back={()=>{if(passengers.length)board([]);else fly(false)}}/>}
   </Stage>
   return <Stage id="kite-club">
     <button className="em-at em-canvas" style={at(50,39)} aria-label="Draw ribbon" onPointerDown={pointer} onPointerMove={pointer}
       onPointerUp={pointer} onPointerCancel={()=>draw([])} onClick={e=>{if(!e.detail)record([...lines,section([cursor])])}} onKeyDown={move}>
-      {craft}
+      {craft}{patches}
       {!lines.length && !draft.length && <span className="em-at" style={at(74,70,10)}><Hand/></span>}
       <span className="em-at aim-cursor" style={at(cursor.x,cursor.y,9)}/>
     </button>

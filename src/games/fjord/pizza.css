@@ -6,6 +6,7 @@
 .fj-pizza { width:55cqmin; aspect-ratio:1; filter:drop-shadow(0 1.4cqmin .5cqmin #6a42204a) }
 .fj-sprinkle { pointer-events:none }
 .fj-wedge { width:19cqmin; height:19cqmin }
+.fj-stage .fj-wedge > svg { position:absolute; width:33%; height:33%; right:6%; bottom:10%; color:#95422e; background:white; border-radius:50%; padding:4%; stroke-width:3 }
 .fj-wedge img { filter:drop-shadow(0 .55cqmin white) drop-shadow(0 -.55cqmin white) }
 .fj-stage .fj-serving { border-radius:50% }
 .fj-stage .fj-serving>svg { position:absolute; width:10cqmin; height:10cqmin; bottom:-9%; left:-5%; border-radius:50%; background:#fff; stroke-width:3 }

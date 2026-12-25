@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, type GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -108,9 +108,19 @@ function Window({ v, n, r, small = false }: { v: number; n: number; r: number; s
 }
 export function OwlInn({ round, win }: GameProps) {
   const r = round % 3
-  const { value: owls, add, undo, reset } = useSteps(floors[r][0])
+  const remix = Math.floor(round / 3)
+  // Every new layout is reachable by pulling a real cord. Never start with a solved floor.
+  const start = (floor: number) => {
+    const rooms = floors[r][floor]
+    if (!remix) return rooms
+    const changed = pull(rooms, (remix - 1 + floor) % (rooms.length + 1))
+    return changed.some((v) => v < 0) ? changed : pull(rooms, 0)
+  }
+  const { value: owls, add, undo, reset } = useSteps(start(0))
   const [book, save] = useState<number[][]>([])
+  useStageHint(book.length === 2 ? 'owl-dreams' : undefined)
   const [dream, visit] = useState<[number, number]>()
+  const [stars, collect] = useState<string[]>([])
   const [trace, show] = useState(-1)
   const n = owls.length,
     dx = 80 / n
@@ -126,6 +136,17 @@ export function OwlInn({ round, win }: GameProps) {
         <At x={50} y={70} w={91} h={57} c="gr-wood" />
         <At x={50} y={40} w={98} h={6} c="gr-eave" />
         <At x={50} y={70} w={96} h={4} c="gr-eave" />
+        {stars.map((id, k) => (
+          <Piece
+            name="star"
+            key={id}
+            x={8 + (k % 3) * 7}
+            y={7 + Math.floor(k / 3) * 11}
+            w={8}
+            h={9}
+            c="gr-pop gr-dream-star"
+          />
+        ))}
         {book.map((floor, j) =>
           floor.map((v, k) => (
             <B
@@ -136,10 +157,15 @@ export function OwlInn({ round, win }: GameProps) {
               h={24}
               key={j + '-' + k}
               label={'Dream ' + (j + 1) + ' room ' + (k + 1) + ' ' + art[v]}
-              act={() => visit([j, k])}
+              act={() => {
+                visit([j, k])
+                const id = j + '-' + k
+                if (!stars.includes(id)) collect([...stars, id])
+              }}
               hand={!dream && !j && !k}
             >
               <Window v={v} n={k + r + j} r={r} small />
+              {stars.includes(j + '-' + k) && <Piece name="star" x={80} y={15} w={33} h={30} />}
             </B>
           )),
         )}
@@ -158,7 +184,7 @@ export function OwlInn({ round, win }: GameProps) {
           )}
         </At>
         {dream && (
-          <Finish y={17} win={win}>
+          <Finish y={17} win={win} later={stars.length < book.flat().length}>
             <Art name="crescent-moon" />
           </Finish>
         )}
@@ -201,7 +227,7 @@ export function OwlInn({ round, win }: GameProps) {
           w={dx - 1.6}
           h={37}
           label={'Room ' + (i + 1) + (v < 0 ? ' awake' : ' asleep')}
-          act={() => show(i)}
+          act={() => show(trace === i ? -1 : i)}
         >
           <Window {...{ v, r }} n={i + r + book.length} />
           {trace === i && <Spark />}
@@ -210,19 +236,45 @@ export function OwlInn({ round, win }: GameProps) {
       {seq(n + 1).map((j) => (
         <B
           key={j}
-          c="gr-charm"
+          c={'gr-charm' + (trace >= 0 && (trace === j || trace + 1 === j) ? ' gr-glow' : '')}
           x={10 + j * dx}
           y={68}
           w={17.4}
-          label={'Pull ' + (j + 1) + ' ' + art[j]}
+          label={
+            'Pull ' +
+            (j + 1) +
+            ' ' +
+            art[j] +
+            owls
+              .map((v, i) =>
+                i === j || i + 1 === j ? ', ' + (v < 0 ? 'tuck in' : 'wake') + ' room ' + (i + 1) : '',
+              )
+              .join('')
+          }
           hand={move === j}
-          later={!!undo && trace < 0}
+          later={!!undo || round > 0 || book.length > 0}
           act={() => {
             add(pull(owls, j))
             show(-1)
           }}
         >
           <Art name={art[j]} />
+          {trace >= 0 &&
+            (trace === j || trace + 1 === j) &&
+            owls.map(
+              (v, i) =>
+                (i === j || i + 1 === j) && (
+                  <Piece
+                    key={i}
+                    name={v < 0 ? 'crescent-moon' : 'sun'}
+                    x={i === j ? 80 : 20}
+                    y={-13}
+                    w={55}
+                    h={54}
+                    c="gr-bubble gr-pop gr-prediction"
+                  />
+                ),
+            )}
         </B>
       ))}
       <Undo act={undo} />
@@ -230,6 +282,7 @@ export function OwlInn({ round, win }: GameProps) {
         floor.map((v, i) => (
           <At x={midway(i, floor.length, 9)} y={84 + 9 * l} w={8.5} h={8} key={i + ':' + l} c="gr-patch">
             {book[l] && <Art name={art[book[l][i]]} />}
+            {l === book.length && owls[i] >= 0 && <Art className="gr-pop" name={art[owls[i]]} />}
           </At>
         )),
       )}
@@ -242,7 +295,7 @@ export function OwlInn({ round, win }: GameProps) {
           hand
           act={() => {
             save([...book, owls])
-            reset(floors[r][1])
+            reset(start(1))
             show(-1)
           }}
         >

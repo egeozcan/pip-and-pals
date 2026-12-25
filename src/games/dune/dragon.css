@@ -1,4 +1,9 @@
 .du-dragon-dance { background: #fee8bd }
+.du-pattern-example { display: flex; gap: 2px }
+.du-pattern-example > span { display: flex; border-radius: 50% }
+.du-pattern-example svg { width: 21px; height: 21px }
+.du-next-symbol { background: #ffeda3; outline: 2px solid #b36100; animation: du-next-symbol 1.5s ease-in-out infinite }
+@keyframes du-next-symbol { 50% { transform: translateY(-4px) scale(1.18) } }
 .du-garland { display: flex; padding: 1cqmin; border-radius: 6cqmin; background: #fffce9; box-shadow: 0 .7cqmin #a03e4166 }
 .du-garland span { width: 7cqmin; height: 7cqmin }
 .du-garland svg, .du-medal svg, .du-exhale svg { width: 100%; height: 100% }
@@ -7,7 +12,10 @@
 .du-shimmy { width: 80%; height: 80%; display: block; animation: du-shimmy .55s }
 .du-exhale { animation: du-puff .67s both; filter: drop-shadow(0 3px white) }
 .du-badges { display: flex; gap: 5cqmin }
+.du-palette { background: #ffdd79; border-radius: 9cqmin; box-shadow: 0 0 0 2cqmin #ffdd79, 0 0 0 3cqmin white }
 .du-badges .du-btn { width: 23cqmin; height: 23cqmin }
 .du-try-badge { background: white; border-radius: 50%; padding: 1cqmin }
 @keyframes du-shimmy { 40% { transform: translateY(-30%) rotate(-12deg) } }
 @keyframes du-puff { from { scale: .35; opacity: .1 } 80% { scale: 1.15; opacity: 1 } }
+.du-echo { width: 70%; height: 70%; opacity: .43 }
+.du-design { color: #983957; background: white; border-radius: 50%; padding: 1.4cqmin }

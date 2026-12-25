@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { ArrowUp, Camera, Check, Plus } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
-import { range, rotate, Sparkles, Stars } from './shared'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUp, Camera, Check, Plus, RefreshCw } from 'lucide-react'
+import { Art, useStageHint, type GameProps } from '../../kit'
+import { range, rotate, Stars } from './shared'
 
 // The ship and the dressing room both allow a child to change any piece
 // without losing the others. Move on automatically until everything fits.
@@ -65,14 +65,25 @@ function Piece({ part, choice }: { part: number; choice: number }) {
 export function SpaceBuilder({ win, round }: GameProps) {
   const { choices, part, setPart, pick } = useStudio()
   const [flying, setFlying] = useState(false)
-  const planet = planets[round % 3]
+  const [route, visit] = useState<string[]>([])
+  const targets = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (flying && route.length < 2) targets.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true })
+  }, [flying, route])
+  const planet = route.at(-1)
+  useStageHint(flying ? 'planet-trip' : undefined)
   return (
     <div className={'bl-board bl-space' + (flying ? ' bl-in-orbit' : '')}>
       <Stars count={45}/>
-      <Art name={planet} size="min(24cqw, 160px)" className="bl-planet bl-bob"/>
+      {planet && <Art key={planet} name={planet} size="min(24cqw, 160px)" className="bl-planet bl-bob"/>}
+      {flying && <div className="bl-orbit-trail" role="status" aria-label={route.length + ' of 2 places visited'}>
+        {[0, 1].map(i => <span key={i}>{route[i] && <Art name={route[i]} className="bl-pop" />}</span>)}
+      </div>}
+      {planet && <Art key={'hello-' + planet} name={['shooting-star', 'rainbow', 'alien'][planets.indexOf(planet)]}
+        className="bl-welcome bl-pop" size="min(14cqw, 88px)" />}
       <Art name="satellite" size="min(14cqw, 100px)" className="bl-satellite"/>
       {flying ? <div className="bl-space-clouds"><Art name="cloud"/><Art name="cloud"/></div> : <div className="bl-pad"/>}
-      <div className={'bl-ship' + (flying ? ' bl-launch' : '')}>
+      <div key={route.length} className={'bl-ship' + (flying ? ' bl-launch' : '')}>
         {[2, 1, 0].map(i => (
           <button key={i} aria-label={'Edit ' + pieces[i]} aria-pressed={i === part}
             disabled={choices[i] === -1 || flying} onClick={() => setPart(i)}>
@@ -85,12 +96,19 @@ export function SpaceBuilder({ win, round }: GameProps) {
         ))}
         {flying && <Art name="fire" size="50%" className="bl-jet" />}
       </div>
-      <div className="bl-tray bl-row">
-        {part === -1 ?
-          <button className="bl-fire-button bl-bob" aria-label="Launch" disabled={flying}
-            onClick={() => { setFlying(true); win() }}>
-            {flying ? <><Art name={planet} size="72%"/><Check size={34} strokeWidth={4}/></> :
-              <><Art name="rocket" size="72%"/><ArrowUp size={34} strokeWidth={4}/></>}
+      <div className="bl-tray bl-row" ref={targets}>
+        {flying ? rotate(planets,round).map((stop,i,options) => (
+          <button key={stop} autoFocus={i === 0} aria-label={'Visit ' + stop} disabled={route.includes(stop)}
+            onClick={() => { visit([...route,stop]); if (route.length === 1) win() }}>
+            <Art name={stop} size="82%"/>
+            {route.includes(stop) && <Check className="bl-visited" strokeWidth={4}/>}
+            {route.length < 2 && i === options.findIndex(option => !route.includes(option)) &&
+              <Art name="backhand-index-pointing-up" className="bl-finger"/>}
+          </button>
+        )) : part === -1 ?
+          <button autoFocus className="bl-fire-button bl-bob" aria-label="Launch" disabled={flying}
+            onClick={() => setFlying(true)}>
+            <Art name="rocket" size="72%"/><ArrowUp size={34} strokeWidth={4}/>
           </button> :
           rotate(range(3), round).map((choice, i) => (
             <button key={i} aria-label={'Choose ' + [finLabels, pilots, noseLabels][part][choice]}
@@ -129,7 +147,7 @@ function Panda({ choices }: { choices: number[] }) {
     <span className="bl-panda">
       <Art name="panda"/>
       {choices.map((choice, i) => choice !== -1 &&
-        <span className={'bl-acc-' + i + ' bl-pop'} key={i + '-' + choice}>
+        <span className={'bl-acc-' + i + ' bl-pop' + (i === 1 && choice === 2 ? ' bl-goggles' : '')} key={i + '-' + choice}>
           <Accessory part={i} choice={choice}/>
         </span>)}
     </span>
@@ -139,22 +157,32 @@ function Panda({ choices }: { choices: number[] }) {
 export function PandaParty({ win, round }: GameProps) {
   const { choices, part, setPart, pick } = useStudio()
   const [pose, setPose] = useState(-1)
+  const [guest, invite] = useState(round % guests.length)
   const snap = pose >= 0
+  const [captured, shoot] = useState(false)
+  useStageHint(snap ? 'party-photo' : undefined, guests[guest])
   return (
-    <div className="bl-board bl-party">
+    <div className="bl-board bl-party" data-captured={captured}>
+      <span className="game-reader" role="status">{snap && (captured ? "Photo with " : "Guest is ") + guests[guest]}</span>
       <Stars />
       <div className={'bl-mirror' + (snap ? ' bl-photo' : '')}
         style={{ borderColor: ['#ffda46', '#ae8cff', '#ff8594'][choices[0]] }}>
-        <div className={'bl-model bl-pose-' + poses[pose]}><Panda choices={choices} /></div>
+        <div className="bl-model">
+          <div className={'bl-movement bl-pose-' + poses[pose]}><Panda choices={choices} /></div>
+        </div>
         {snap && <>
           <Art name={poseIcons[pose]} size="34%" className={'bl-prop-' + pose + ' bl-pop bl-party-prop'} />
-          <Art name={guests[round % 3]} size="36%" className="bl-guest bl-pop"/>
-          <Sparkles/>
+          <button aria-label={'Change party guest, now ' + guests[guest]} className="bl-guest" onClick={() => invite((guest+1)%guests.length)}>
+            {!captured && <RefreshCw className="bl-swap" strokeWidth={3} />}
+            <Art key={guest} name={guests[guest]} className="bl-pop"/>
+            <Art name={wardrobe[0][choices[0]] === 'party-hat' ? 'ribbon' : wardrobe[0][choices[0]]} size="50%" className="bl-guest-hat"/>
+          </button>
+          <Art className="bl-glint" name="sparkles" size="18%"/>
         </>}
       </div>
       <div className="bl-tabs">
         {choices.map((choice, i) => (
-          <button key={i} aria-pressed={part === i} aria-label={'Edit ' + outfits[i]} disabled={snap} onClick={() => setPart(i)}>
+          <button key={i} aria-pressed={part === i} aria-label={'Edit ' + outfits[i]} onClick={() => { setPart(i); setPose(-1) }}>
             <Accessory part={i} choice={Math.max(0, choice)}/>
             {choice !== -1 && <Check size={20} strokeWidth={4}/>}
           </button>
@@ -162,13 +190,16 @@ export function PandaParty({ win, round }: GameProps) {
       </div>
       <div className="bl-tray bl-row">
         {part === -1 ? <>
-          <Camera className="bl-camera" size={40} strokeWidth={3} />
           {[choices[0] * 2, choices[0] * 2 + 1].map((p) => (
-            <button key={p} className="bl-pose-button" aria-label={'Pose for photo ' + poses[p]} disabled={snap}
-              onClick={() => { setPose(p); win() }}>
+            <button key={p} className="bl-pose-button" aria-label={'Pose for photo ' + poses[p]} aria-pressed={pose===p}
+              onClick={() => setPose(p)}>
               <span className={'bl-little-model bl-pose-' + poses[p]}><Panda choices={choices}/></span>
               <Art name={poseIcons[p]} size="42%"/>
             </button>))}
+          <button className="bl-camera" aria-label="Take photo" disabled={!snap} onClick={() => { shoot(true); win() }}>
+            <Camera size={40} strokeWidth={3} />
+            {snap && <Art name="backhand-index-pointing-up" className="bl-finger"/>}
+          </button>
         </> : rotate(range(3), round).map((choice, i) => (
           <button key={i} aria-label={'Wear ' + (part === 0 && choice === 2 ? 'party hat' : wardrobe[part][choice])}
             className={i === 0 ? 'bl-bob' : ''} onClick={() => pick(choice)}>

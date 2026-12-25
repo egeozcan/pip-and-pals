@@ -1,9 +1,14 @@
 import { useState } from 'react'
-import { CloudRain, Snowflake, Hammer, Sun, Moon } from 'lucide-react'
-import { Art, type GameProps } from '../../kit'
+import { CloudRain, Snowflake, Hammer, Sun, Moon, Undo2 } from 'lucide-react'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { asset } from '../../assets'
-import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes } from './shared'
+import { Scene, Tile, Dock, Hand, pos, seq, dyes } from './shared'
 type Stone = { seed: string; layers: boolean[] }
+const design = (s: Stone) =>
+  s.seed +
+  ' with ' +
+  s.layers.map((snow) => (snow ? 'short pointed' : 'tall rounded')).join(', ') +
+  ' crystals'
 const seeds = [
   'crescent-moon',
   'star',
@@ -79,6 +84,7 @@ function StoneArt({ n, stone, crack, goal }: { n: number; stone: Stone; crack: n
           rx={38 - i * 0.6}
           ry="9"
           stroke={ice ? '#83f8ff' : '#ffe6b4'}
+          opacity={step === goal ? 0.18 : 1}
           fill="none"
           strokeWidth="2"
         />
@@ -90,6 +96,7 @@ function StoneArt({ n, stone, crack, goal }: { n: number; stone: Stone; crack: n
             href={asset('pieces/' + seed + '.svg')}
             x={18 + i * 16}
             y={38 + (i % 2) * 12}
+            opacity={step === goal ? 0.32 : 1}
             width="15"
             height="15"
           />
@@ -113,24 +120,62 @@ function StoneArt({ n, stone, crack, goal }: { n: number; stone: Stone; crack: n
 export function CrystalForge({ round, win }: GameProps) {
   const n = round % 3
   const [saved, keep] = useState<Stone[]>([])
+  useStageHint(saved.length === 2 ? 'forge-crown' : undefined)
+  const minerals = seq(3).map((i) => seeds[(n * 3 + i + Math.floor(round / 3)) % seeds.length])
   const [seed, add] = useState('')
   const [layers, cool] = useState<boolean[]>([])
+  const [steps, remember] = useState<number[]>([])
   const [crack, split] = useState(0)
   const [favorite, place] = useState(-1)
   const [light, lamp] = useState(0)
+  const [flying, launch] = useState(false)
+  const snowHint = (saved.length + steps.length + round) % 2 === 1
   const goal = 2 + n + saved.length
   const stone = { seed, layers }
   const full = goal === layers.length
   const open = crack === 2
   const night = light % 2 === 1
+  function chill(snow: boolean) {
+    remember([...steps, layers.length])
+    cool([...layers, ...Array(snow ? 2 : 1).fill(snow)].slice(0, goal))
+  }
+  function undo() {
+    if (crack) split(0)
+    else if (steps.length) {
+      cool(layers.slice(0, steps.at(-1)))
+      remember(steps.slice(0, -1))
+    } else add('')
+  }
   function finish() {
     keep([...saved, stone])
     add('')
     cool([])
+    remember([])
     split(0)
   }
   return (
     <Scene id="crystal-forge">
+      <span className="hb-sr" role="status" aria-atomic="true">
+        {saved.length === 2
+          ? (night ? 'Moonlight. ' : 'Sunlight. ') +
+            (favorite < 0 ? 'Pick the crown center.' : 'Center ' + design(saved[favorite])) +
+            (flying ? '. The crowned dragon takes flight!' : '')
+          : !seed
+            ? 'Choose a mineral.'
+            : open
+              ? design(stone)
+              : seed +
+                '. ' +
+                layers.length +
+                ' of ' +
+                goal +
+                ' layers cooled. ' +
+                (full
+                  ? crack
+                    ? 'One more tap!'
+                    : 'Tap the stone twice!'
+                  : 'Rain adds one layer, snow adds up to two.')}
+      </span>
       {saved.length === 2 ? (
         <>
           <div
@@ -140,7 +185,6 @@ export function CrystalForge({ round, win }: GameProps) {
               borderRadius: '30%',
             }}
           />
-          <Art name="dragon-face" className="hb-bob" style={pos(50, 58, 39)} />
           <Art name={night ? 'crescent-moon' : 'sun'} className="hb-bob" style={pos(13, 14, 20)} />
           <span
             style={{
@@ -149,43 +193,72 @@ export function CrystalForge({ round, win }: GameProps) {
               background: night ? '#bbdcffac' : '#fff79dcb',
             }}
           />
-          <svg style={pos(50, 35, 54, 30)} viewBox="0 0 100 50" aria-hidden>
-            <path
-              d="M10 45L1 11L31 26L50 4L69 26L99 11L90 45Z"
-              fill="#ffb534"
-              stroke="#ffed86"
-              strokeWidth="4"
-            />
-          </svg>
-          {saved.map((s, i) => (
-            <div key={i}>
-              <span
-                style={{
-                  ...pos(50 + i * 29, 12, 23, 17),
-                  filter: night ? 'hue-rotate(110deg) brightness(1.3)' : 'sepia(.4) brightness(1.35)',
-                }}
-              >
-                <Gems {...s} />
-              </span>
-              <button
-                aria-pressed={i === favorite}
-                aria-label={'Crown ' + (i + 1)}
-                style={{
-                  ...pos(favorite === i ? 50 : i ? 71 : 29, favorite === i ? 29 : 34, 20),
-                  transition: 'left .4s,top .4s',
-                }}
-                onClick={() => place(i)}
-              >
-                <Gems {...s} />
-                {favorite < 0 && !i && <Hand />}
-              </button>
-            </div>
-          ))}
+          <div className={flying ? 'hb-takeoff' : ''} style={pos(50, 50, 100)}>
+            {flying &&
+              [-1, 1].map((d) => (
+                <svg
+                  key={d}
+                  viewBox="0 0 80 70"
+                  style={{ ...pos(50 + d * 30, 62, 36), scale: d + ' 1' }}
+                  aria-hidden
+                >
+                  <path
+                    d="M5 43Q14 4 73 4Q51 17 70 35Q45 21 51 49Q30 34 31 60L5 65Z"
+                    fill="#70d475"
+                    stroke="#246857"
+                    strokeWidth="4"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M6 57Q36 23 66 8" stroke="#effb91" strokeWidth="4" fill="none" />
+                </svg>
+              ))}
+            <Art name="dragon-face" style={pos(50, 58, 39)} />
+            <svg style={pos(50, 35, 54, 30)} viewBox="0 0 100 50" aria-hidden>
+              <path
+                d="M10 45L1 11L31 26L50 4L69 26L99 11L90 45Z"
+                fill="#ffb534"
+                stroke="#ffed86"
+                strokeWidth="4"
+              />
+            </svg>
+            {saved.map((s, i) => (
+              <div key={i}>
+                <button
+                  aria-pressed={i === favorite}
+                  aria-label={'Crown ' + (i + 1) + ', ' + design(s)}
+                  disabled={flying}
+                  style={{
+                    ...pos(favorite === i ? 50 : i ? 75 : 25, favorite === i ? 25 : 34, 24),
+                    transition: 'left .4s,top .4s',
+                    filter: night ? 'hue-rotate(110deg) brightness(1.25) drop-shadow(0 0 1cqmin white)' : '',
+                  }}
+                  onClick={() => place(i)}
+                >
+                  <Gems {...s} />
+                  {favorite < 0 && !i && <Hand />}
+                </button>
+              </div>
+            ))}
+          </div>
           <Dock>
-            <Tile name="Switch light" hint={favorite >= 0 && !light} act={() => lamp(light + 1)}>
+            <Tile
+              name="Switch light"
+              disabled={flying}
+              hint={favorite >= 0 && !light}
+              act={() => lamp(light + 1)}
+            >
               {night ? <Sun /> : <Moon />}
             </Tile>
-            <Tile go name="Fly" disabled={favorite < 0 || !light} hint act={win} />
+            <Tile
+              go
+              name="Fly"
+              disabled={flying || favorite < 0 || !light}
+              hint
+              act={() => {
+                launch(true)
+                win()
+              }}
+            />
           </Dock>
         </>
       ) : (
@@ -221,7 +294,7 @@ export function CrystalForge({ round, win }: GameProps) {
                 <StoneArt stone={stone} goal={goal} n={n} crack={crack} />
                 {full && (
                   <>
-                    <span className="hb-shake" key={crack} style={pos(65, 35, 31)}>
+                    <span className="hb-shake" key={crack} style={pos(76, 25, 30)}>
                       <Hammer fill="#ffcb5b" stroke="#403451" />
                     </span>
                     <Hand />
@@ -229,33 +302,56 @@ export function CrystalForge({ round, win }: GameProps) {
                 )}
               </button>
               {!!layers.length && (
-                <span className="hb-card" style={pos(84, 62, 27, 23)}>
-                  <Gems {...stone} />
-                </span>
+                <>
+                  <span className="hb-card" style={pos(84, 62, 27, 23)}>
+                    <Gems {...stone} />
+                  </span>
+                  <span className="hb-weather" key={layers.length} style={pos(12, 41, 16, 29)}>
+                    {layers.slice(steps.at(-1)).map((snow, i, weather) => (
+                      <Art
+                        key={i}
+                        name={snow ? 'snowflake' : 'droplet'}
+                        className="hb-rain"
+                        style={pos(50, weather.length === 1 ? 50 : 26 + 48 * i, 80, 46)}
+                      />
+                    ))}
+                  </span>
+                </>
               )}
             </>
           )}
           <Dock>
+            {seed && !open && (
+              <Tile name="Undo forge step" act={undo}>
+                <Undo2 />
+              </Tile>
+            )}
             {open ? (
               <Tile go name="Keep crystals" act={finish} hint />
             ) : !seed ? (
               seq(3).map((i) => (
-                <Tile key={i} name={'Mineral ' + (i + 1)} hint={!i} act={() => add(seeds[n * 3 + i])}>
-                  <Art name={seeds[n * 3 + i]} />
+                <Tile key={i} name={'Mineral ' + minerals[i]} hint={!i} act={() => add(minerals[i])}>
+                  <Art name={minerals[i]} />
                 </Tile>
               ))
             ) : !full ? (
               <>
-                <Tile name="Rain" act={() => cool([...layers, false])} hint>
-                  <CloudRain />
+                <Tile name="Rain" act={() => chill(false)} invite hint={!snowHint} later>
+                  <CloudRain style={pos(50, 36, 61)} />
+                  <Art name="droplet" style={pos(50, 81, 33)} />
                 </Tile>
-                <Tile name="Snow" act={() => cool([...layers, true, true].slice(0, goal))}>
-                  <Snowflake />
+                <Tile name="Snow" act={() => chill(true)} invite hint={snowHint} later>
+                  <Snowflake style={pos(50, 36, 61)} />
+                  {seq(Math.min(2, goal - layers.length)).map((i, _, spaces) => (
+                    <Art
+                      key={i}
+                      name="snowflake"
+                      style={pos(spaces.length === 1 ? 50 : 32 + i * 36, 81, 33)}
+                    />
+                  ))}
                 </Tile>
               </>
-            ) : (
-              <Tick />
-            )}
+            ) : null}
           </Dock>
         </>
       )}

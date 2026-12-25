@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { Art, type GameProps } from '../../kit'
 import { Stage, Tick, Hint, at } from './common'
 import { Pet, Bow, type PetName } from './Pet'
@@ -54,6 +54,8 @@ export function PawsClinic({ round, win }: GameProps) {
   const [bath, wash] = useState(false)
   const [popped, pop] = useState<Shape[]>([])
   const [gift, offer] = useState('')
+  const [drag, carry] = useState<{issue: Issue, x: number, y: number}>()
+  const moved = useRef(false)
   const remaining = visit.issues.filter(i => !clean.includes(i))
   const need = spot ?? tool ?? remaining[0]
   const healthy = !remaining.length
@@ -74,6 +76,21 @@ export function PawsClinic({ round, win }: GameProps) {
     pick(undefined)
     select(issue)
   }
+  function moveTool(e: PointerEvent<HTMLButtonElement>, issue: Issue) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+    const box = e.currentTarget.getBoundingClientRect()
+    if (!moved.current && e.clientY >= box.top && e.clientY <= box.bottom &&
+        e.clientX >= box.left && e.clientX <= box.right) return
+    const stage = e.currentTarget.closest('.ce-stage')!.getBoundingClientRect()
+    moved.current = true
+    carry({issue, x: 100 * (e.clientX - stage.x) / stage.width, y: 100 * (e.clientY - stage.y) / stage.height})
+  }
+  function dropTool(e: PointerEvent<HTMLButtonElement>, issue: Issue) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !moved.current) return
+    carry(undefined)
+    if (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-spot]')?.getAttribute('data-spot') === issue) apply(issue)
+    else { select(undefined); pick(issue) }
+  }
   function popSoap(shape: Shape) {
     pop([...popped, shape])
     if (popped.length === 2) {
@@ -88,11 +105,14 @@ export function PawsClinic({ round, win }: GameProps) {
         <span key={clean.length} className="ce-hop"><Pet name={visit.animal} happy={healthy} asleep={gift === 'blanket'}/></span>
         <span className="ce-collar" style={{ backgroundColor: visit.fabric }}/>
         {clean.includes('tangles') && <span className="ce-center ce-curl ce-enter"><Bow color={visit.fabric}/></span>}
-        {!bath && remaining.map(issue => <button key={issue} className={'ce-condition' + (issue === tool || issue === spot ? ' ce-pointed' : '')}
+        {!bath && remaining.map(issue => <button key={issue} data-spot={issue}
+          className={'ce-condition' + ((drag ? issue === drag.issue : issue === tool || issue === spot) ? ' ce-pointed' : '')}
           style={pos[issue]} aria-label={'Check ' + issue} aria-pressed={issue === spot} onClick={() => tapSpot(issue)}>
           <Problem issue={issue}/>
           {tool === issue && <Hint delay={.25}/>}
         </button>)}
+        {!drag && (bath || clean.length > 0) && <span key={bath ? 'mud' : clean.at(-1)} className="ce-center ce-groom"
+          style={pos[bath ? 'mud' : clean.at(-1)!]}><Tool kind={bath ? 'mud' : clean.at(-1)!}/></span>}
         {bath && badges.map((shape, i) => <span className="ce-center ce-foam" key={shape} style={at(18 + i * 32, i === 1 ? 31 : 62)}>
           {popped.includes(shape) ? <span className="ce-enter"><Mark type={shape}/></span> :
             <button className="ce-soap" aria-label={'Pop ' + shape + ' bubble'} onClick={() => popSoap(shape)}>
@@ -112,12 +132,19 @@ export function PawsClinic({ round, win }: GameProps) {
         onClick={() => { offer(name); win() }}>
         {i ? <Art name="yarn" size="80%"/> : <span className="ce-cover" style={{ backgroundColor: visit.fabric }}/>}
         {!gift && !i && <Hint delay={.5}/>}
-      </button>) : (Object.keys(tools) as Issue[]).map(issue => <button key={issue}
+      </button>) : (Object.keys(tools) as Issue[]).map(issue => <button key={issue} data-drag
         className="ce-tile ce-care" aria-pressed={issue === tool} aria-label={tools[issue]} disabled={!remaining.includes(issue)}
-        onClick={() => pickTool(issue)}>
+        onPointerDown={e => {
+          if (e.isPrimary && !e.button) { moved.current = false; e.currentTarget.setPointerCapture(e.pointerId) }
+        }}
+        onPointerMove={e => moveTool(e, issue)}
+        onPointerUp={e => dropTool(e, issue)}
+        onLostPointerCapture={e => { if (e.isPrimary) carry(undefined) }}
+        onClick={e => { if (!e.detail || !moved.current) pickTool(issue) }}>
         <Tool kind={issue}/>{(tool === issue || clean.includes(issue)) && <Tick/>}
         {!tool && need === issue && <Hint delay={.3}/>}
       </button>)}
     </div>}
+    {drag && <span className="ce-center ce-carried" style={at(drag.x,drag.y)}><Tool kind={drag.issue}/></span>}
   </Stage>
 }

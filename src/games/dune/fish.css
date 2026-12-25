@@ -13,7 +13,8 @@
 .du-fish-cursor { display: none; outline: 1cqmin dotted #ffd93f }
 .du-tail { transform-origin: 40px 48px; animation: du-flap .46s ease-in-out infinite alternate }
 @keyframes du-flap { to { transform: scaleX(.7) rotate(-8deg) } }
-.du-fishbar { display: flex; gap: 2cqmin; align-items: center }
-.du-fishbar > span { position: relative; width: 15cqmin; height: 15cqmin; background: #226e91b0; border: .6cqmin solid #fff9; border-radius: 50% }
-.du-fishbar > .du-current { background: white; border-color: #ffcd35 }
-.du-fishbar > span > svg:last-child:not(:first-child) { position: absolute; width: 42%; height: 42%; bottom: -7%; right: -9%; color: white; background: #019579; border-radius: 50%; stroke-width: 4 }
+.du-fishbar { display: flex; gap: 1.5cqmin; align-items: center }
+.du-stage .du-fish-choice { display: grid; grid-template-rows: 67% 33%; grid-template-columns: 100%; width: max(48px,17cqmin); height: 21cqmin; background: #146487; border: .6cqmin solid #fff9; border-radius: 30% }
+.du-fish-choice svg { width: 100%; height: 100% }
+.du-fish-choice[aria-pressed=true] { background: linear-gradient(white 67%,#185478 67%); border-color: #ffcd35; box-shadow: 0 0 0 .6cqmin white }
+.du-fish-choice:disabled { opacity: .63 }

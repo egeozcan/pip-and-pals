@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, LockKeyhole, Undo2 } from 'lucide-react'
-import type { GameProps } from '../../kit'
-import { at, colors, Face, Hand, Mark, range, Scene, Sparkles } from './shared'
+import { useStageHint, type GameProps } from '../../kit'
+import { at, Face, Hand, Mark, range, Scene, Sparkles } from './shared'
 import './honey.css'
 
 function Bee({ crown }: { crown?: number }) {
@@ -56,7 +56,8 @@ function Drop({ i }: { i?: number }) {
 const names = ['flower', 'heart', 'star', 'moon', 'triangle', 'cross']
 export function HoneyHive({ round, win }: GameProps) {
   const size = 4 + (round % 3)
-  const split = round % 3 === 2 && round % 2 === 1 ? 2 : (round % 3) + 1
+  const [split, divide] = useState(round === 0 ? 1 : 0)
+  useStageHint(split ? undefined : 'honey-share')
   const [first, seal] = useState<number[]>([])
   const [drops, fill] = useState<number[]>([])
   const [help, nudge] = useState(0)
@@ -67,7 +68,9 @@ export function HoneyHive({ round, win }: GameProps) {
   const ready = drops.length === needed
   const mark = (i: number) => (round * 2 + i) % 6
   const cells = range(size)
+  const spare = cells.filter(i => !drops.includes(i) && !first.includes(i))
   const next = cells.find(i => !drops.includes(i) && !first.includes(i))
+  const several = size - first.length - drops.length > 1
   function position(i: number) {
     const row = i >= Math.ceil(size / 2)
     const length = row ? Math.floor(size / 2) : Math.ceil(size / 2)
@@ -92,6 +95,30 @@ export function HoneyHive({ round, win }: GameProps) {
     }
   }
   const pos = position(last)
+  if (!split) {
+    const small = Math.max(1, size-4)
+    return (
+      <Scene id="honey-hive">
+        {[0, 1].map(i => (
+          <span key={i} className="fj-at" style={at(26 + i*48, 13, 26)}>
+            <Bee crown={mark(i)} />
+          </span>
+        ))}
+        {[small, size-2].map((left, row) => (
+          <button key={left} className="fj-at fj-share-jars" style={{ ...at(50, 42 + row*37), width:'92%' }}
+            aria-label={`Share ${left} and ${size-left} drops`} onClick={() => divide(left)}>
+            {[left, size-left].map((amount, jar) => (
+              <span className="fj-jar" key={jar}>
+                <span className="fj-jar-lid"><Mark i={mark(jar)} /></span>
+                <span className="fj-drops">{range(amount).map(i => <Drop key={i} />)}</span>
+              </span>
+            ))}
+            {!row && <span className="fj-at" style={at(48, 48, 6)}><Hand later /></span>}
+          </button>
+        ))}
+      </Scene>
+    )
+  }
   return (
     <Scene id="honey-hive">
       {!done ? (
@@ -101,12 +128,14 @@ export function HoneyHive({ round, win }: GameProps) {
             const locked = first.includes(i),
               taken = drops.includes(i)
             const name = names[mark(i)]
+            const unavailable = ready && !taken && !locked
             return (
               <button
                 key={i}
                 className="fj-at fj-cell"
                 style={at(x, y, 23.5)}
-                aria-label={(locked ? 'Sealed ' : taken ? 'Return ' : 'Pour ') + name}
+                disabled={unavailable}
+                aria-label={(locked ? 'Sealed ' : taken ? 'Return ' : unavailable ? 'Save for next jar ' : 'Pour ') + name}
                 onClick={() => tap(i)}
               >
                 <svg viewBox="0 0 100 100" aria-hidden className="fj-shade">
@@ -130,22 +159,41 @@ export function HoneyHive({ round, win }: GameProps) {
                     <Drop i={mark(i)} />
                   )}
                 </span>
-                {!ready && i === next && <Hand key={help} later={!help && drops.length > 0} />}
+                {!ready && i === next && <Hand key={help} later={!help && several} />}
               </button>
             )
           })}
           <div className="fj-at fj-worker" style={at(pos.x + (pos.x > 50 ? -11 : 11), pos.y - 7, 18)}>
-            <Bee />
+            <Bee crown={mark(Number(second))} />
           </div>
         </>
       ) : null}
       {[first, drops].map((recipe, j) => {
         const active = !done && j === Number(second)
-        if (j === 1 && !second) return null
-        const x = second ? 26 + j * 48 : 50
+        const preview = j === 1 && !second
+        if (preview && !round) return null
+        const x = second || round ? 26 + j * 48 : 50
+        const undo = second && !done && !active && !drops.length
+        const badge = <span className="fj-at fj-jar-badge" style={at(4,8,10)}
+          role="img" aria-label={names[mark(j)] + ' bee'}><Mark i={mark(j)} /></span>
+        if (preview) return (
+          <div key={j} className="fj-at fj-jar fj-reserve" style={at(x,75)} role="img"
+            aria-label={`Second jar needs ${size-split} drops, ${spare.length} left`}>
+            <span className="fj-jar-lid">
+              {spare.map(i => <span key={i}><Mark i={mark(i)} /></span>)}
+            </span>
+            {badge}
+            <span className="fj-drops">
+              {range(size-split).map(i => <Drop key={i} i={ready ? mark(spare[i]) : undefined} />)}
+            </span>
+          </div>
+        )
+        const level = active ? drops.length / needed : 1
         const contents = (
           <>
-            <span className="fj-jar-lid">{active && ready ? <Check /> : active ? <Drop /> : <LockKeyhole />}</span>
+            <span className="fj-honey-level" style={{ height: level * 80 + '%' }} />
+            <span className="fj-jar-lid">{active && ready ? <Check /> : active ? <Drop /> : undo ? <Undo2 /> : <LockKeyhole />}</span>
+            {badge}
             <span key={help} className={'fj-drops' + (active && help ? ' fj-wiggle' : '')}>
               {range(active ? needed : recipe.length).map(n => {
                 const i = active ? drops[n] : recipe[n]
@@ -159,13 +207,14 @@ export function HoneyHive({ round, win }: GameProps) {
             )}
           </>
         )
-        return active ? (
+        return active || undo ? (
           <button
             key={j}
-            className={'fj-at fj-jar' + (ready ? ' fj-ready' : '')}
-            aria-label={'Seal jar ' + (j + 1)}
+            className={'fj-at fj-jar' + (active && ready ? ' fj-ready' : '')}
+            aria-label={undo ? 'Reopen first jar' : 'Seal jar ' + (j + 1)}
+            aria-description={active ? drops.length + ' of ' + needed + ' honey drops' : undefined}
             style={at(x, 75)}
-            onClick={close}
+            onClick={undo ? () => { fill(first); seal([]); nudge(0) } : close}
           >
             {contents}
           </button>
@@ -175,15 +224,12 @@ export function HoneyHive({ round, win }: GameProps) {
             {done && (
               <>
                 <span className="fj-at" style={at(50, -77, 40)}>
-                  <Bee crown={mark(recipe[0])} />
+                  <Bee crown={mark(j)} />
                   <Sparkles />
                 </span>
-                <span className="fj-at fj-honey-stick" style={at(50, -19)}>
-                  {recipe.map(i => (
-                    <i key={i} style={{ background: colors[mark(i)] }}>
-                      <Mark i={mark(i)} />
-                    </i>
-                  ))}
+                <span className="fj-at fj-honey-stick" style={at(50, -19)} role="img"
+                  aria-label={names[mark(j)] + ' bee gets ' + recipe.map(i => names[mark(i)]).join(', ')}>
+                  {recipe.map(i => <Drop key={i} i={mark(i)} />)}
                 </span>
               </>
             )}

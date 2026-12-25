@@ -13,13 +13,24 @@
 .ce-pin > span { position: absolute; inset: 0; filter: var(--ce-shadow) }
 .ce-pin svg { position: absolute; bottom: 0; height: auto; max-height: 100% }
 .ce-down > span { animation: ce-fall-pin .48s .26s ease-in both; transform-origin: 50% 88% }
+.ce-settled .ce-down > span { visibility: hidden }
 .ce-hit-star { position: absolute; bottom: -7%; max-height: 58%; animation: ce-enter .45s .45s backwards }
 @keyframes ce-fall-pin { to { opacity: 0; transform: translateY(36%) rotate(122deg) scale(.66) } }
 .ce-alley .ce-aim-lines { position: absolute; left: 6%; width: 88%; height: 23%; bottom: 28% }
 .ce-rack { position: absolute; bottom: 6%; left: 3%; width: 94%; height: 21%; display: flex; justify-content: space-around; align-items: center }
 .ce-ball, .ce-rolling { width: min(24cqw, 21cqh); aspect-ratio: 1; border-radius: 50%; filter: var(--ce-shadow) }
 .ce-rolling { position: absolute; bottom: 6%; translate: -50%; animation: ce-roll-ball .56s ease-in-out both; pointer-events: none }
-@keyframes ce-roll-ball { 58% { opacity: 1; transform: translateY(-165%) rotate(245deg) scale(.7) } to { opacity: 0; transform: translateY(-250%) rotate(420deg) scale(.45) } }
+@keyframes ce-roll-ball {
+  62% { left: var(--land); bottom: 45%; opacity: 1; transform: rotate(245deg) scale(.7) }
+  to { left: var(--land); bottom: 55%; opacity: 0; transform: rotate(420deg) scale(.45) }
+}
+.ce-pin-counter { position: absolute; width: max(100%,48px); height: 100%; border-radius: 40% }
+.ce-pin-counter > span, .ce-pin-counter > i, .ce-answer > .ce-number { position: absolute; bottom: -13%; width: max(24px,6cqh); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #186c87; color: white; border: 2px solid white; font: 800 4.5cqh/1 var(--display) }
+.ce-pin-counter > i { background: #fff3af; border: 2px dashed #72413f; width: 4cqh; bottom: -9% }
+.ce-answer > .ce-number { bottom: -18% }
+@container (max-width: 345px) {
+  .ce-pins { left: 1%; width: 98%; gap: 1% }
+}
 .ce-answer { width: 30%; height: 89%; aspect-ratio: auto; border-radius: 19%; padding: 2% 1%; display: flex; background: #ffdfa3; border-color: #fff8dd }
 .ce-answer svg, .ce-ghost-pins svg { flex: 1 1 0; min-width: 0; max-width: 8cqh }
 .ce-answer .ce-hint svg, .ce-ball .ce-hint svg { max-width: none }

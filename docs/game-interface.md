@@ -19,6 +19,12 @@ export function Example({ round, win }: GameProps) {
 5. Call `win()` once the child finishes. The frame disables board input, saves the star and leaves the finished scene in view. After 1.1 seconds it offers the next round. Both replay and next round remount the game, so clean up timers and listeners on unmount.
 6. Add a win path to the appropriate Playwright script in [tests](../tests). Cover a retry, replay, several rounds and any variable assets. When changing the size of the collection, update menu count assertions and documentation too.
 
+## Changing instructions during play
+
+Call `useStageHint(stageId)` from the game component and pass `undefined` during the opening activity. Define the instruction and its two illustration names in [stageHints.ts](../src/stageHints.ts). The build adds both pictures to the asset list. To match a changing board, supply either or both picture names as the second and third arguments to `useStageHint`. Include these game-specific images in `art.json`. The guide stops the previous narration, shows the pictures and lets a player tap for the written instruction.
+
+For picture demonstrations that depend on the current puzzle, render the example into the optional `hintTarget` with React’s `createPortal`. [Star Seats](../src/games/fjord/StarSeats.tsx) shows how the example follows the selected passenger and direction.
+
 ## Sticker pages
 
 Each page has six spaces for games or five games and a costumed Pip. Give each page a distinct, stable scene slug. [StickerScene.tsx](../src/StickerScene.tsx) uses that slug to save the child's picture even if the page order changes. The tray gives priority to stickers earned on that page, then includes a costume and recent favorites. Each earned sticker can always be used on its own page.

@@ -15,6 +15,7 @@
   --lift: drop-shadow(0 5px 3px #1f446429);
   --sky: linear-gradient(#85d6ff, #cefbff 65%);
 }
+.bl-board:is(.bl-ice, .bl-party, .bl-meadow, .bl-reef) { container-type: size; }
 .bl-board button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .bl-board img, .bl-board svg { pointer-events: none; }
 .bl-board button:focus-visible { z-index: 3; outline: 4px solid #0054ab; box-shadow: 0 0 0 7px white; }
@@ -56,5 +57,10 @@ button.bl-bob > :first-child { animation: bl-bob 1s infinite alternate ease-in-o
 }
 @media (max-height: 450px) and (orientation: landscape) {
   .bl-tabs button, .bl-meadow .bl-flower { min-width: 62px; }
-  .bl-towers button::after { content: ''; position: absolute; inset: 0 0 -28px; }
 }
+
+.bl-board .bl-finger {
+  position: absolute; width: clamp(34px, 8cqw, 53px) !important; height: auto !important;
+  top: 57%; left: 49%; animation: bl-hint 1.2s infinite; filter: drop-shadow(0 2px 2px #50355770);
+}
+.board[inert] .bl-finger { display: none; }

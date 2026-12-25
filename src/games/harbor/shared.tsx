@@ -72,13 +72,14 @@ type KeyProps = {
   selected?: boolean
   disabled?: boolean
   later?: boolean
+  invite?: boolean
   go?: boolean
   children?: ReactNode
 }
-export function Tile({ name, act, hint, selected, disabled, later, go, children }: KeyProps) {
+export function Tile({ name, act, hint, selected, disabled, later, invite, go, children }: KeyProps) {
   return (
     <button
-      className={'hb-tile' + (go ? ' hb-go' : '')}
+      className={'hb-tile' + (go ? ' hb-go' : '') + (invite ? ' hb-invite' : '')}
       aria-label={name}
       onClick={act}
       disabled={disabled}
@@ -108,7 +109,7 @@ export function useDelay() {
   const timer = useRef<number>(undefined)
   const [busy, set] = useState(false)
   useEffect(() => () => clearTimeout(timer.current), [])
-  function run(ms: number, end: () => void) {
+  function run(ms: number, end: () => void, stillMs = 30) {
     if (timer.current !== undefined) return
     set(true)
     timer.current = window.setTimeout(
@@ -117,7 +118,7 @@ export function useDelay() {
         set(false)
         end()
       },
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : ms,
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? stillMs : ms,
     )
   }
   return { busy, run }

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
-import { Bath, ArrowBigUp, ArrowBigDown, Waves, Equal, MoveLeft } from 'lucide-react'
+import { Bath, CircleHelp, Waves, Equal, MoveDown, MoveUp } from 'lucide-react'
 import { asset } from '../../assets'
-import type { GameProps } from '../../kit'
+import { Art, type GameProps, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes, useDelay } from './shared'
 const hats = [
   'crown',
@@ -64,11 +64,19 @@ function Pool({ y }: { y: number }) {
 }
 export function DuckDrain({ round, win }: GameProps) {
   const n = round % 3
-  const goals = [
-    [2, 0],
-    [2, 1, 0],
-    [3, 1, 0],
-  ][n]
+  const goals =
+    round < 3
+      ? [
+          [2, 0],
+          [2, 1, 0],
+          [3, 1, 0],
+        ][n]
+      : [
+          [1, 0],
+          [3, 1, 0],
+          [2, 1, 0],
+        ][n]
+  const [help, ask] = useState(false)
   const [step, advance] = useState(0)
   const [order, line] = useState<number[]>([])
   const [lead, choose] = useState(-1)
@@ -77,14 +85,19 @@ export function DuckDrain({ round, win }: GameProps) {
   const { busy, run } = useDelay()
   const count = 3 + n
   const remaining = count - order.length
-  const goal = goals[step]
+  const goal = goals[step] ?? 0
   const done = step === goals.length
+  useStageHint(done ? 'duck-lead' : undefined)
   const ducks = seq(count)
+  const top = ducks.filter((d) => !order.includes(d))
+  const extras = top.slice(0, Math.max(0, remaining - goal))
+  const kept = top.slice(extras.length)
   const x = (i: number) => 50 + 19.9 * (i - (count - 1) / 2)
   const bottom = (i: number) => 50 + 19.9 * (i - (order.length - 1) / 2)
   const up = order.includes(ride)
   function move(i: number) {
     if (busy) return
+    ask(false)
     send(i)
     run(850, () => {
       line(order.includes(i) ? order.filter((j) => j !== i) : [...order, i])
@@ -111,6 +124,19 @@ export function DuckDrain({ round, win }: GameProps) {
             ))}
           </svg>
           <Pool y={60} />
+          {train.map((i, j) => (
+            <span
+              key={i}
+              className="hb-parade-hat"
+              style={{
+                ...pos(100 - x(j), 13 + Math.abs(j - (count - 1) / 2) * 7, 14),
+                background: lead === i ? '#ffe669' : 'white',
+                borderRadius: '50%',
+              }}
+            >
+              <Art name={hats[i + n * 3]} size="83%" />
+            </span>
+          ))}
           {train.map((i, j) => (
             <button
               key={i}
@@ -149,14 +175,34 @@ export function DuckDrain({ round, win }: GameProps) {
           <div
             className="hb-card hb-count"
             role="img"
-            aria-label={'Keep ' + goal}
-            style={pos(50, 10, 75, 15)}
+            aria-label={
+              'Keep ' +
+              goal +
+              ', ' +
+              remaining +
+              ' left. ' +
+              (remaining === goal
+                ? 'Ready'
+                : extras.length
+                  ? 'Slide ' + extras.length
+                  : 'Lift ' + (goal - remaining))
+            }
+            style={pos(50, 10, 90, 15)}
           >
             <span style={{ color: '#088b87' }}>{goal}</span>
             {goal ? (
               seq(goal).map((i) => (
-                <span key={i} style={{ width: '10cqmin' }}>
-                  <Duck i={0} shadow />
+                <span
+                  key={i}
+                  style={{ width: '10cqmin', position: 'relative' }}
+                  className={i < kept.length ? 'hb-kept' : 'hb-missing'}
+                >
+                  {i < kept.length ? <Duck i={kept[i] + 3 * n} /> : <Duck i={0} shadow />}
+                  {help && i === kept.length && (
+                    <span className="hb-lift-cue" style={pos(50, 50, 100)}>
+                      <Duck i={order[order.length - 1] + 3 * n} />
+                    </span>
+                  )}
                 </span>
               ))
             ) : (
@@ -164,8 +210,17 @@ export function DuckDrain({ round, win }: GameProps) {
             )}
             {remaining === goal ? (
               <Equal style={{ width: '11cqmin' }} />
+            ) : extras.length ? (
+              <>
+                <MoveDown strokeWidth={3} style={{ width: '10cqmin', color: '#b54a30' }} />
+                {extras.map((i, j) => (
+                  <span key={i} className={'hb-extra' + (help && j === 0 ? ' hb-slide-cue' : '')}>
+                    <Duck i={i + n * 3} />
+                  </span>
+                ))}
+              </>
             ) : (
-              <MoveLeft style={{ width: '11cqmin' }} />
+              <MoveUp strokeWidth={3} style={{ width: '10cqmin', color: '#155395' }} />
             )}
             {remaining}
           </div>
@@ -205,7 +260,7 @@ export function DuckDrain({ round, win }: GameProps) {
                 onClick={() => move(i)}
               >
                 {ride !== i && <Duck i={i + 3 * n} />}
-                {needed && !busy && <Hand later={order.length > 0} />}
+                {needed && !busy && <Hand later={!help} />}
               </button>
             )
           })}
@@ -226,9 +281,9 @@ export function DuckDrain({ round, win }: GameProps) {
             {remaining === goal ? (
               <Tile go name="Open gate" disabled={busy} hint act={() => advance(step + 1)} />
             ) : (
-              <span className="hb-card" style={{ width: '18cqmin', height: '16cqmin', color: '#1076aa' }}>
-                {remaining < goal ? <ArrowBigUp /> : <ArrowBigDown />}
-              </span>
+              <Tile name="Show me a duck" act={() => ask(true)} disabled={busy}>
+                <CircleHelp />
+              </Tile>
             )}
           </Dock>
         </>

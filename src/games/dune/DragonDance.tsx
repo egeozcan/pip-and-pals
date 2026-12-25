@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Clover, Flower2, Heart, Moon, Star, Sun } from 'lucide-react'
-import type { GameProps } from '../../kit'
+import { createPortal } from 'react-dom'
+import { Clover, Flower2, Heart, Moon, Palette, Star, Sun } from 'lucide-react'
+import { useStageHint, type GameProps } from '../../kit'
 import { at, Burst, Hand, Stage, useMotion } from './shared'
 import './dragon.css'
 
@@ -39,8 +40,9 @@ function Head() {
   </svg>
 }
 
-export function DragonDance({ round, win }: GameProps) {
+export function DragonDance({ round, win, hintTarget }: GameProps) {
   const [phrase, setPhrase] = useState(0)
+  const [design, setDesign] = useState<number[]>([])
   const [placed, setPlaced] = useState(0)
   const [wrong, setWrong] = useState({ value: -1, count: 0 })
   const [busy, setBusy] = useState(false)
@@ -50,14 +52,18 @@ export function DragonDance({ round, win }: GameProps) {
     const unit = round % 3 === 0 ? [0,1] : round % 3 === 1 ? [0,0,1] : [0,1,2]
     return { unit, pattern: Array.from({ length: 6 }, (_, j) => (k + unit[j % unit.length]) % motifs.length) }
   }
-  const { unit, pattern } = make(phrase)
-  const choices = [0,1,2].map(n => (pattern[0] + (n + round + phrase) % 3) % motifs.length)
-  const cursor = 6 - unit.length + placed
+  const { unit, pattern: sample } = make(phrase)
+  const composing = phrase > 0 && design.length < unit.length
+  useStageHint(composing ? 'invent-pattern' : undefined)
+  const pattern = phrase ? sample.map((n,i) => design[i % unit.length] ?? n) : sample
+  const choices = [0,1,2].map(n => (sample[0] + (n + round + phrase) % 3) % motifs.length)
+  const cursor = composing ? design.length : 6 - unit.length + placed
   const correct = pattern[cursor]
   const compare = cursor - unit.length
-  const help = wrong.value !== -1 || (!placed && !phrase)
+  const help = !composing && (wrong.value !== -1 || !placed)
   function pick(value: number) {
     if (busy) return
+    if (composing) return setDesign([...design,value])
     setWrong({ value: value === correct ? -1 : value, count: wrong.count + 1 })
     if (value !== correct) return
     setPlaced(placed + 1)
@@ -68,12 +74,20 @@ export function DragonDance({ round, win }: GameProps) {
     }
   }
   return <Stage id="dragon-dance">
+    {hintTarget && !composing && createPortal(
+      <span className="du-pattern-example">
+        {pattern.map((n,i) => <span key={i} className={i === cursor ? 'du-next-symbol' : ''} data-motif={motifs[n].title}>
+          <Badge index={n}/>
+        </span>)}
+      </span>, hintTarget
+    )}
     {phrase > 0 && <div className="du-pos du-garland" style={at(50,8)}>
       {make(0).pattern.map((n,i) => <span key={i}><Badge index={n} /></span>)}
     </div>}
-    <div key={placed} className={'du-pos ' + (placed ? 'du-jiggle' : 'du-bob')} style={{ ...at(50,26), width: '48cqmin', height: '32cqmin' }}>
+    <div key={placed + '-' + design.length} className={'du-pos ' + (placed || design.length ? 'du-jiggle' : 'du-bob')} style={{ ...at(50,26), width: '48cqmin', height: '32cqmin' }}>
       <Head />
-      {placed > 0 && [-1,1].map(s => <span className="du-pos du-exhale" style={at(s === -1 ? -11 : 111, 63, 12)} key={s}>
+      {composing && <Palette className="du-pos du-design" style={at(-12,60,14)} />}
+      {!composing && (placed > 0 || design.length > 0) && [-1,1].map(s => <span className="du-pos du-exhale" style={at(s === -1 ? -11 : 111, 63, 12)} key={s}>
         <Badge index={pattern[cursor-1]} />
       </span>)}
     </div>
@@ -91,16 +105,17 @@ export function DragonDance({ round, win }: GameProps) {
     {pattern.map((n,i) => <span key={i} role="img" aria-label={'Medallion ' + (i+1) + ' ' + (i < cursor ? motifs[n].title : i === cursor ? 'next' : 'blank')}
       className={'du-pos du-medal' + (i === cursor || (i === compare && help && !busy) ? ' du-ring' : '')}
       style={{ ...at(10+i*16,54), width: '14.8%', maxWidth: '18cqmin', aspectRatio: '1' }}>
-      {i < cursor ? <span className="du-shimmy" key={placed} style={{ animationDelay: (5-i) * 45 + 'ms' }}><Badge index={n} /></span> :
+      {i < cursor ? <span className="du-shimmy" key={cursor} style={{ animationDelay: (5-i) * 45 + 'ms' }}><Badge index={n} /></span> :
+        composing && i % unit.length < design.length ? <span className="du-echo"><Badge index={n}/></span> :
         <i className="du-empty" />}
       {i === compare && help && wrong.value !== -1 && <span key={'try-' + wrong.count} className="du-pos du-try-badge du-jiggle" style={at(50,-49,12)}><Badge index={wrong.value} /></span>}
       {busy && phrase === 1 && <Burst color={motifs[n].color} />}
     </span>)}
-    <div className="du-pos du-badges" style={at(50,83)}>
-      {choices.map((n,i) => <button key={i} className={'du-btn' + (n === correct && !help ? ' du-quiet' : '')} aria-label={'Add ' + motifs[n].title}
+    <div className={'du-pos du-badges' + (composing ? ' du-palette' : '')} style={at(50,83)}>
+      {choices.map((n,i) => <button key={i} className={'du-btn' + (n === correct && !help && !composing ? ' du-quiet' : '')} aria-label={(composing ? 'Design with ' : 'Add ') + motifs[n].title}
         aria-disabled={busy} onClick={() => pick(n)}>
         <Badge index={n} />
-        {n === correct && !busy && <Hand left={i === 2} />}
+        {!composing && n === correct && !busy && <Hand left={i === 2} />}
       </button>)}
     </div>
   </Stage>

@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
-import type { GameProps } from '../../kit'
-import { at, Burst, Face, Hand, Stage, useMotion } from './shared'
+import { useStageHint, type GameProps } from '../../kit'
+import { at, Burst, Face, Hand, Stage } from './shared'
 import './moon.css'
 
 function Rover({ level }: { level: number }) {
@@ -52,25 +52,27 @@ function rotate(i: number, turns: number): number {
 export function MoonWheels({ round, win }: GameProps) {
   const [home, ...rocks] = (round % 2 ? [12,13,0,7] : [12,8,2,15]).map(n => rotate(n, round%4))
   const holes = (round % 2 ? [3,5,15] : [0,3,9]).map(n => rotate(n, round%4))
-  const [trail, setTrail] = useState([home])
+  const [visited, explore] = useState([home])
+  const [position, move] = useState(home)
+  const tiles = useRef<(HTMLButtonElement | null)[]>([])
   const [goal, setGoal] = useState<number>()
   const [done, setDone] = useState(false)
-  const [dust, setDust] = useState(false)
-  const after = useMotion()
-  const position = trail[trail.length-1]
-  const found = rocks.filter(r => trail.includes(r))
+  const [turn, advance] = useState(0)
+  const [crater, bump] = useState(-1)
+  const found = rocks.filter(r => visited.includes(r))
+  useStageHint(found.length === 3 ? 'rover-home' : undefined)
   const available = (p: number) => moves.map(d => d+p).filter(n =>
     n >= 0 && n < 16 && !holes.includes(n) && Math.abs(n%4 - p%4) <= 1)
 
-  // A breadth-first search gives a single useful step, even after a detour.
+  // Keep the route up to date if the driver takes a detour.
   const queue = [[position]]
   const seen = new Set([position])
-  let hint = position
+  let route: number[] = []
   while (queue.length) {
     const path = queue.shift()!
     const tile = path[path.length-1]
     if (goal !== undefined ? tile === goal : found.length === 3 ? tile === home : rocks.includes(tile) && !found.includes(tile)) {
-      hint = path[1]
+      route = path
       break
     }
     for (const n of available(tile)) {
@@ -81,22 +83,32 @@ export function MoonWheels({ round, win }: GameProps) {
   }
 
   function go(n: number) {
-    if (done) return
+    if (done || n < 0 || n >= 16) return
+    bump(holes.includes(n) ? n : -1)
+    if (holes.includes(n)) return
     if (!available(position).includes(n)) {
-      setGoal(rocks.includes(n) && !found.includes(n) ? n : undefined)
+      setGoal(n === goal || n === position ? undefined : n)
       return
     }
-    setTrail([...trail,n])
-    if (goal === n || (rocks.includes(n) && found.length === 2)) setGoal(undefined)
-    setDust(true)
-    after(320, () => setDust(false))
+    move(n)
+    if (!visited.includes(n)) explore([...visited,n])
+    if (goal === n || (rocks.includes(n) && !found.includes(n) && found.length === 2)) setGoal(undefined)
+    advance(turn + 1)
     if (found.length === 3 && n === home) { setDone(true); win() }
   }
   function drive(e: KeyboardEvent) {
     const d = keys.indexOf(e.key)
     if (d === -1) return
     e.preventDefault()
-    go(position + moves[d])
+    const n = position + moves[d]
+    if (Math.abs(n % 4 - position % 4) > 1) return
+    if (available(position).includes(n)) {
+      go(n)
+      tiles.current[n]?.focus({preventScroll:true})
+    } else {
+      if (holes.includes(n)) bump(n)
+      tiles.current[position]?.focus({preventScroll:true})
+    }
   }
   return <Stage id="moon-wheels">
     <div className="du-pos du-gems" style={at(50,7)}>
@@ -104,27 +116,33 @@ export function MoonWheels({ round, win }: GameProps) {
         <Crystal kind={(i+round)%3} />{found.includes(n) && <Burst />}
       </span>)}
     </div>
+    {goal !== undefined && !done && <svg className="du-fill du-map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <polyline points={route.map(n => spot(n).join(',')).join(' ')} stroke="#473481" strokeWidth="1.8"
+        fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray=".6 3.2"/>
+    </svg>}
     <div onKeyDown={drive}>
       {Array.from({ length: 16 },(_,i) => {
         const adjacent = available(position).includes(i)
         const Arrow = arrows[moves.indexOf(i-position)]
         const kind = rocks.indexOf(i)
-        const gem = kind !== -1 && !trail.includes(i)
+        const gem = kind !== -1 && !visited.includes(i)
         const label = i === position ? 'rover' : holes.includes(i) ? 'crater' : gem ? 'crystal' : i === home ? 'lander' : 'ground'
-        return <button key={i} style={at(...spot(i))} aria-label={'Tile ' + (i+1) + ' ' + label + (adjacent ? ' reachable' : '')}
-          className={'du-pos du-moon-tile' + (adjacent ? ' du-near' : '')} onClick={() => go(i)}>
-          {holes.includes(i) ? <span className="du-hole" /> :
+        return <button key={i} ref={node => { tiles.current[i] = node }} style={at(...spot(i))}
+          aria-label={'Tile ' + (i+1) + ' ' + label + (adjacent ? ' reachable' : '')}
+          className={'du-pos du-moon-tile' + (adjacent ? ' du-near' : '') + (i === goal ? ' du-ring' : '')}
+          aria-pressed={i === goal} onClick={() => go(i)}>
+          {holes.includes(i) ? <span className={'du-hole' + (crater === i ? ' du-bump du-jiggle' : '')} /> :
             gem ? <span className="du-pos" style={at(50,50,14)}><Crystal kind={(kind + round) % 3} /></span> :
-            i === home ? <span className={'du-fill' + (done ? ' du-lift' : '')}><Lander /></span> :
-            trail.includes(i) ? <span className="du-tracks" /> : <i />}
+            i === home ? <span className={'du-fill' + (done ? ' du-lift' : found.length === 3 ? ' du-launch-ready' : '')}><Lander /></span> :
+            visited.includes(i) ? <span className="du-tracks" /> : <i />}
           {adjacent && <Arrow className="du-waypoint" />}
-          {hint === i && !done && <Hand left={i%4 === 3} />}
+          {route[1] === i && !done && <Hand left={i%4 === 3} />}
           {i === home && found.length === 3 && <Burst />}
         </button>
       })}
     </div>
     {!done && <span className="du-pos du-buggy" style={at(...spot(position),19)}>
-      <Rover level={found.length} />{dust && <Burst color="#dbc9ea" key={trail.length} />}
+      <Rover level={found.length} />{!!turn && <Burst color="#dbc9ea" key={turn} />}
     </span>}
   </Stage>
 }

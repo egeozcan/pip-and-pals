@@ -13,12 +13,15 @@
 .du-boat, .du-ferry { width: 18cqmin; height: 25cqh }
 .du-boat.du-side { width: 24cqmin; height: 18cqmin }
 .du-berth { border-radius: 42%; border: .8cqmin dashed #fffc; background: #fff3 }
-.du-stage .du-boat { transition: top .36s ease, left .36s ease }
+.du-stage .du-boat { transition: top .36s ease, left .36s ease; touch-action: none; cursor: grab }
+.du-stage .du-boat:active { cursor: grabbing }
 .du-hull { position: absolute; width: 18cqmin; height: 25cqmin; left: 50%; top: 50%; translate: -50% -50%; rotate: 90deg }
 .du-deck { background: white; border-radius: 50%; padding: .5cqmin; box-shadow: 0 .45cqmin 0 #71553540 }
 .du-deck svg { width: 8cqmin; height: 8cqmin }
+.du-parked { background: #007867; color: white; border: 2px solid white }
+.du-parked svg + svg { position: absolute; right: -40%; bottom: -31%; width: 5.5cqmin; height: 5.5cqmin; padding: 5%; border-radius: 50%; color: #355976; background: #fffaf3; stroke-width: 3 }
 .du-stage .du-guide-boat { outline: .8cqmin dashed white; background: #fff7; border-radius: 50% }
-.du-stage .du-ferry { width: 29cqmin; height: 20cqmin; transition: left .85s ease-in-out }
+.du-stage .du-ferry { width: 29cqmin; height: 20cqmin; transition: left .85s ease-in-out; touch-action: none }
 .du-ferry .du-hull { width: 20cqmin; height: 31cqmin }
 .du-sail::before { content: ''; position: absolute; width: 60%; left: -45%; height: 45%; border-block: .8cqmin dashed white; border-radius: 80% }
 .du-cargo { position: absolute; left: -11%; top: -5%; filter: drop-shadow(0 2px 0 white) }

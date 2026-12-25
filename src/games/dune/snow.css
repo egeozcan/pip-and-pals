@@ -1,13 +1,18 @@
 .du-snow-lace { background: #e6daf7 }
 .du-folded { width: 65cqmin; height: 67.41cqmin; filter: drop-shadow(0 .75cqmin 0 white) drop-shadow(0 1cqmin .5cqmin #39306a48) }
 .du-stage .du-folded button { border-radius: 50%; box-shadow: inset 0 0 0 .4cqmin white }
-.du-snip { position: absolute; width: 75%; height: 75%; left: -58%; top: -30%; transform: rotate(97deg); animation: du-pop .5s both }
+.du-snip { position: absolute; width: 75%; height: 75%; left: 12%; top: -68%; transform: rotate(97deg); animation: du-pop .5s both }
+.du-folded > svg { overflow: visible }
+.du-snip-preview { position: absolute; top: 0; width: 100%; height: 100%; border-radius: 50% }
+.du-folded button:focus-visible .du-snip-preview { outline: 3px dashed #1342b4; outline-offset: -6px }
 .du-stage .du-unfold { width: 45cqmin; height: 24cqmin; border-radius: 14cqmin; background: #414478; border: 1cqmin solid white; box-shadow: 0 1cqmin #37245566; color: white; padding: 1cqmin 3cqmin }
 .du-stage .du-unfold:disabled { filter: none; opacity: .9 }
 .du-unfold > span:first-of-type { width: 22cqmin; height: 22cqmin }
 .du-unfold > svg { width: 12cqmin; margin-right: 1cqmin }
 .du-lace { filter: drop-shadow(0 .9cqmin 0 #fff) drop-shadow(0 1cqmin .9cqmin #34346f65) }
 .du-open { animation: du-open .75s both ease-out }
+.du-stage .du-paper-choice svg { width: 88%; height: 88% }
+.du-lace path { transition: fill .3s ease }
 @keyframes du-open { from { rotate: 0deg } }
 .du-snow-window { background: #354c7ea8 }
 .du-flurry { animation: du-flurry 5s infinite linear }

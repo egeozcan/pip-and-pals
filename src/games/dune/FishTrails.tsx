@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { Check, Undo2 } from 'lucide-react'
 import type { GameProps } from '../../kit'
-import { at, Burst, Hand, Stage } from './shared'
+import { at, Hand, Stage } from './shared'
 import './fish.css'
 
 type Point = { x: number; y: number }
@@ -52,20 +52,43 @@ function Swimmer({ n, points, baby = false }: { n: number; points: Point[]; baby
 
 const clamp = (n: number) => Math.max(11, Math.min(89, n))
 const limit = (p: Point) => ({ x: clamp(p.x), y: clamp(p.y) })
-function loop(p: Point) {
-  const x = Math.max(29, Math.min(71, p.x))
+function loop(p: Point, style: number) {
+  const x = Math.max(31, Math.min(69, p.x))
   const y = Math.max(29, Math.min(71, p.y))
-  return Array.from({ length: 49 }, (_, i) => ({ x: x + 18 * Math.sin(i * Math.PI / 24), y: y + 18 * Math.cos(i * Math.PI / 24) }))
+  return Array.from({ length: 49 }, (_, i) => {
+    const t = i * Math.PI / 24
+    if (style === 1) return { x: x + 20 * Math.sin(t), y: y + 12 * Math.sin(2*t) }
+    if (style === 2) return { x: x + 20 * (i / 24 - 1), y: y + 12 * Math.sin(2*t) }
+    return { x: x + 18 * Math.sin(t), y: y + 18 * Math.cos(t) }
+  })
 }
 
 export function FishTrails({ win, round }: GameProps) {
-  const [paths, setPaths] = useState<Point[][]>([])
+  const [paths, setPaths] = useState<{points: Point[], fish: number}[]>([])
+  const [selected, choose] = useState(0)
   const [draft, setDraft] = useState<Point[]>([])
   const [cursor, setCursor] = useState({ x: 50, y: 50 })
   const [done, setDone] = useState(false)
   const skin = (i: number) => (round * 2 + i) % skins.length
+  const guide = useRef<SVGPathElement>(null)
+  const finger = useRef<HTMLSpanElement>(null)
+  const teaching = !paths.length && !draft.length
+  useEffect(() => {
+    const path = guide.current
+    if (!path || !finger.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const length = path.getTotalLength()
+    const points = Array.from({length: 50}, (_,i) => {
+      const {x,y} = path.getPointAtLength(length * i/49)
+      return { left: x + '%', top: y + '%', opacity: i === 0 || i === 49 ? 0 : 1 }
+    })
+    const animation = finger.current.animate(points,{duration: 3000, iterations: Infinity, easing: 'ease-in-out'})
+    return () => animation.cancel()
+  },[teaching])
   const place = (points: Point[]) => {
-    if (paths.length < 3) setPaths([...paths, points])
+    if (paths.length < 3) {
+      setPaths([...paths, {points, fish: selected}])
+      choose((selected + 1) % 3)
+    }
     setDraft([])
   }
   function pointer(e: PointerEvent<HTMLButtonElement>) {
@@ -73,7 +96,7 @@ export function FishTrails({ win, round }: GameProps) {
     return limit({ x: (e.clientX - left) / width * 100, y: (e.clientY - top) / height * 100 })
   }
   function draw(e: PointerEvent<HTMLButtonElement>) {
-    if (!e.isPrimary || paths.length === 3) return
+    if (!e.isPrimary || paths.length === 3 || (e.type === 'pointerdown' && e.button)) return
     const p = pointer(e)
     if (e.type === 'pointerdown') {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -84,7 +107,7 @@ export function FishTrails({ win, round }: GameProps) {
       const length = Math.floor(distance / 1.5)
       const next = length && draft.length < 600 ? [...draft, ...Array.from({ length }, (_, i) =>
         ({ x: prev.x + (p.x - prev.x) * (i + 1) / length, y: prev.y + (p.y - prev.y) * (i + 1) / length }))] : draft
-      if (e.type === 'pointerup') place(next.length < 6 ? loop(p) : next)
+      if (e.type === 'pointerup') place(next.length < 6 ? loop(p,selected) : next)
       else if (next !== draft) setDraft(next)
     }
   }
@@ -105,38 +128,46 @@ export function FishTrails({ win, round }: GameProps) {
   return <Stage id="fish-trails">
     <button className="du-water" aria-label="Draw a swimming path" disabled={paths.length === 3}
       onPointerDown={draw} onPointerMove={draw} onPointerUp={draw} onPointerCancel={() => setDraft([])}
-      onClick={e => { if (!e.detail) place(loop(cursor)) }} onKeyDown={steer}>
-      {paths.map((points, i) => <span className="du-fill" key={i}>
-        <Swimmer n={skin(i)} points={points} />
-        {done && <Swimmer n={skin(i)} points={points} baby />}
+      onClick={e => { if (!e.detail) place(loop(cursor,selected)) }} onKeyDown={steer}>
+      {paths.map(({points,fish}, i) => <span className="du-fill" key={i}>
+        <Swimmer n={skin(fish)} points={points} />
+        {done && <Swimmer n={skin(fish)} points={points} baby />}
       </span>)}
       <svg className="du-fill du-trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        {!paths.length && !draft.length && <path d={sample} fill="none" stroke="white" strokeWidth="1.2" strokeDasharray="2 2" />}
-        {[...paths, draft].map((points, i) => !points.length ? null : <g key={i} fill={skins[skin(i)][0]} strokeLinecap="round" strokeLinejoin="round">
-          <polyline points={points.map(p => p.x + ',' + p.y).join(' ')} stroke={skins[skin(i)][0]} strokeWidth="2.5" opacity=".8" fill="none" />
+        {teaching && <path ref={guide} d={sample} fill="none" stroke="white" strokeWidth="1.2" strokeDasharray="2 2" />}
+        {[...paths, {points:draft, fish:selected}].map(({points, fish}, i) => !points.length ? null : <g key={i} fill={skins[skin(fish)][0]} strokeLinecap="round" strokeLinejoin="round">
+          <polyline points={points.map(p => p.x + ',' + p.y).join(' ')} stroke={skins[skin(fish)][0]} strokeWidth="2.5" opacity=".8" fill="none" />
           <polyline points={points.map(p => p.x + ',' + p.y).join(' ')} stroke="white" strokeWidth=".55" fill="none" />
           {points.filter((_, n) => n % Math.max(4, Math.floor(points.length / 30)) === 0).map((p, n) =>
             <g key={n} transform={`translate(${p.x} ${p.y})`} stroke="white" strokeWidth=".4">
-              {i === 0 ? <path d="M0 -2L.6 -.6L2 0L.6 .6L0 2L-.6 .6L-2 0L-.6 -.6Z" /> :
-                i === 1 ? <circle r="1.5" /> : <path d="M0 1 Q-3 3 -1 0 Q-3 -3 0 -1 Q3 -3 1 0 Q3 3 0 1" />}
+              {fish === 0 ? <path d="M0 -2L.6 -.6L2 0L.6 .6L0 2L-.6 .6L-2 0L-.6 -.6Z" /> :
+                fish === 1 ? <circle r="1.5" /> : <path d="M0 1 Q-3 3 -1 0 Q-3 -3 0 -1 Q3 -3 1 0 Q3 3 0 1" />}
             </g>)}
         </g>)}
       </svg>
-      {paths.length < 3 && <>
-        <span className="du-pos du-bob" style={at(draft.at(-1)?.x ?? 15, draft.at(-1)?.y ?? 66, 21)}><Fish n={skin(paths.length)} /></span>
-        {!draft.length && <span className="du-pos" style={at(80, 31, 12)}><i className="du-pearl" /><Hand left /></span>}
+      {!done && paths.length < 3 && <>
+        <span className="du-pos du-bob" style={at(draft.at(-1)?.x ?? 15, draft.at(-1)?.y ?? 66, 21)}><Fish n={skin(selected)} /></span>
+        {teaching && <>
+          <span className="du-pos" style={at(85,32,12)}><i className="du-pearl"/></span>
+          <span className="du-pos" ref={finger} style={at(85,32,12)}><Hand left/></span>
+        </>}
         <span className="du-pos du-fish-cursor aim-cursor" style={at(cursor.x, cursor.y, 13)} />
       </>}
     </button>
-    <div className="du-pos du-fishbar" style={at(50, 88)}>
-      <button className="du-btn" disabled={!paths.length} aria-label="Undo fish" onClick={() => setPaths(paths.slice(0, -1))}><Undo2 /></button>
-      {[0,1,2].map(n => <span key={n} className={n === paths.length ? 'du-current' : ''}>
-        <Fish n={skin(n)} />{paths[n] && <Check />}
-      </span>)}
+    {!done && <div className="du-pos du-fishbar" style={at(50, 88)}>
+      <button className="du-btn" disabled={!paths.length} aria-label="Undo fish"
+        onClick={() => { choose(paths.at(-1)!.fish); setPaths(paths.slice(0,-1)) }}><Undo2 /></button>
+      {['circle','figure eight','wave'].map((shape,n) => <button key={n} className="du-fish-choice"
+        aria-label={'Choose ' + shape + ' fish'} disabled={paths.length === 3} aria-pressed={selected === n && paths.length < 3}
+        onClick={() => choose(n)}>
+        <Fish n={skin(n)} />
+        <svg viewBox="0 0 50 18" aria-hidden><polyline points={loop({x:25,y:50},n).map(p => (p.x-6)+','+(9+(p.y-50)*.4)).join(' ')}
+          fill="none" stroke="#fef9dd" strokeWidth="2.5" strokeLinecap="round"/></svg>
+      </button>)}
       <button className="du-btn du-go" disabled={!paths.length} aria-label="Swim together"
         onPointerUp={finishTouch} onClick={() => { setDone(true); win() }}>
-        <Check />{paths.length === 3 && !done && <Hand left />}{done && <Burst />}
+        <Check />{paths.length === 3 && <Hand left />}
       </button>
-    </div>
+    </div>}
   </Stage>
 }

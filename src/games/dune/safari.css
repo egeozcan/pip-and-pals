@@ -8,12 +8,15 @@
   box-shadow: 0 1cqmin 1cqmin #73432440; background: white;
 }
 .du-print > svg:first-child { width: 50%; height: 50%; color: white; stroke-width: 3 }
-.du-print.du-raised { scale: 1.28; z-index: 1 }
+.du-stage .du-print { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); border-radius: 2cqmin; min-width: 48px; min-height: 48px }
 .du-portrait { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 1cqmin; isolation: isolate; background: #ffeeaf }
 .du-model, .du-portrait .game-backdrop { transition: height .32s, width .32s, scale .32s }
 .du-portrait .du-model img:first-child { display: block }
 .du-complete { width: 95%; height: 80%; flex-wrap: wrap; align-content: center; gap: 1cqmin 3cqmin }
 .du-complete .du-print { width: 39cqmin }
+.du-complete.du-editable .du-print { width: 31cqmin }
+.du-print.du-pos { position: absolute }
+.du-print.du-review { padding: 2cqmin 2cqmin 5cqmin }
 .du-subject > span:not(.du-hand), .du-pose svg, .du-print > svg.du-pos { background: #fff; padding: 1.4cqmin; border-radius: 50%; box-shadow: 0 .6cqmin .5cqmin #47384266 }
 .du-subject > span > svg { width: 100%; height: 100%; stroke-width: 3 }
 .du-view { border: 1.2cqmin solid #234460; background: #234460; border-radius: 4cqmin; box-shadow: 0 0 0 .65cqmin white,0 1.6cqmin #0003 }
@@ -32,3 +35,9 @@
 .du-zoom > svg { position: absolute; width: 43%; height: 43%; bottom: -3%; right: -7%; border-radius: 50%; background: #284365; color: white }
 .du-stage .du-shutter:not(.du-go) { border-radius: 50%; background: #ef654d; box-shadow: 0 1cqmin #843138; color: white }
 .du-stage .du-pose { min-width: 48px; min-height: 48px }
+.du-stage .du-position { cursor: crosshair; border-radius: 3cqmin; scale: 1 !important }
+.du-accessory, .du-grip { transition: top .2s, left .2s }
+.du-grip { width: 31%; aspect-ratio: 1; border-radius: 50%; border: .7cqmin dashed white; box-shadow: 0 0 0 .45cqmin #075e71; pointer-events: none }
+.du-grip .du-hand { animation: du-tap 1.2s 2, du-hide .2s 2.4s forwards }
+@keyframes du-hide { to { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .du-grip .du-hand { animation: none } }

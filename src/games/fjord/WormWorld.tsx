@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Undo2, Waves } from 'lucide-react'
+import { RotateCw, Undo2, Waves } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
 import { at, clamp, Face, Hand, point, range, Scene, Sparkles, useAim, type Point } from './shared'
 import './worm.css'
@@ -47,10 +47,14 @@ export function WormWorld({ round, win }: GameProps) {
   const [done, flood] = useState(false)
   const { cursor, move, steer, aim } = useAim({ x: 50, y: 55 })
   const garden = gardens[round % 3]
+  const [choices, plant] = useState([0, 0, 0])
+  const crops = choices.map((offset, i) => gardens[(round + offset) % gardens.length].crops[i])
   const roots = garden.depths.map((y, i) => ({ x: [16, 50, 84][i], y }))
   const treasures = range(3).map(i => ({ x: [17, 72, 37][i], y: [78, 74, 55 + (round % 3) * 7][i], name: prizes[(i + round) % prizes.length] }))
   const tracks = [start, ...paths.flat(), ...draft]
   const head = tracks.at(-1)!
+  const atRoot = roots.some(p => Math.hypot(p.x-head.x, p.y-head.y) < 15)
+  const restingY = done && atRoot ? Math.min(87, head.y + 24) : head.y
   const hats = new Map<number, string | undefined>()
   const taken = new Set<number>()
   let hat: string | undefined
@@ -89,7 +93,7 @@ export function WormWorld({ round, win }: GameProps) {
   return (
     <Scene id="worm-world">
       <button
-        className="fj-full fj-draw fj-soil"
+        className={'fj-full fj-draw fj-soil' + (done ? ' fj-bloom' : '')}
         aria-label="Dig a tunnel"
         onPointerDown={dig}
         onPointerMove={dig}
@@ -150,28 +154,32 @@ export function WormWorld({ round, win }: GameProps) {
                 <ellipse cx="30" cy="16" rx="10" ry="7" fill="#ffc261" stroke="#9e552a" strokeWidth="2" />
               </svg>
               {reached && (
-                <Art name={done ? garden.crops[i] : 'seedling'} size={done ? '140%' : '108%'} className="fj-at fj-bob" style={at(50, -11)} />
+                <Art name={done ? crops[i] : 'seedling'} size={done ? '140%' : '108%'} className="fj-at fj-bob" style={at(50, -11)} />
               )}
-              {prize && Math.hypot(head.x - x, head.y - y) > 10 && <Art name={prize} size="66%" className="fj-at" style={at(96, 0)} />}
+              {reached && !done && <Art key={crops[i]} name={crops[i]} size="58%" className="fj-at fj-pop" style={at(46, -47)} />}
+              {prize && (done || Math.hypot(head.x - x, head.y - y) > 10) && <Art name={prize} size="66%" className="fj-at" style={at(96, 0)} />}
               {next?.x === x && !draft.length && <Hand left={i === 2} later={paths.length > 0} />}
             </span>
           )
         })}
-        <span className={'fj-at fj-worm' + (done ? ' fj-bob' : '')} style={at(head.x, head.y, 21)}>
+        <span className={'fj-at fj-worm' + (done ? ' fj-bob' : '')} style={at(head.x, restingY, 21)}>
           <Worm />
           {hat && <Art name={hat} size="53%" className="fj-at" style={at(80, head.y < 20 ? 24 : 4)} />}
           {done && <Sparkles />}
         </span>
         {aim}
       </button>
-      <div className="fj-tray">
+      {!done && <div className="fj-tray">
         <button className="fj-tile" disabled={!paths.length || !!draft.length} aria-label="Undo tunnel" onClick={() => save(paths.slice(0, -1))}>
           <Undo2 />
         </button>
         {roots.map((_, i) => (
-          <span key={i} className="fj-plant-badge">
-            <Art name={garden.crops[i]} style={{ filter: hats.has(i) ? 'none' : 'grayscale(1) opacity(.42)' }} />
-          </span>
+          <button key={i} className="fj-tile fj-plant-badge" aria-label={'Choose crop ' + (i + 1)}
+            aria-description={crops[i]} disabled={!!draft.length || done}
+            onClick={() => plant(choices.map((n,j) => i === j ? (n + 1) % gardens.length : n))}>
+            <Art key={crops[i]} name={crops[i]} className="fj-pop" />
+            <span className={hats.has(i) ? 'fj-tick' : 'fj-tick fj-dry'}><RotateCw /></span>
+          </button>
         ))}
         <button
           className="fj-tile fj-go"
@@ -185,7 +193,7 @@ export function WormWorld({ round, win }: GameProps) {
           <Waves />
           {!next && <Hand left />}
         </button>
-      </div>
+      </div>}
     </Scene>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
-import { Stage, Hint, range, at } from './common'
+import { Stage, Announce, Hint, range, at } from './common'
 import { Mark, pigment, type Shape } from './Mark'
 import './wind.css'
 
@@ -12,6 +13,8 @@ const flights = [
 const riders = ['frog','rabbit-face','mouse-face']
 const blades: Shape[] = ['star', 'daisy', 'heart']
 const height = (level: number) => 63 - level * 17
+// Some stickers invite specific passengers. Any crew can visit unmarked heights.
+const tickets: Record<number, number[]>[] = [{}, {1: [2]}, {1: [2], 2: [0,1]}]
 
 function Fan({ index, active }: { index: number, active: boolean }) {
   const shape = blades[index]
@@ -29,6 +32,7 @@ function Fan({ index, active }: { index: number, active: boolean }) {
     <span className="ce-center ce-fan-badge"><Mark type={shape}/></span>
     <span className="ce-center ce-switch"><i/></span>
     <span className="ce-center ce-rider"><Art name={riders[index]}/></span>
+    <span className="ce-center ce-lift">{active ? <ArrowDown strokeWidth={4}/> : <ArrowUp strokeWidth={4}/>}</span>
   </span>
 }
 
@@ -45,26 +49,38 @@ function Toy({ type }: {type: number}) {
 export function WindRiders({ round, win }: GameProps) {
   const level = round % 3
   const stickers = flights[level]
+  const crew = tickets[level]
   const [fans, setFans] = useState([[0],[0,2],[]][level])
   const [tail, collect] = useState([{ altitude: fans.length, fan: -1 }])
   const [turn, update] = useState(0)
   const visited = tail.map(t => t.altitude)
   const done = tail.length === 4
-  const up = range(4).some(i => !visited.includes(i) && i > fans.length)
-  const suggested = range(3).find(i => fans.includes(i) !== up)
+  const missed = !visited.includes(fans.length) && crew[fans.length]
+  const needed = missed && missed.filter(id => !fans.includes(id))
+  const requests = (height: number) => crew[height]?.map(id => riders[id].replace('-face','')).join(' and ')
+  const destination = range(4).filter(i => !visited.includes(i))
+    .sort((a,b) => Math.abs(a - fans.length) - Math.abs(b - fans.length))[0]
+  const suggested = range(3).find(i => fans.includes(i) !== (crew[destination]?.includes(i) ?? destination > fans.length))
   function toggle(i: number) {
     const next = fans.includes(i) ? fans.filter(j => i !== j) : [...fans,i]
     setFans(next)
     update(turn + 1)
-    if (!visited.includes(next.length)) {
+    if (!visited.includes(next.length) && (!crew[next.length] || crew[next.length].every(id => next.includes(id)))) {
       collect([...tail, { altitude: next.length, fan: i }])
       if (tail.length === 3) win()
     }
   }
   return <Stage id="wind-riders">
+    <Announce>{tail.length} of 4 stickers collected. Last sticker {stickers[tail.at(-1)!.altitude]}.
+      {missed ? ' This sticker needs ' + requests(fans.length) : !done && requests(destination) ? ' Next sticker needs ' + requests(destination) : ''}</Announce>
     <div className="ce-air">
       {stickers.map((name,i) => <div key={i} className={'ce-level' + (i === fans.length ? ' ce-level-now' : '')} style={{ top: height(i) + '%' }}>
-        {!visited.includes(i) ? <span className="ce-sticker ce-bob"><Art name={name}/></span> :
+        {!visited.includes(i) ? <span className={'ce-sticker ' + (i === fans.length ? 'ce-wiggle' : 'ce-bob')}
+          role="img" aria-label={name + (requests(i) ? ' needs ' + requests(i) : '')}><Art name={name}/>
+          {crew[i] && <span className="ce-ticket">{crew[i].map(n => <span key={n}>
+            <Art name={riders[n]}/>
+          </span>)}</span>}
+        </span> :
           <span className="ce-cloud"><Art name="cloud"/></span>}
       </div>)}
       <div className="ce-updrafts">
@@ -89,10 +105,11 @@ export function WindRiders({ round, win }: GameProps) {
         </div>
       </div>
       <div className="ce-switches">
-        {riders.map((animal, i) => <button key={animal} className="ce-fan" aria-label={'Fan for ' + animal}
+        {riders.map((animal, i) => <button key={animal} className={'ce-fan' + (needed && needed.includes(i) ? ' ce-needed' : '')}
+          aria-label={'Fan for ' + animal + (needed && needed.includes(i) ? ', needed for this sticker' : '')}
           aria-pressed={fans.includes(i)} onClick={() => toggle(i)}>
           <Fan index={i} active={fans.includes(i)}/>
-          {i === suggested && !done && <Hint key={turn} delay={turn ? 3 : .5}/>}
+          {i === (needed ? needed[0] : suggested) && !done && <Hint key={turn} delay={needed ? 0 : turn ? 3 : .5}/>}
         </button>)}
       </div>
     </div>

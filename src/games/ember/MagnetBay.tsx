@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, RotateCw } from 'lucide-react'
 import { Art, type GameProps } from '../../kit'
-import { at, Hand, range, Smile, Spray, Stage, Tick, usePending } from './shared'
+import { at, Hand, range, Smile, Spray, Stage, Tick, useDrag, usePending } from './shared'
 const sets=[
   ['steel key','rubber ball','iron bolt','wooden block'],
   ['paper pinwheel','steel washer','rubber ball','steel clip'],
@@ -52,19 +52,26 @@ function Magnet(){
     <Smile x={50} y={19} k={.63}/>
   </svg>
 }
-function Flyer({slots,r,small}:{slots:(string|undefined)[];r:number;small?:boolean}){
+function Flyer({slots,r,small,swap}:{slots:(string|undefined)[];r:number;small?:boolean;swap?:(i:number)=>void}){
   const body=['M12 50L19 25L40 40Q56 25 86 43L90 50Q64 72 43 58L14 65Z','M12 44Q31 22 70 35Q95 37 87 58Q50 76 12 55Z','M10 45L40 41L60 23L89 50L60 77L40 59L10 55Z'][r]
   return <div className="em-fill">
-    <svg viewBox="0 0 100 100" className="em-fill" aria-hidden>
+    <svg viewBox="0 0 100 100" className={swap?'em-fill em-bob':'em-fill'} aria-hidden>
       <path d="M33 53L40 12L60 12L67 53L60 89H40Z" fill="#ffc33b" stroke="#cc6a41" strokeWidth="2"/>
       <path d={body} fill={['#ff7b37','#16b496','#c36cd7'][r]} stroke="#68466b" strokeWidth="2"/>
       <circle cx="55" cy="49" r="15" fill="#b9f1ff" stroke="white" strokeWidth="2"/>
       <Smile x={55} y={47} k={.46}/>
     </svg>
-    {slots.map((item,i)=><span key={i} style={at([84,16,50,50][i],[50,50,17,83][i],small?8:18)}
-      className={'em-at '+(item?'em-pop':'em-blank')}>
-      {item&&<Find name={item}/>}
-    </span>)}
+    {slots.map((item,i)=>{
+      const position=at([84,16,50,50][i],[50,50,17,83][i],small?8:18)
+      if(swap && item) return <button key={i} className="em-at em-part" style={position}
+        aria-label={'Swap '+item} onClick={()=>swap(i)}>
+        <span className="em-fill em-pop" key={item}><Find name={item}/></span>
+        <span>{i<2?<ArrowLeftRight/>:<ArrowUpDown/>}</span>
+      </button>
+      return <span key={i} style={position} className={'em-at '+(item?'em-pop':'em-blank')}>
+        {item&&<Find name={item}/>}
+      </span>
+    })}
   </div>
 }
 export function MagnetBay({round,win}:GameProps) {
@@ -75,6 +82,8 @@ export function MagnetBay({round,win}:GameProps) {
   const [found,save]=useState<number[]>([])
   const [built,assemble]=useState(false)
   const [flying,launch]=useState(0)
+  const [hover,aim]=useState(-1)
+  const drag=useDrag()
   const [busy,start]=usePending(()=>{
     if(!found.includes(picked))save([...found,picked])
   },900)
@@ -90,9 +99,13 @@ export function MagnetBay({round,win}:GameProps) {
   const complete=found.length===4
   const sticky=picked>=0 && metal(items[picked])
   const ready=picked>=0 && !busy
+  function swap(i:number) {
+    const [a,b]=found.filter(n=>metal(items[n])===(i<2))
+    save(found.map(n=>n===a?b:n===b?a:n))
+  }
   if(built)return <Stage id="magnet-bay">
-    <div className={'em-at em-machine '+(flying?'em-aviation':'em-bob')} style={{...at(50,43,64),scale:flying<0?'-1 1':'1'}}>
-      <Flyer slots={slots} r={r}/>{!!flying&&<Spray/>}
+    <div className={'em-at em-machine '+(flying?'em-aviation':'')} style={{...at(50,43,64),scale:flying<0?'-1 1':'1'}}>
+      <Flyer slots={slots} r={r} swap={flying?undefined:swap}/>{!!flying&&<Spray/>}
     </div>
     {!flying&&<div className="em-scoop"/>}
     {[-1,1].map(side=>!flying||side===flying?<button key={side} aria-label={'Fly '+(side===1?'right':'left')} className="em-at em-pull"
@@ -109,24 +122,34 @@ export function MagnetBay({round,win}:GameProps) {
     </button>}
     {ready&&<button className="em-at em-btn" aria-label="Try again" style={at(15,15)} onClick={()=>tryItem(picked)}><RotateCw/></button>}
     <div className="em-rail"/>
-    <div className={'em-at em-crane'+(busy?' em-busy':'')} style={at(picked<0?50:x(picked),45,23,20)}>
+    <button className={'em-at em-crane'+(busy?' em-busy':'')} style={at(hover>=0?x(hover):picked<0?50:x(picked),45,23,20)}
+      aria-label="Move magnet" aria-disabled={busy} {...drag(
+        ()=>tryItem(complete?(picked+1)%4:items.findIndex((_,i)=>!found.includes(i))),
+        (event,end)=>{
+          if(busy)return
+          const box=event.currentTarget.parentElement!.getBoundingClientRect()
+          const i=Math.max(0,Math.min(3,Math.floor((event.clientX-box.x)*4/box.width)))
+          aim(end?-1:i)
+          if(end)tryItem(i)
+        },()=>aim(-1)
+      )}>
       <span className={'em-fill '+(busy?'em-lower':'')} key={attempt}><Magnet/></span>
       {ready && sticky && <Spray/>}
-    </div>
+    </button>
     {items.map((item,i)=>{
       const seen=found.includes(i)
       const result=seen?metal(item)?' sticks':' stays':''
       const active=i===picked
-      return <button key={i} aria-label={'Test '+item+result} aria-disabled={busy} className={'em-at em-well'+(seen?' em-tried':'')}
+      return <button key={i} aria-label={'Test '+item+result} aria-disabled={busy} className={'em-at em-well'+(seen?' em-tried':'')+(hover===i?' em-ring':'')}
         style={at(x(i),82,22,29)} onClick={()=>tryItem(i)}>
-        <span key={active?attempt:0} className={'em-at em-sample'+(active&&sticky?(busy?' em-cling':' em-lifted'):'')} style={at(50,42,18)}><Find name={item}/></span>
-        {seen&&<>
-          <Tick/>
-          <span className="em-at em-result" style={at(50,87,20,7)}>
-            <span className="em-at" style={at(30,50,7)}><Magnet/></span>
-            <span className="em-at" style={at(metal(item)?57:81,50,6)}><Find name={item}/></span>
+        {(!seen || active && (busy || sticky)) &&
+          <span key={active?attempt:0} className={'em-at em-sample'+(active&&sticky?(busy?' em-cling':' em-lifted'):'')} style={at(50,42,18)}><Find name={item}/></span>}
+        {seen && !(active && busy) && <span className={'em-fill em-result'+(metal(item)?' em-sticks':' em-stays')}>
+          <span className="em-at" style={at(50,20,11,10)}><Magnet/></span>
+          <span className="em-at" style={at(50,53,12)}>
+            <Find name={item}/>
           </span>
-        </>}
+        </span>}
         {i===items.findIndex((_,j)=>!found.includes(j)) && !busy && <Hand left={i===3} wait={picked!==-1}/>}
       </button>
     })}

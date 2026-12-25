@@ -81,7 +81,7 @@ export function useAction() {
   const [busy, setBusy] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
-  function run(ms: number, done: () => void) {
+  function run(ms: number, done: () => void, stillMs = 35) {
     if (timer.current !== undefined) return
     setBusy(true)
     timer.current = window.setTimeout(
@@ -90,7 +90,7 @@ export function useAction() {
         setBusy(false)
         done()
       },
-      reduced() ? 35 : ms,
+      reduced() ? stillMs : ms,
     )
   }
   return { busy, run }

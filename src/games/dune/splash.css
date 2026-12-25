@@ -13,11 +13,15 @@
 .du-lab-item { transition: top .65s ease-in, left .6s }
 .du-floats { animation: du-dip .9s both }
 .du-sinks { animation: du-sink .8s both }
-.du-notes { display: flex; gap: .5cqmin }
-.du-notes > span { width: 12cqmin; height: 12cqmin; padding: 1cqmin; border-radius: 2.5cqmin; background: white; box-shadow: 0 .7cqmin #6d595443 }
+.du-notes { display: flex; gap: 1.5cqmin }
+.du-notes > button { width: max(48px,16cqmin); height: max(48px,16cqmin); padding: 1cqmin; border-radius: 3cqmin; background: white; box-shadow: 0 .7cqmin #6d595443 }
+.du-notes > button[aria-pressed=true] { outline: 1cqmin solid #057464; background: #d7ffee }
+.du-result { color: #046f60; background: white; border-radius: 50%; padding: 1.4cqmin }
 .du-mini-tank { position: relative; display: block; width: 100%; height: 100%; border-radius: 20%; background: linear-gradient(#fffeec 32%,#4fd9f8 32%,#32b6f6 86%,#ffb74d 86%); overflow: hidden }
 .du-mini-tank b { position: absolute; inset: 32% 0 15%; border-top: .5cqmin solid white; background: #1caaf236 }
 .du-stage .du-predict { width: 30cqmin; height: 26cqmin; padding: 1.5cqmin }
+.du-predict { outline: .7cqmin dashed #1d7f91; outline-offset: .6cqmin }
+.du-observation { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .du-stage .du-next-test { width: 28cqmin; height: 20cqmin; color: #008971 }
 .du-next-test > svg { width: 36% }
 .du-drift { animation: du-drift 2.8s infinite alternate ease-in-out }

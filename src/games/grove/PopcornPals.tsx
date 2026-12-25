@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Clapperboard, MoveDown, Tickets } from 'lucide-react'
-import type { GameProps } from '../../kit'
+import { Clapperboard, MoveDown, Tickets, MinusCircle } from 'lucide-react'
+import { type GameProps, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -65,7 +65,7 @@ function Row({ batches, n, r, pending }: { batches: Batch[]; n: number; r: numbe
           v?.twin &&
           (slot ? filled.filter((b, j) => j < i && b === slot).length : i - filled.length) % 2 === 0
         return (
-          <At key={i} x={midway(i, n, width)} y={50} w={width} h={97} c={slot ? 'gr-pop' : 'gr-pop-slot'}>
+          <At key={i} x={midway(i, n, width)} y={50} w={width} h={97} c={slot ? 'gr-popped' : 'gr-pop-slot'}>
             {twinStart && i + 1 < n && <At c="gr-tie" x={100} y={50} w={120} h={21} />}
             {v && (
               <At x={50} y={50} w={100} h={100} style={{ opacity: slot ? 1 : 0.55 }}>
@@ -95,11 +95,6 @@ function Tub({ batches, n, r, pending }: { batches: Batch[]; n: number; r: numbe
             <Smile />
           </Svg>
         </At>
-        {batches.length > 0 && (
-          <At x={18} y={53} w={34} h={75}>
-            <Puff kind={batches[0]} r={r} />
-          </At>
-        )}
       </At>
       <At x={50} y={27} w={96} h={52}>
         <Row {...{ batches, n, r, pending }} />
@@ -132,24 +127,30 @@ export function PopcornPals({ round, win }: GameProps) {
   const [twin, split] = useState(r === 1)
   const [miss, bounce] = useState(false)
   const [movie, screen] = useState<number>()
+  const [scene, cut] = useState(0)
+  const [beat, dance] = useState(0)
   const pending = { pair, twin }
-  const n = shows[r][book.length]
+  const seats = shows[r].map((s) => 2 + ((s - 2 + Math.floor(round / 3)) % 4))
+  const n = seats[book.length]
+  useStageHint(n ? undefined : 'popcorn-movie')
   if (!n) {
     const chosen = movie === undefined ? undefined : book[movie]
-    const first = chosen?.[0]
+    const first = chosen?.[scene]
+    const pose = beat % 3
     return (
       <Stage id="popcorn-pals">
         <At x={50} y={34} w={93} h={61} c="gr-cinema" />
         {chosen && first ? (
-          <At x={50} y={32} w={96} h={52} c="gr-pop" key={movie}>
+          <At x={50} y={32} w={96} h={52} c="gr-pop" key={beat}>
             {seq(first.twin ? 2 : 1).map((i) => (
               <At
                 key={i}
                 x={midway(i, 2 - (first.twin ? 0 : 1), 42)}
-                y={58}
+                y={pose ? 58 : 51}
                 w={45}
                 h={85}
-                c={first.twin ? 'gr-sway' : first.pair ? 'gr-twirl' : 'gr-jump'}
+                c={'gr-dancer ' + ['gr-jump', 'gr-sway', 'gr-twirl'][pose]}
+                style={{ rotate: (i ? -1 : 1) * [0, -13, 13][pose] + 'deg' }}
               >
                 <At x={50} y={63} w={100} h={75} c="gr-star-body" />
                 <At x={50} y={36} w={80} h={76}>
@@ -165,11 +166,23 @@ export function PopcornPals({ round, win }: GameProps) {
                   <Puff kind={first} r={r} />
                 </At>
                 <At x={50} y={83} w={96} h={34}>
-                  <Row n={shows[r][movie!]} batches={chosen} r={r} />
+                  <Row n={seats[movie!]} batches={chosen} r={r} />
                 </At>
               </At>
             ))}
             <Spark />
+            {chosen.map((b, i) => (
+              <At
+                key={i}
+                x={10 + i * 12}
+                y={5}
+                w={11}
+                h={20}
+                c={i === scene ? 'gr-bubble gr-playing' : 'gr-lamp'}
+              >
+                <Puff r={r} kind={b} />
+              </At>
+            ))}
           </At>
         ) : (
           <At x={50} y={34} w={42} h={42}>
@@ -185,10 +198,16 @@ export function PopcornPals({ round, win }: GameProps) {
             w={30}
             h={26}
             label={'Screen tub ' + (i + 1)}
-            act={() => screen(i)}
+            act={() => {
+              const next = movie === i ? (scene + 1) % b.length : 0
+              dance(beat + (b[next].pair ? 2 : 1))
+              cut(next)
+              screen(i)
+            }}
+            on={movie === i}
             hand={movie === undefined && i === 0}
           >
-            <Tub batches={b} n={shows[r][i]} r={r} />
+            <Tub batches={b} n={seats[i]} r={r} />
           </B>
         ))}
         {chosen && (
@@ -202,13 +221,29 @@ export function PopcornPals({ round, win }: GameProps) {
   const remaining = n - batches.reduce((a, b) => a + size(b), 0)
   const extra = size(pending) - remaining
   const overflow = extra > 0
+  const suggestDouble = remaining === 2 && size(pending) === 1
   return (
     <Stage id="popcorn-pals">
+      <span role="status" aria-atomic="true" className="gr-sr">
+        {remaining
+          ? remaining +
+            ' of ' +
+            n +
+            ' spaces left. Batch makes ' +
+            size(pending) +
+            (overflow ? '. Too many! Make a smaller batch.' : '.')
+          : 'All ' + n + ' spaces filled!'}
+      </span>
       <At x={50} y={21} w={40} h={37} c="gr-machine">
         <At x={50} y={10} w={120} h={32} c="gr-canopy" />
         {seq(pair ? 2 : 1).map((i) => (
-          <At x={midway(i, pair ? 2 : 1, 40)} y={61} w={43} h={58} key={i} c={miss ? 'gr-rock' : 'gr-bob'}>
+          <At x={midway(i, pair ? 2 : 1, 43)} y={48} w={39} h={45} key={i} c={miss ? 'gr-rock' : 'gr-bob'}>
             <Puff r={r} kind={pending} kernel />
+            {seq(twin ? 2 : 1).map((j) => (
+              <At key={j} x={midway(j, twin ? 2 : 1, 51)} y={128} w={54} h={55} c="gr-pop gr-yield">
+                <Puff r={r} kind={pending} />
+              </At>
+            ))}
           </At>
         ))}
       </At>
@@ -216,8 +251,8 @@ export function PopcornPals({ round, win }: GameProps) {
         <Pig />
       </At>
       <At x={86} y={25} w={21} h={39}>
-        {shows[r].map((s, i) => (
-          <At x={50} y={midway(i, shows[r].length, 32)} w={90} h={31} key={i}>
+        {seats.map((s, i) => (
+          <At x={50} y={midway(i, seats.length, 32)} w={90} h={31} key={i}>
             {book[i] ? (
               <Tub n={s} batches={book[i]} r={r} />
             ) : (
@@ -251,7 +286,7 @@ export function PopcornPals({ round, win }: GameProps) {
         </B>
       )}
       {remaining > 0 && overflow && (
-        <At x={85} y={51} w={27} h={12} c="gr-catcher">
+        <At x={85} y={51} w={27} h={12} c={'gr-catcher ' + (miss ? 'gr-rock' : '')}>
           {seq(extra).map((i) => (
             <At key={i} x={midway(i, extra, 32)} y={50} w={38} h={95}>
               <Puff r={r} kind={pending} />
@@ -266,8 +301,9 @@ export function PopcornPals({ round, win }: GameProps) {
           y={68}
           w={19}
           h={18}
-          label="Pop batch"
-          hand={!overflow}
+          label={overflow ? 'Pop batch, too many puffs' : 'Pop batch'}
+          c={overflow ? 'gr-overfull' : ''}
+          hand={!overflow && !suggestDouble}
           later={!miss && !!batches.length}
           act={() => {
             if (overflow) {
@@ -278,7 +314,7 @@ export function PopcornPals({ round, win }: GameProps) {
             }
           }}
         >
-          <MoveDown />
+          {overflow ? <MinusCircle /> : <MoveDown />}
         </B>
       )}
       <Undo
@@ -293,13 +329,15 @@ export function PopcornPals({ round, win }: GameProps) {
             : undefined
         }
       />
+      <At x={39} y={88} w={39} h={23} c="gr-kernel-group" />
+      <At x={79.5} y={88} w={39} h={23} c="gr-puff-group" />
       {seq(4).map((i) => {
         const setting = i > 1,
           double = i % 2 === 1
         return (
           <B
             key={i}
-            x={30.5 + i * 19.5}
+            x={29.5 + i * 19 + (setting ? 2.5 : 0)}
             y={88}
             w={17.2}
             h={18}
@@ -313,7 +351,12 @@ export function PopcornPals({ round, win }: GameProps) {
                   }
                 : undefined
             }
-            hand={!!remaining && overflow && i === (pair ? 0 : 2)}
+            hand={
+              suggestDouble
+                ? i === (book.length % 2 ? 3 : 1)
+                : !!remaining && overflow && i === (pair ? 0 : 2)
+            }
+            later={suggestDouble}
           >
             {seq(double ? 2 : 1).map((j) => (
               <At
