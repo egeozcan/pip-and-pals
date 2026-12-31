@@ -1,4 +1,5 @@
 import { asset } from './assets'
+import type { Lang } from './i18n'
 // Loading is delayed until there is a gesture. A blocked or unsupported
 // audio device must never interrupt a game.
 const clips = new Map<string, HTMLAudioElement>()
@@ -21,9 +22,9 @@ export function stopHint() {
   narrator?.pause()
 }
 
-export function speak(id: string) {
+export function speak(id: string, lang: Lang = 'en') {
   stopHint()
-  narrator = new Audio(asset(`hints/${id}.mp3`))
+  narrator = new Audio(asset(lang === 'tr' ? `hints/tr/${id}.mp3` : `hints/${id}.mp3`))
   start(narrator)
 }
 

@@ -1,4 +1,5 @@
 import { asset } from './assets'
+import { getStageHint, uiText, type Lang } from './i18n'
 import { stageHints, type StageExample } from './stageHints'
 import { createContext, useContext, useLayoutEffect } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
@@ -11,16 +12,22 @@ export type GameProps = {
   hintTarget?: HTMLSpanElement | null
 }
 export const StageHintContext = createContext<(example?: StageExample) => void>(() => {})
+export const LangContext = createContext<Lang>('en')
+
+export function useLang() {
+  return useContext(LangContext)
+}
 
 /** Replace the opening instruction while a new part of a game is active. */
 export function useStageHint(id?: keyof typeof stageHints, action?: string, result?: string) {
   const setHint = useContext(StageHintContext)
+  const lang = useContext(LangContext)
   useLayoutEffect(() => {
     if (!id) return
     const [hint, first, last, kind] = stageHints[id]
-    setHint([hint, action ?? first, result ?? last, kind])
+    setHint([getStageHint(id, hint, lang), action ?? first, result ?? last, kind])
     return () => setHint(undefined)
-  }, [id, action, result, setHint])
+  }, [id, action, result, setHint, lang])
 }
 
 export type Category = 'Puzzles' | 'Create' | 'Numbers' | 'Explore'
@@ -50,8 +57,9 @@ export function Art({ name, size = '100%', className, style, alt = '' }: ArtProp
 }
 
 export function Done({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children?: React.ReactNode }) {
+  const lang = useLang()
   return (
-    <button className="game-done" aria-label="Done" disabled={disabled} onClick={onClick}>
+    <button className="game-done" aria-label={uiText[lang].done} disabled={disabled} onClick={onClick}>
       <Check size={34} strokeWidth={4} />{children}
     </button>
   )

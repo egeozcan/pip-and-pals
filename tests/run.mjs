@@ -6,6 +6,7 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: fals
 try {
   process.env.BASE_URL = server.resolvedUrls.local[0]
   await import('./shell.mjs')
+  await import('./turkish.mjs')
   await import('./stickers.mjs')
   await import('./acorn.mjs')
   await import('./bloom.mjs')

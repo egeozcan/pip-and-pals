@@ -3,7 +3,8 @@ import { Palette, ChevronLeft, ChevronRight, Play, Star, X } from 'lucide-react'
 import { StickerScene } from './StickerScene'
 import { asset } from './assets'
 import { games } from './catalog'
-import type { Game } from './kit'
+import { getBookPageTitle, getGameTitle, uiText } from './i18n'
+import { useLang, type Game } from './kit'
 import './sticker-book.css'
 
 const pages: { title: string; scene: string; ids: string[]; guide?: string }[] = [
@@ -60,6 +61,8 @@ type BookProps = {
 }
 
 export function StickerBook({ page, turn, stars, close, open }: BookProps) {
+  const lang = useLang()
+  const t = uiText[lang]
   const dialog = useRef<HTMLDialogElement>(null)
   const { title, scene, ids, guide } = pages[page]
   const [editing, edit] = useState(false)
@@ -86,7 +89,7 @@ export function StickerBook({ page, turn, stars, close, open }: BookProps) {
   }, [])
 
   return (
-    <dialog className="sticker-book" ref={dialog} aria-label="My sticker book"
+    <dialog className="sticker-book" ref={dialog} aria-label={t.stickerBook}
       onCancel={event => {
         if (editing && event.cancelable) {
           event.preventDefault()
@@ -112,35 +115,36 @@ export function StickerBook({ page, turn, stars, close, open }: BookProps) {
       <div className="book-paper">
         {editing ? <StickerScene {...pages[page]} stars={stars} close={() => edit(false)} /> : <>
           <header>
-            <button className="raised decorate" aria-label="Decorate this page"
+            <button className="raised decorate" aria-label={t.decoratePage}
               onClick={() => decorate('.decorate')}><Palette strokeWidth={2.6} /></button>
-            <h2>My sticker book</h2>
-            <button className="raised" aria-label="Close sticker book" onClick={close}><X strokeWidth={3} /></button>
+            <h2>{t.stickerBook}</h2>
+            <button className="raised" aria-label={t.closeStickerBook} onClick={close}><X strokeWidth={3} /></button>
           </header>
           <div className="book-page" style={{ backgroundImage: `url("${asset('art/scenes/' + scene + '.webp')}")` }}>
             {[...ids, ...(guide ? [guide] : [])].map((id, slot) => {
               if (id === guide) return (
-                <button key={slot} className="pip-paint" onClick={() => decorate('.pip-paint')} aria-label="Make a sticker picture">
+                <button key={slot} className="pip-paint" onClick={() => decorate('.pip-paint')} aria-label={t.makeStickerPicture}>
                   <span className="sticker"><img alt="" src={asset(`art/stickers/${id}.webp`)} /><Palette /></span>
-                  <span className="sticker-name">Decorate!</span>
+                  <span className="sticker-name">{t.decorateButton}</span>
                 </button>
               )
               const game = games.find(game => game.id === id)!
               const earned = stars.has(id)
+              const localizedTitle = getGameTitle(game.id, game.title, lang)
               // Keep the focused button in the same position as the page turns.
               return (
-                <button key={slot} data-sticker={id} aria-label={`Play ${game.title}${earned ? ', sticker earned' : ''}`}
+                <button key={slot} data-sticker={id} aria-label={t.playSticker(localizedTitle, earned)}
                   onClick={() => open(game)}>
                   <Sticker key={id} id={id} earned={earned} />
-                  <span className="sticker-name">{game.title}</span>
+                  <span className="sticker-name">{localizedTitle}</span>
                 </button>
               )
             })}
           </div>
-          <nav aria-label="Sticker pages">
-            <button aria-label="Previous page" onClick={() => move(-1)}><ChevronLeft strokeWidth={3} /></button>
-            <div aria-live="polite" aria-atomic="true">{title}<small>{page + 1} / {pages.length}</small></div>
-            <button aria-label="Next page" onClick={() => move(1)}><ChevronRight strokeWidth={3} /></button>
+          <nav aria-label={t.stickerPages}>
+            <button aria-label={t.previousPage} onClick={() => move(-1)}><ChevronLeft strokeWidth={3} /></button>
+            <div aria-live="polite" aria-atomic="true">{getBookPageTitle(title, lang)}<small>{page + 1} / {pages.length}</small></div>
+            <button aria-label={t.nextPage} onClick={() => move(1)}><ChevronRight strokeWidth={3} /></button>
           </nav>
         </>}
       </div>

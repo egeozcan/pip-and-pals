@@ -2,12 +2,12 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 import { Check, Hand, Maximize2, Minimize2, RotateCw, Sparkles, Undo2 } from 'lucide-react'
 import { games } from './catalog'
 import { asset } from './assets'
+import { getCostumeName, getGameTitle, uiText } from './i18n'
+import { useLang } from './kit'
 
 const costumes = ['pip-post', 'pip-chef', 'pip-show', 'pip-pilot']
-const names = new Map([
-  ...games.map(({ id, title }) => [id, title] as const),
-  ...costumes.map((id, i) => [id, ['Postie Pip', 'Chef Pip', 'Magic Pip', 'Pilot Pip'][i]] as const),
-])
+const validIds = new Set([...games.map(({ id }) => id), ...costumes])
+const gameById = new Map(games.map(game => [game.id, game]))
 type Point = { x: number; y: number }
 type Stamp = Point & { id: string; turn: number; big: boolean }
 const limit = 48
@@ -22,7 +22,7 @@ function load(key: string): Stamp[] {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '[]')
     if (Array.isArray(saved)) {
-      return saved.slice(-limit).filter(s => s && names.has(s.id) && typeof s.big === 'boolean' &&
+      return saved.slice(-limit).filter(s => s && validIds.has(s.id) && typeof s.big === 'boolean' &&
         Number.isFinite(s.turn) && s.x === clamp(s.x) && s.y === clamp(s.y))
     }
   } catch { /* Start with an empty picture. */ }
@@ -44,6 +44,12 @@ type Props = {
 }
 
 export function StickerScene({ scene, ids, guide, stars, close }: Props) {
+  const lang = useLang()
+  const t = uiText[lang]
+  const labelFor = (id: string) => {
+    const g = gameById.get(id)
+    return g ? getGameTitle(g.id, g.title, lang) : getCostumeName(id, lang)
+  }
   const key = 'pip.picture.' + scene
   const [stamps, change] = useState(() => load(key))
   const recent = [...stars].reverse()
@@ -109,17 +115,17 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
   }
 
   return <>
-    <div className="scene-tools" role="group" aria-label="Decorate with stickers">
-      <button className="raised" aria-label="Undo sticker" disabled={!stamps.length}
+    <div className="scene-tools" role="group" aria-label={t.decorateWithStickers}>
+      <button className="raised" aria-label={t.undoSticker} disabled={!stamps.length}
         onClick={() => save(stamps.slice(0, -1))}><Undo2 /></button>
-      <button className="raised" aria-label={big ? 'Smaller stickers' : 'Bigger stickers'}
+      <button className="raised" aria-label={big ? t.smallerStickers : t.biggerStickers}
         onClick={() => enlarge(!big)}>{big ? <Minimize2 /> : <Maximize2 />}</button>
-      <button className="raised" aria-label="Turn sticker" onClick={() => rotate((turn + 45) % 360)}><RotateCw /></button>
-      <button className="raised" aria-label="Dance" aria-pressed={dancing} disabled={!stamps.length}
+      <button className="raised" aria-label={t.turnSticker} onClick={() => rotate((turn + 45) % 360)}><RotateCw /></button>
+      <button className="raised" aria-label={t.dance} aria-pressed={dancing} disabled={!stamps.length}
         onClick={() => dance(!dancing)}><Sparkles fill="#ffce3d" /></button>
-      <button className="raised scene-done" aria-label="Back to stickers" onClick={close}><Check strokeWidth={3.5} /></button>
+      <button className="raised scene-done" aria-label={t.backToStickers} onClick={close}><Check strokeWidth={3.5} /></button>
     </div>
-    <button ref={paper} className="book-page scene-paper" data-dance={dancing} aria-label="Place sticker"
+    <button ref={paper} className="book-page scene-paper" data-dance={dancing} aria-label={t.placeSticker}
       style={{ backgroundImage: `url("${asset('art/scenes/' + scene + '.webp')}")` }}
       onPointerDown={pointer} onPointerMove={pointer} onPointerUp={pointer} onPointerCancel={() => drag(undefined)}
       data-aiming={aiming} onBlur={() => setAiming(false)}
@@ -130,9 +136,9 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
         {!stamps.length && <Hand fill="#ffd873" stroke="#984b22" />}
       </span>}
     </button>
-    <div className="scene-tray" role="group" aria-label="Sticker choices">
+    <div className="scene-tray" role="group" aria-label={t.stickerChoices}>
       {choices.map(id =>
-        <button key={id} aria-label={'Stamp ' + names.get(id)} aria-pressed={selected === id}
+        <button key={id} aria-label={t.stampSticker(labelFor(id))} aria-pressed={selected === id}
           onClick={() => { select(id); dance(false) }}>
           <img src={asset(`art/stickers/${id}.webp`)} alt="" draggable={false}
             style={selected === id ? { rotate: turn + 'deg', scale: big ? '1' : '.75' } : undefined} />

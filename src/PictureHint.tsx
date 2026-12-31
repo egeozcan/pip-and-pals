@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react'
 import { ArrowRight, Camera, Gem, Heart, Lightbulb, ZoomIn } from 'lucide-react'
-import { Art, type Game } from './kit'
+import { Art, useLang, type Game } from './kit'
+import { getGameHint, uiText } from './i18n'
 import type { StageExample } from './stageHints'
 import './picture-hint.css'
 
@@ -119,20 +120,24 @@ function Example({ id }: { id: string }) {
 
 export function PictureHint({ game, targetRef }: { game: Game, targetRef: Ref<HTMLSpanElement> }) {
   const [shown, show] = useState(false)
+  const lang = useLang()
+  const hint = getGameHint(game.id, game.hint, lang)
   return (
-    <button className="hint picture-hint" aria-label={'Show me. ' + game.hint}
+    <button className="hint picture-hint" aria-label={uiText[lang].showMe(hint)}
       aria-pressed={shown} onClick={() => show(!shown)}>
       {shown
         ? <span className="clue-example" ref={targetRef} aria-hidden><Example id={game.id} /></span>
-        : <><Lightbulb size={24} strokeWidth={2.5} fill="#ffd74c" />{game.hint}</>}
+        : <><Lightbulb size={24} strokeWidth={2.5} fill="#ffd74c" />{hint}</>}
     </button>
   )
 }
 
 export function StageHint({ example: [hint, action, result, kind] }: { example: StageExample }) {
   const [pictures, show] = useState(true)
+  const lang = useLang()
+  const t = uiText[lang]
   return <button className="hint picture-hint stage-hint" aria-pressed={pictures}
-    aria-label={hint + (pictures ? ' Show words.' : ' Show pictures.')} onClick={() => show(!pictures)}>
+    aria-label={hint + (pictures ? t.showWords : t.showPictures)} onClick={() => show(!pictures)}>
     {pictures ? <span className="stage-example" aria-hidden>
       <span><Art name={action} size={36} /><Art name="backhand-index-pointing-up" size={23} className="stage-pointer" /></span>
       {kind === 'choice' ? <Heart size={20} fill="#ff82a6" /> : <ArrowRight size={20} strokeWidth={3} />}
