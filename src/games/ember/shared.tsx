@@ -1,7 +1,7 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Undo2 } from 'lucide-react'
-import { Art, Backdrop } from '../../kit'
+import { Art, Backdrop, sfx } from '../../kit'
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 export const pct = (n: number) => n + '%'
@@ -26,9 +26,12 @@ export function Tick() {
   return <span className="em-tick"><Check strokeWidth={4}/></span>
 }
 export function Undo({ label, back, x = 11, y = 88 }: { label: string; back?: () => void; x?: number; y?: number }) {
-  return <button aria-label={label} disabled={!back} onClick={back} className="em-at em-btn" style={at(x, y)}><Undo2/></button>
+  return <button aria-label={label} disabled={!back} onClick={() => { sfx('undo', { vol: 0.7 }); back?.() }} className="em-at em-btn" style={at(x, y)}><Undo2/></button>
 }
 export function Spray({ color = '#ffcb28' }: { color?: string }) {
+  useEffect(() => {
+    sfx('sparkle', { vol: 0.6 })
+  }, [])
   return <span aria-hidden className="em-spray">{range(12).map(i => <i key={i} style={{ rotate: i * 30 + 'deg', background: i % 2 ? color : 'white' }}/>)}</span>
 }
 // Chromium may treat a fast swipe as a fling and eat the very next tap.
@@ -55,8 +58,10 @@ export function useDrag() {
       if(!p || p.id!==e.pointerId || !e.currentTarget.hasPointerCapture(p.id)) return
       const end=e.type==='pointerup'
       if(moved.current || Math.hypot(e.clientX-p.x,e.clientY-p.y)>7) {
+        if(!moved.current) sfx('grab', { vol: 0.62 })
         moved.current=true
         move(e,end)
+        if(end) sfx('drop', { vol: 0.65 })
       }
       if(end) start.current=undefined
     }
@@ -93,7 +98,7 @@ export function Smile({ closed = false, x = 50, y = 57, k = 1 }: { closed?: bool
     {[-1,1].map(side => <g key={side} transform={'translate(' + 16 * side + ' 0)'}>
       <ellipse cx={side * 6} cy="9" rx="8" ry="4.7" fill="#ff7984" opacity=".8"/>
       {closed ? <path d="M-5 0Q0 6 5 0" fill="none" stroke="#37213d" strokeWidth="3.3"/> :
-        <><ellipse rx="5.6" ry="7.5"/><circle cx="-1.7" cy="-2.7" r="2.4" fill="white"/><circle cx="2.5" cy="3" r="1" fill="#ffd7fb"/></>}
+        <g className="char-blink"><ellipse rx="5.6" ry="7.5"/><circle cx="-1.7" cy="-2.7" r="2.4" fill="white"/><circle cx="2.5" cy="3" r="1" fill="#ffd7fb"/></g>}
     </g>)}
     <path d="M-7 8Q0 21 7 8Q0 12 -7 8Z" stroke="#36233c" strokeWidth="2.7" strokeLinejoin="round"/>
   </g>

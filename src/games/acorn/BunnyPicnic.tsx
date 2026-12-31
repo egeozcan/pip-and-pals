@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Meadow, Sticker, range, shuffle } from './common'
 
 const accessories = ['crown', 'ribbon', 'billed-cap', 'cherry-blossom']
@@ -40,16 +40,20 @@ export function BunnyPicnic({ round, win }: GameProps) {
   const hungry = family.find(id => !parade.includes(id))
   function share(id: number) {
     if (!left) {
+      sfx('yay', { vol: 0.8 })
       lead(id)
       setParade([id, ...parade.filter(b => b !== id)])
       win()
       return
     }
     if (parade.includes(id)) {
+      sfx('giggle', { vol: 0.65, pitch: 1.05 })
       hint(true)
       repeat({ id, turn: performer.turn + 1 })
       return
     }
+    sfx('munch', { vol: 0.72 })
+    playScale(parade.length, 'marimba', 0.38)
     hint(false)
     setParade([...parade, id])
   }

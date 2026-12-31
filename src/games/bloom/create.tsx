@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, Camera, Check, Plus, RefreshCw } from 'lucide-react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, sfx, useStageHint, type GameProps } from '../../kit'
 import { range, rotate, Stars } from './shared'
 
 // The ship and the dressing room both allow a child to change any piece
@@ -9,6 +9,7 @@ function useStudio() {
   const [choices, setChoices] = useState([-1, -1, -1])
   const [part, setPart] = useState(0)
   function pick(index: number) {
+    sfx('pop', { pitch: 0.96 + part * 0.1, vol: 0.72 })
     const next = [...choices]
     next[part] = index
     setChoices(next)
@@ -107,7 +108,7 @@ export function SpaceBuilder({ win, round }: GameProps) {
           </button>
         )) : part === -1 ?
           <button autoFocus className="bl-fire-button bl-bob" aria-label="Launch" disabled={flying}
-            onClick={() => setFlying(true)}>
+            onClick={() => { sfx('whoosh', { vol: 0.85 }); setFlying(true) }}>
             <Art name="rocket" size="72%"/><ArrowUp size={34} strokeWidth={4}/>
           </button> :
           rotate(range(3), round).map((choice, i) => (

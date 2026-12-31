@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, sfx, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Sticker, range, shuffle } from './common'
 
 const reactions: Record<string, [string, string]> = {
@@ -48,7 +48,11 @@ export function DinoDig({ round, win }: GameProps) {
   useStageHint(hatched ? 'give-treasure' : ready ? 'hatch-egg' : undefined, hatched ? treasures[0] : 'egg', baby)
   const next = range(cells).find(i => !cleared.includes(i))
   function dig(id: number) {
-    uncover(prev => prev.includes(id) ? prev : [...prev, id])
+    uncover(prev => {
+      if (prev.includes(id)) return prev
+      sfx('rustle', { vol: 0.55, pitch: 0.92 + (prev.length % 5) * 0.08 })
+      return [...prev, id]
+    })
   }
   function sweep(e: PointerEvent<HTMLDivElement>, start: boolean) {
     if (ready || (!start && brush.current !== e.pointerId)) return
@@ -89,6 +93,7 @@ export function DinoDig({ round, win }: GameProps) {
             onClick={e => {
               // A compatibility click following the hatch must not choose a present.
               if (e.detail && pressedGift.current !== i) return
+              sfx('giggle', { vol: 0.75 })
               keep(i)
               win()
             }}>
@@ -119,9 +124,19 @@ export function DinoDig({ round, win }: GameProps) {
             if (e.pointerId !== touchedEgg.current) return
             touchedEgg.current = null
             const box = e.currentTarget.getBoundingClientRect()
-            if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) crack(true)
+            if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) {
+              sfx('click', { vol: 0.8 })
+              sfx('yay', { vol: 0.78 })
+              crack(true)
+            }
           }}
-          onClick={e => { if (!e.detail) crack(true) }}>
+          onClick={e => {
+            if (!e.detail) {
+              sfx('click', { vol: 0.8 })
+              sfx('yay', { vol: 0.78 })
+              crack(true)
+            }
+          }}>
           <HintHand />
         </button>}
         {keepsake !== undefined && <Sticker name={treasures[keepsake]} x={50} y={68} width={19} effect="ac-pop"/>}

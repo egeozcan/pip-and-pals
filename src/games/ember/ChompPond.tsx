@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { at, Hand, pct, range, Smile, Spray, Stage, Sticker, Tick } from './shared'
 type Snack = { count:number; total:number; fruit:string }
 const fruitSets=[['strawberry','tangerine','grapes'],['lemon','cherries','pear'],['kiwi-fruit','red-apple','strawberry']]
@@ -64,12 +64,14 @@ export function ChompPond({round,win}:GameProps) {
   const order=range(total)
   if(reverse) order.reverse()
   function give(next:number) {
-    if(next<0 || next>=total) return hint(miss+1)
+    if(next<0 || next>=total) { sfx('boing', { vol: 0.5, pitch: 0.9 }); return hint(miss+1) }
+    playScale(next, 'marimba', 0.4)
     transfer(next-share)
     setShare(next); move(moves+1); hint(0)
   }
   function chomp() {
-    if(!ready) return hint(miss+1)
+    if(!ready) { sfx('boing', { vol: 0.52, pitch: 0.86 }); return hint(miss+1) }
+    sfx('chomp', { vol: 0.82 })
     record([...cars,{count:share,total,fruit}])
     move(0);hint(0);transfer(0)
     if(leg===2)win()

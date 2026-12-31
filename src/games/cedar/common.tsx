@@ -1,6 +1,6 @@
 import { Check, Hand, Undo2 } from 'lucide-react'
 import { useState, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Backdrop, Done } from '../../kit'
+import { Backdrop, Done, sfx } from '../../kit'
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 export const at = (x: number, y: number) => ({ left: x + '%', top: y + '%' })
@@ -29,7 +29,7 @@ export function Announce({ children }: { children: ReactNode }) {
 type FinishProps = { undo: () => void, empty: boolean, finish: () => void, ready: boolean, children: ReactNode }
 export function Tools({ undo, empty, finish, ready, children }: FinishProps) {
   return <div className="ce-tools">
-    <button className="ce-tile ce-undo" aria-label="Undo" onClick={undo} disabled={empty}>
+    <button className="ce-tile ce-undo" aria-label="Undo" onClick={() => { sfx('undo', { vol: 0.7 }); undo() }} disabled={empty}>
       <Undo2 strokeWidth={3} />
     </button>
     {children}
@@ -46,6 +46,7 @@ export function useStamp(place: (point: Point) => void, fit: (p: Point) => Point
   const [position, setCursor] = useState({ x: 50, y: 50 })
   const cursor = fit(position)
   function onClick(event: MouseEvent<HTMLButtonElement>) {
+    sfx('pop', { pitch: 0.96 + Math.random() * 0.16, vol: 0.68 })
     if (!event.detail) return place(cursor)
     const box = event.currentTarget.getBoundingClientRect()
     const point = fit({ x: (event.clientX - box.x) / box.width * 100, y: (event.clientY - box.y) / box.height * 100 })

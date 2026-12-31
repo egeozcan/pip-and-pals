@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Star } from 'lucide-react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { Stage, Announce, Hint, range } from './common'
 import './bowling.css'
 
@@ -49,10 +49,12 @@ export function StarBowling({ round, win }: GameProps) {
   useStageHint(aim >= 0 && !done ? 'standing-pins' : undefined)
   useEffect(() => {
     if (aim === -1) return
+    sfx('whoosh', { vol: 0.65 })
+    const thud = window.setTimeout(() => sfx('thud', { vol: 0.72 }), 300)
     // Leave room for both the roll and the impact. Also guard against accidental double taps.
     const timer = window.setTimeout(() => settle(true),
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : 780)
-    return () => window.clearTimeout(timer)
+    return () => { clearTimeout(thud); clearTimeout(timer) }
   }, [aim])
   // A motion preference should never shorten a child's time to count.
   useEffect(() => {
@@ -64,7 +66,11 @@ export function StarBowling({ round, win }: GameProps) {
   function match(n: number) {
     if (!settled) return
     reveal(false)
-    if (n !== left) return hint(misses + 1)
+    if (n !== left) {
+      sfx('boing', { vol: 0.52, pitch: 0.88 })
+      return hint(misses + 1)
+    }
+    sfx('yay', { vol: 0.75 })
     award([...scores, aim])
     mark([])
     settle(false)
@@ -98,7 +104,9 @@ export function StarBowling({ round, win }: GameProps) {
                 const id = lane * 3 + i
                 reveal(false)
                 hint(0)
-                mark(counted.includes(id) ? counted.filter(p => p !== id) : [...counted,id])
+                const next = counted.includes(id) ? counted.filter(p => p !== id) : [...counted,id]
+                playScale(next.length - 1, 'marimba')
+                mark(next)
               }}>
               {counted.includes(lane * 3 + i) ? <span className="ce-enter">{counted.indexOf(lane * 3 + i) + 1}</span> : <i/>}
               {!showAnswer && !misses && !counted.length && i === 0 && lane === Number(aim === 0) && <Hint delay={.15}/>}

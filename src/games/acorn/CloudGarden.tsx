@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Meadow, Sticker, range } from './common'
 
 const sky = ['cloud-with-rain', 'sun']
@@ -29,7 +29,11 @@ export function CloudGarden({ round, win }: GameProps) {
   function water(i: number) {
     const success = needs[i] === tool
     move({ spot: i, turn: visit.turn + 1, weather: tool, success })
-    if (!success) return
+    if (!success) {
+      sfx('boing', { vol: 0.52, pitch: 0.88 })
+      return
+    }
+    sfx(tool ? 'ding' : 'splash', { vol: 0.68, pitch: 0.96 + growth[i] * 0.1 })
     const next = growth.map((v, j) => i === j ? v + 1 : v)
     grow(next)
   }
@@ -54,6 +58,8 @@ export function CloudGarden({ round, win }: GameProps) {
         return <button key={i} disabled={done ? path.includes(i) : !open}
           aria-label={done ? 'Visit flower ' + (i + 1) : 'Plant ' + (i + 1) + ', ' + stage + ' of ' + recipes[i].length + (open ? ', needs ' + (needs[i] ? 'sun' : 'rain') : ', in bloom')} onClick={() => {
             if (!done) return water(i)
+            playScale(path.length, 'bell')
+            sfx('sparkle', { vol: 0.6 })
             visitFlower([...path, i])
             if (path.length) win()
           }}>

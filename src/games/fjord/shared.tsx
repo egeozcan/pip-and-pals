@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Check, Crosshair, Heart, Moon, Plus, Flower, Star, Triangle } from 'lucide-react'
-import { Art, Backdrop } from '../../kit'
+import { Art, Backdrop, sfx } from '../../kit'
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 export const at = (x: number, y: number, size?: number): CSSProperties => ({
@@ -53,8 +53,10 @@ export function Face({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
     <g transform={`translate(${x} ${y}) scale(${s})`} fill="#312938">
       {[-1, 1].map(side => (
         <g key={side}>
-          <ellipse cx={10 * side} cy="0" rx="3.3" ry="4.3" />
-          <circle cx={10 * side - 1} cy="-1.7" r="1.5" fill="#fff" />
+          <g className="char-blink">
+            <ellipse cx={10 * side} cy="0" rx="3.3" ry="4.3" />
+            <circle cx={10 * side - 1} cy="-1.7" r="1.5" fill="#fff" />
+          </g>
           <ellipse cx={14 * side} cy="5.5" rx="3.6" ry="2.1" fill="#fe8172" />
         </g>
       ))}
@@ -64,6 +66,9 @@ export function Face({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 }
 
 export function Sparkles() {
+  useEffect(() => {
+    sfx('sparkle', { vol: 0.6 })
+  }, [])
   return (
     <span aria-hidden className="fj-sparkles">
       {range(9).map(i => (

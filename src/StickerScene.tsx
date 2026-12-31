@@ -3,7 +3,7 @@ import { Check, Hand, Maximize2, Minimize2, RotateCw, Sparkles, Undo2 } from 'lu
 import { games } from './catalog'
 import { asset } from './assets'
 import { getCostumeName, getGameTitle, uiText } from './i18n'
-import { useLang } from './kit'
+import { fx, note, sfx, useLang } from './kit'
 
 const costumes = ['pip-post', 'pip-chef', 'pip-show', 'pip-pilot']
 const validIds = new Set([...games.map(({ id }) => id), ...costumes])
@@ -81,7 +81,14 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
     try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* memory keeps the drawing */ }
   }
 
-  function place(at: Point) {
+  function place(at: Point, client?: { x: number; y: number }) {
+    sfx('pop', { pitch: big ? 0.92 + Math.random() * 0.14 : 1.12 + Math.random() * 0.16, vol: 0.8 })
+    if (client) {
+      fx.sparkle(client.x, client.y, { n: 9, scale: 0.85 })
+    } else if (paper.current) {
+      const r = paper.current.getBoundingClientRect()
+      fx.sparkle(r.left + (at.x / 100) * r.width, r.top + (at.y / 100) * r.height, { n: 9, scale: 0.85 })
+    }
     save([...stamps.slice(1 - limit), stamp(at)])
     aim(at)
     drag(undefined)
@@ -98,7 +105,7 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
     const rect = target.getBoundingClientRect()
     const at = { x: clamp((event.clientX - rect.x) * 100 / rect.width),
       y: clamp((event.clientY - rect.y) * 100 / rect.height) }
-    if (event.type === 'pointerup') place(at)
+    if (event.type === 'pointerup') place(at, { x: event.clientX, y: event.clientY })
     else drag(at)
   }
 
@@ -117,13 +124,27 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
   return <>
     <div className="scene-tools" role="group" aria-label={t.decorateWithStickers}>
       <button className="raised" aria-label={t.undoSticker} disabled={!stamps.length}
-        onClick={() => save(stamps.slice(0, -1))}><Undo2 /></button>
+        onClick={() => { sfx('undo', { vol: 0.7 }); save(stamps.slice(0, -1)) }}><Undo2 /></button>
       <button className="raised" aria-label={big ? t.smallerStickers : t.biggerStickers}
-        onClick={() => enlarge(!big)}>{big ? <Minimize2 /> : <Maximize2 />}</button>
-      <button className="raised" aria-label={t.turnSticker} onClick={() => rotate((turn + 45) % 360)}><RotateCw /></button>
+        onClick={() => { sfx('slide', { pitch: big ? 0.85 : 1.18, vol: 0.55 }); enlarge(!big) }}>{big ? <Minimize2 /> : <Maximize2 />}</button>
+      <button className="raised" aria-label={t.turnSticker}
+        onClick={() => { sfx('click', { pitch: 1.05, vol: 0.7 }); rotate((turn + 45) % 360) }}><RotateCw /></button>
       <button className="raised" aria-label={t.dance} aria-pressed={dancing} disabled={!stamps.length}
-        onClick={() => dance(!dancing)}><Sparkles fill="#ffce3d" /></button>
-      <button className="raised scene-done" aria-label={t.backToStickers} onClick={close}><Check strokeWidth={3.5} /></button>
+        onClick={() => {
+          const next = !dancing
+          dance(next)
+          if (next) {
+            ;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => note(n, { delay: i * 85, type: 'marimba', vol: 0.36 }))
+            if (paper.current) {
+              const r = paper.current.getBoundingClientRect()
+              fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, { n: 16 })
+            }
+          } else {
+            sfx('tap', { vol: 0.55 })
+          }
+        }}><Sparkles fill="#ffce3d" /></button>
+      <button className="raised scene-done" aria-label={t.backToStickers}
+        onClick={() => { sfx('ding', { vol: 0.65 }); close() }}><Check strokeWidth={3.5} /></button>
     </div>
     <button ref={paper} className="book-page scene-paper" data-dance={dancing} aria-label={t.placeSticker}
       style={{ backgroundImage: `url("${asset('art/scenes/' + scene + '.webp')}")` }}
@@ -139,7 +160,7 @@ export function StickerScene({ scene, ids, guide, stars, close }: Props) {
     <div className="scene-tray" role="group" aria-label={t.stickerChoices}>
       {choices.map(id =>
         <button key={id} aria-label={t.stampSticker(labelFor(id))} aria-pressed={selected === id}
-          onClick={() => { select(id); dance(false) }}>
+          onClick={() => { sfx('pluck', { pitch: 1.08, vol: 0.6 }); select(id); dance(false) }}>
           <img src={asset(`art/stickers/${id}.webp`)} alt="" draggable={false}
             style={selected === id ? { rotate: turn + 'deg', scale: big ? '1' : '.75' } : undefined} />
           {selected === id && <Check strokeWidth={4} />}

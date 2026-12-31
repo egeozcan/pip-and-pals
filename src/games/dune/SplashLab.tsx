@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, RotateCcw, Waves } from 'lucide-react'
 import type { GameProps } from '../../kit'
-import { Art } from '../../kit'
+import { Art, sfx } from '../../kit'
 import { at, Burst, Hand, Stage, useMotion } from './shared'
 import './splash.css'
 
@@ -39,12 +39,18 @@ export function SplashLab({ round, win }: GameProps) {
   const Result = guess === floats ? Check : floats ? ArrowUpRight : ArrowDownRight
   function test(prediction: boolean) {
     if (falling || tested) return
+    sfx(floats ? 'splash' : 'thud', { vol: 0.72 })
+    if (!floats) window.setTimeout(() => sfx('bubble', { vol: 0.6, pitch: 0.88 }), 160)
     setGuess(prediction)
     setFalling(true)
-    after(900, () => setFalling(false))
+    after(900, () => {
+      sfx(prediction === floats ? 'ding' : 'pop', { vol: 0.65 })
+      setFalling(false)
+    })
   }
   function advance() {
-    if (index === 2) { setShow(true); win(); return }
+    if (index === 2) { sfx('splash', { vol: 0.82 }); setShow(true); win(); return }
+    sfx('pop', { vol: 0.65 })
     setGuess(undefined)
     setIndex(index+1)
   }

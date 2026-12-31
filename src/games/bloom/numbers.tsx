@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { Hills, range, rotate, Sky, Sparkles, useFinds, useSeed } from './shared'
 
 const formations = [
@@ -56,10 +56,17 @@ export function PuppyBus({ win, round }: GameProps) {
   const full = seated === count
   function board(n: number) {
     if (full || n <= seated) return
-    if (n !== active) return setMisses([...misses, n])
+    if (n !== active) {
+      sfx('boing', { vol: 0.52, pitch: 0.88 })
+      return setMisses([...misses, n])
+    }
+    playScale(seated, 'marimba')
     setSeated(active)
     setMisses([])
-    if (active === count) win()
+    if (active === count) {
+      sfx('toot', { vol: 0.75 })
+      win()
+    }
   }
   return (
     <div className={'bl-board bl-bus-stop' + (full ? ' bl-on-route' : '')}>
@@ -181,6 +188,7 @@ export function TallTails({ win, round }: GameProps) {
   const tallest = Math.max(...current)
   function raise(i: number) {
     if (current[i] >= tallest) return
+    playScale(current[i], 'marimba')
     build(lift.map((n,j) => i===j ? n+1 : n))
     if (current.reduce((sum,n) => sum + tallest - n, 0) === 1) win()
   }

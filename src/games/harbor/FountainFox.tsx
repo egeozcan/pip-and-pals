@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownToLine, ArrowRightLeft, ArrowUpFromLine, MoveRight, Waves } from 'lucide-react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, playScale, sfx, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes, useDelay } from './shared'
 const rails = [
   [1, 3, 2],
@@ -74,11 +74,14 @@ export function FountainFox({ round, win }: GameProps) {
   const top = (h: number) => 60 - 15 * h
   function change(p: number, h: boolean, i: number) {
     if (busy) return
+    sfx('bubble', { vol: 0.62, pitch: 0.85 + p * 0.14 })
     markLast(height)
     set(p)
     swap(h)
     aim(i)
     if (p - Number(h) === levels[i] && used[i] === null) {
+      playScale(used.filter((v) => v !== null).length, 'bell')
+      sfx('splash', { vol: 0.72 })
       const next = used.map((v, j) => (j === i ? h : v))
       hit(next)
       if (next.every((v) => v !== null)) run(850, () => showStars(true), 500)
@@ -177,7 +180,11 @@ export function FountainFox({ round, win }: GameProps) {
                 style={pos(x, 64, 19.2)}
                 aria-label={'Star ' + (i + 1)}
                 aria-pressed={show}
-                onClick={() => light(show ? stars.filter((v) => v !== i) : [...stars, i])}
+                onClick={() => {
+                  sfx('splash', { vol: 0.68, pitch: 0.96 + i * 0.12 })
+                  playScale(i, 'bell', 0.4)
+                  light(show ? stars.filter((v) => v !== i) : [...stars, i])
+                }}
               >
                 <Art name="star" />
                 {show && <Tick />}

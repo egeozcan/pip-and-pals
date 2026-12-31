@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Camera, Droplets, Fan, ScanFace, Scissors, SprayCan, WandSparkles } from 'lucide-react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, sfx, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -134,7 +134,14 @@ export function YakSalon({ round, win }: GameProps) {
   function style(i: number) {
     mark([i, tool])
     const { len, curl } = hair[i]
-    if ((tool === 0 && !len) || (tool === 1 && len === 2)) return
+    if ((tool === 0 && !len) || (tool === 1 && len === 2)) {
+      sfx('boing', { vol: 0.45, pitch: 0.9 })
+      return
+    }
+    if (tool === 0) sfx('snip', { pitch: 0.95 + i * 0.06, vol: 0.8 })
+    else if (tool === 1) sfx('slide', { pitch: 0.92 + len * 0.12, vol: 0.65 })
+    else if (tool === 2) sfx('boing', { pitch: curl ? 0.9 : 1.18, vol: 0.6 })
+    else sfx('pop', { pitch: 1.05 + i * 0.05, vol: 0.78 })
     if (tool >= 3) {
       // Move, swap or remove one of the two clips without losing the other.
       const clip = tool - 3
@@ -259,7 +266,10 @@ export function YakSalon({ round, win }: GameProps) {
               h={18}
               label={side < 0 ? 'Blow left' : 'Blow right'}
               on={wind === side}
-              act={() => blow(side)}
+              act={() => {
+                sfx('whoosh', { pitch: side < 0 ? 0.95 : 1.12, vol: 0.75 })
+                blow(side)
+              }}
               hand={!wind && side < 0}
             >
               <Fan className={wind === side ? 'gr-fan' : ''} />
@@ -318,6 +328,7 @@ export function YakSalon({ round, win }: GameProps) {
               hand={(j === 1 && short) || (j === 0 && tool === 1 && first < 0 && !undo)}
               label={j < 3 ? tools[j] : 'Clip ' + clips[r][j - 3]}
               act={() => {
+                sfx('click', { pitch: 0.95 + j * 0.06, vol: 0.62 })
                 choose(j)
                 mark([-1, 0])
               }}

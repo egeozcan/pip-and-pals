@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { RotateCw, RotateCcw, AudioLines } from 'lucide-react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, note, playScale, sfx, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, Face, pos, seq, dyes, useDelay } from './shared'
 const orders = [
   [1, 3, 2],
@@ -131,7 +131,16 @@ export function CuckooCottage({ round, win }: GameProps) {
               disabled={busy}
               aria-pressed={open.includes(i)}
               style={pos(20 + 30 * i, 20, 27, 23)}
-              onClick={() => toggle(open.includes(i) ? open.filter((j) => j !== i) : [...open, i])}
+              onClick={() => {
+                const opening = !open.includes(i)
+                if (opening) {
+                  note(['C5', 'E5', 'G5'][i], { type: 'bell', vol: 0.45 })
+                  sfx('squeak', { pitch: 0.95 + i * 0.14, vol: 0.6 })
+                } else {
+                  sfx('click', { vol: 0.55 })
+                }
+                toggle(opening ? [...open, i] : open.filter((j) => j !== i))
+              }}
             >
               {busy && open.includes(i) && (
                 <span className="hb-chirp" style={pos(50, -18, 47, 38)}>
@@ -215,7 +224,15 @@ export function CuckooCottage({ round, win }: GameProps) {
             aria-label={'Hatch ' + goal}
             disabled={out}
             style={pos(50, 18, 77, 24)}
-            onClick={() => (hour === goal ? hatch(true) : mistake(miss + 1))}
+            onClick={() => {
+              if (hour === goal) {
+                sfx('toot', { vol: 0.72 })
+                hatch(true)
+              } else {
+                sfx('boing', { vol: 0.5, pitch: 0.88 })
+                mistake(miss + 1)
+              }
+            }}
           >
             {seq(Math.max(goal, hour)).map((i) => (
               <span key={i} style={{ height: '15cqmin', width: '14cqmin', position: 'relative' }}>
@@ -274,7 +291,11 @@ export function CuckooCottage({ round, win }: GameProps) {
               aria-label="Turn clock"
               style={pos(50, 54, 46)}
               disabled={hour === 5}
-              onClick={() => turn(hour + 1)}
+              onClick={() => {
+                playScale(hour, 'bell', 0.42)
+                sfx('click', { vol: 0.5 })
+                turn(hour + 1)
+              }}
             />
           )}
           <Dock>

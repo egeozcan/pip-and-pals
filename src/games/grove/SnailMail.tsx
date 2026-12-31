@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type GameProps, useStageHint } from '../../kit'
+import { type GameProps, playScale, sfx, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -207,6 +207,8 @@ export function SnailMail({ round, win }: GameProps) {
               key={v}
               label={'Read ' + neighbors[r][v]}
               act={() => {
+                sfx('rustle', { vol: 0.7 })
+                sfx('sparkle', { vol: 0.55, pitch: 1 + i * 0.08 })
                 read(v)
                 if (!unsealed.includes(v)) keep([...unsealed, v])
               }}
@@ -262,9 +264,14 @@ export function SnailMail({ round, win }: GameProps) {
                   return
                 }
                 if (keys.includes(v)) {
+                  playScale(route.length, 'bell')
+                  sfx('click', { vol: 0.6 })
                   set([...route, i])
                   oops(-1)
-                } else oops(i)
+                } else {
+                  sfx('boing', { vol: 0.55, pitch: 0.88 })
+                  oops(i)
+                }
               }}
             >
               <House

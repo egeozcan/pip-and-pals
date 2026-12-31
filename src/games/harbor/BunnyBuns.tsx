@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Undo2, RefreshCw, Shell, Flower2, ArrowLeft } from 'lucide-react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, sfx, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Face, pos, seq, clamp, StampPad, type Point } from './shared'
 const fillings = [
   'strawberry',
@@ -87,7 +87,10 @@ export function BunnyBuns({ round, win }: GameProps) {
   const tint = colors[n][ready ? 1 : 0]
   const flavors = [0, 1, 2].map((i) => fillings[(n * 3 + i + Math.floor(round / 3)) % fillings.length])
   const ordered = [...bits].sort((a, b) => a.x - b.x || a.y - b.y)
-  const shape = (side: number) => pull(tips.map((tip, j) => (side === j ? (tip + 1) % 3 : tip)))
+  const shape = (side: number) => {
+    sfx('pop', { pitch: side ? 1.08 : 0.94, vol: 0.72 })
+    pull(tips.map((tip, j) => (side === j ? (tip + 1) % 3 : tip)))
+  }
   useStageHint(stage === 1 ? 'bunny-fill' : stage === 3 ? 'bunny-oven' : undefined, stage === 1 ? flavors[0] : undefined)
   const bun = (
     <>
@@ -145,7 +148,10 @@ export function BunnyBuns({ round, win }: GameProps) {
         <button
           aria-label="Peek inside bun"
           disabled={stage !== 4}
-          onClick={() => open(opened + 1)}
+          onClick={() => {
+            sfx(opened % 2 ? 'pop' : 'chomp', { vol: 0.78 })
+            open(opened + 1)
+          }}
           style={{ ...size, transition: 'height .5s,width .5s' }}
         >
           {peek ? (
@@ -232,7 +238,7 @@ export function BunnyBuns({ round, win }: GameProps) {
           </>
         ) : stage === 1 ? (
           <>
-            <Tile name="Undo filling" disabled={!bits.length} act={() => add(bits.slice(0, -1))}>
+            <Tile name="Undo filling" disabled={!bits.length} act={() => { sfx('undo', { vol: 0.7 }); add(bits.slice(0, -1)) }}>
               <Undo2 />
             </Tile>
             {seq(3).map((i) => (

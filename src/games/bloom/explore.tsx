@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { RotateCw, Sparkles as Light, Undo2 } from 'lucide-react'
-import { Art, useStageHint, type GameProps } from '../../kit'
+import { Art, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { Hills, range, rotate, Sky, Sparkles, Stars, useSeed } from './shared'
 
 const flowers = ['blossom', 'hibiscus', 'sunflower', 'cherry-blossom']
@@ -24,20 +24,27 @@ export function BeeHop({ win, round }: GameProps) {
     if (home) return
     if (r <= row && route[r - 1] === c) {
       if (r < row) {
+        sfx('giggle', { vol: 0.55, pitch: 1 + r * 0.08 })
         setVisits(counts => counts.map((n, i) => i === r - 1 ? n + 1 : n))
         return
       }
       if (performance.now() - landedAt.current < 500) return
+      sfx('undo', { vol: 0.65 })
       setRoute(route.slice(0, -1))
       landedAt.current = -Infinity
       setNudge(0)
       return
     }
-    if (r !== row + 1) return setNudge(nudge + 1)
+    if (r !== row + 1) {
+      sfx('boing', { vol: 0.48, pitch: 0.9 })
+      return setNudge(nudge + 1)
+    }
     if (r === hops + 1) {
+      sfx('yay', { vol: 0.8 })
       setHome(true)
       win()
     } else {
+      playScale(row, 'marimba')
       landedAt.current = performance.now()
       setRoute([...route, c])
     }
@@ -127,7 +134,12 @@ export function MagicMix({ win, round }: GameProps) {
   useStageHint(complete ? 'choose-brew' : undefined, recipes[friends[0]]?.friend)
   function pour(index: number) {
     if (reveal) return
-    if (first === -1) return setFirst(index)
+    if (first === -1) {
+      sfx('bubble', { pitch: 0.95 + index * 0.12, vol: 0.72 })
+      return setFirst(index)
+    }
+    sfx('sparkle', { vol: 0.78 })
+    sfx('giggle', { vol: 0.55, pitch: 1.05 })
     const recipe = recipes.findIndex(item => item.a === Math.min(first, index) && item.b === Math.max(first, index))
     discoveries.add(recipe)
     setBook([...book, recipe])
@@ -212,10 +224,13 @@ export function OceanGlow({ win, round }: GameProps) {
   useStageHint(!full ? undefined : leader === undefined ? 'reef-leader' : 'reef-swim')
   function light(index: number) {
     if (full) {
+      sfx('bubble', { pitch: 1.15, vol: 0.7 })
       lead(index)
       return
     }
     if (found.includes(index)) return
+    playScale(found.length, 'bell')
+    sfx('bubble', { vol: 0.65 })
     const [x, y] = positions[index]
     setBeam({ x, y })
     setFound([...found, index])

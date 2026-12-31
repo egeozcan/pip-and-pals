@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Art, Done, type GameProps } from '../../kit'
+import { Art, Done, sfx, type GameProps } from '../../kit'
 import { HintHand, Sticker } from './common'
 
 const hats = ['crown', 'top-hat', 'ribbon', 'billed-cap']
@@ -56,6 +56,7 @@ export function MonsterMaker({ round, win }: GameProps) {
   const [coat, recolor] = useState(0)
   const [body, shade, stage] = colors[(round + coat) % 3]
   function swap(i: number) {
+    sfx(['pop', 'squeak', 'pluck'][i] as 'pop' | 'squeak' | 'pluck', { pitch: 0.94 + parts[i] * 0.08, vol: 0.72 })
     setChanged(true)
     const names = [['Two round eyes', 'One big eye', 'Three little eyes', 'Two sleepy eyes'], ['Toothy smile', 'Surprised mouth', 'Silly tongue', 'Curly smile'], hats]
     announce(names[i][(parts[i] + 1) % 4])
@@ -64,7 +65,7 @@ export function MonsterMaker({ round, win }: GameProps) {
   return <div className="ac-stage ac-monsters" style={{ backgroundColor: stage }}>
     <span role="status" className="game-reader">{announcement}</span>
     <button className={'ac-monster' + (dancing ? ' ac-hop' : '')} aria-label="Tickle to change fur"
-      onClick={() => { recolor((coat + 1) % 3); setChanged(true); tryFur(true)
+      onClick={() => { sfx('giggle', { pitch: 0.95 + coat * 0.12, vol: 0.78 }); recolor((coat + 1) % 3); setChanged(true); tryFur(true)
         announce(['Purple', 'Turquoise', 'Orange'][(round + coat + 1) % 3] + ' fur') }}>
       <svg viewBox="0 0 360 360" aria-hidden="true">
         <ellipse cx="180" cy="326" rx="130" ry="16" fill="#47385c29" />

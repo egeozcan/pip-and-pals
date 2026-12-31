@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { Check, Crosshair } from 'lucide-react'
-import { Art, Backdrop } from '../../kit'
+import { Art, Backdrop, sfx } from '../../kit'
 
 export const seq = (n: number) => Array.from({ length: n }, (_, i) => i)
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
@@ -81,7 +81,10 @@ export function Tile({ name, act, hint, selected, disabled, later, invite, go, c
     <button
       className={'hb-tile' + (go ? ' hb-go' : '') + (invite ? ' hb-invite' : '')}
       aria-label={name}
-      onClick={act}
+      onClick={() => {
+        if (go) sfx('yay', { vol: 0.78 })
+        act()
+      }}
       disabled={disabled}
       aria-pressed={selected}
     >
@@ -96,8 +99,10 @@ export function Face({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
     <g transform={`translate(${x} ${y}) scale(${s})`} stroke="none" fill="#382943">
       {[-1, 1].map((d) => (
         <g key={d}>
-          <ellipse cx={d * 10} rx="3.1" ry="4" />
-          <circle cx={d * 10 - 0.8} cy="-1.6" r="1.25" fill="white" />
+          <g className="char-blink">
+            <ellipse cx={d * 10} rx="3.1" ry="4" />
+            <circle cx={d * 10 - 0.8} cy="-1.6" r="1.25" fill="white" />
+          </g>
           <ellipse cx={d * 14} cy="5" rx="4" ry="2.4" fill="#f78078" />
         </g>
       ))}
@@ -163,11 +168,15 @@ export function StampPad({
         if (e.isPrimary && e.button === 0) {
           const p = snap(point(e))
           move(p)
+          sfx('pop', { pitch: 0.94 + Math.random() * 0.18, vol: 0.7 })
           stamp(p)
         }
       }}
       onClick={(e) => {
-        if (!e.detail) stamp(snap(aim))
+        if (!e.detail) {
+          sfx('pop', { pitch: 1.02, vol: 0.7 })
+          stamp(snap(aim))
+        }
       }}
     >
       {children}

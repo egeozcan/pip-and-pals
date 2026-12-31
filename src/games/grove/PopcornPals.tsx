@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Clapperboard, MoveDown, Tickets, MinusCircle } from 'lucide-react'
-import { type GameProps, useStageHint } from '../../kit'
+import { type GameProps, playScale, sfx, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -200,6 +200,8 @@ export function PopcornPals({ round, win }: GameProps) {
             label={'Screen tub ' + (i + 1)}
             act={() => {
               const next = movie === i ? (scene + 1) % b.length : 0
+              sfx('drum', { vol: 0.55, pitch: 1 + (beat % 3) * 0.1 })
+              playScale(beat + i, 'marimba', 0.42)
               dance(beat + (b[next].pair ? 2 : 1))
               cut(next)
               screen(i)
@@ -275,6 +277,7 @@ export function PopcornPals({ round, win }: GameProps) {
           hand
           label="Seat tub"
           act={() => {
+            sfx('yay', { vol: 0.75 })
             save([...book, batches])
             set([])
             bounce(false)
@@ -307,8 +310,13 @@ export function PopcornPals({ round, win }: GameProps) {
           later={!miss && !!batches.length}
           act={() => {
             if (overflow) {
+              sfx('boing', { vol: 0.58, pitch: 0.85 })
               bounce(true)
             } else {
+              const count = size(pending)
+              for (let k = 0; k < count; k++) {
+                window.setTimeout(() => sfx('pop', { pitch: 0.95 + (batches.length + k) * 0.1, vol: 0.78 }), k * 75)
+              }
               set([...batches, pending])
               bounce(false)
             }

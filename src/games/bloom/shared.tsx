@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Art } from '../../kit'
+import { Art, playScale, sfx } from '../../kit'
 
 export function range(length: number) {
   return Array.from({ length }, (_, i) => i)
@@ -33,7 +33,12 @@ export function useFinds(delay = 930) {
 
   function choose(index: number, correct: boolean) {
     if (found) return
-    if (!correct) return setTries([...tries, index])
+    if (!correct) {
+      sfx('boing', { vol: 0.52, pitch: 0.88 })
+      return setTries([...tries, index])
+    }
+    playScale(step, 'marimba')
+    sfx('sparkle', { vol: 0.65 })
     setFound(true)
   }
   return {

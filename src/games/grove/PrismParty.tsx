@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Flower2, Heart, Moon, Star } from 'lucide-react'
-import { type GameProps, useStageHint } from '../../kit'
+import { type GameProps, playScale, sfx, useStageHint } from '../../kit'
 import { At, B, Eyes, Finish, Smile, Spark, Stage, Svg, Tick, flip, ink, midway, seq } from './shared'
 
 const goals = [
@@ -126,15 +126,22 @@ export function PrismParty({ round, win }: GameProps) {
   const next = marks(target ^ mask)[0]
   const tap = (goal: number, lead = false) => {
     if (all) {
+      playScale(mask, 'bell', 0.42)
+      sfx('sparkle', { vol: 0.65 })
       show(mask)
       choose(lead ? goal : undefined)
       if (!mixes.includes(mask)) collect([...mixes, mask])
       return
     }
     if (goal === mask && matches) {
+      playScale(order.length, 'bell')
+      sfx('sparkle', { vol: 0.78 })
       save([...order, goal])
       request(undefined)
-    } else request(row.includes(goal) && !order.includes(goal) ? goal : target)
+    } else {
+      sfx('boing', { vol: 0.48, pitch: 0.92 })
+      request(row.includes(goal) && !order.includes(goal) ? goal : target)
+    }
   }
   return (
     <Stage id="prism-party">

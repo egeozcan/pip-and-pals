@@ -1,6 +1,6 @@
-import { useState, type Ref } from 'react'
+import { useState, type MouseEvent, type Ref } from 'react'
 import { ArrowRight, Camera, Gem, Heart, Lightbulb, ZoomIn } from 'lucide-react'
-import { Art, useLang, type Game } from './kit'
+import { Art, fx, sfx, useLang, type Game } from './kit'
 import { getGameHint, uiText } from './i18n'
 import type { StageExample } from './stageHints'
 import './picture-hint.css'
@@ -122,9 +122,18 @@ export function PictureHint({ game, targetRef }: { game: Game, targetRef: Ref<HT
   const [shown, show] = useState(false)
   const lang = useLang()
   const hint = getGameHint(game.id, game.hint, lang)
+  function toggle(e: MouseEvent<HTMLButtonElement>) {
+    const next = !shown
+    show(next)
+    sfx(next ? 'ding' : 'pop', { pitch: next ? 1.05 : 0.92, vol: 0.7 })
+    if (next) {
+      const r = e.currentTarget.getBoundingClientRect()
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, { color: '#FFC83D', n: 8, scale: 0.75 })
+    }
+  }
   return (
     <button className="hint picture-hint" aria-label={uiText[lang].showMe(hint)}
-      aria-pressed={shown} onClick={() => show(!shown)}>
+      aria-pressed={shown} onClick={toggle}>
       {shown
         ? <span className="clue-example" ref={targetRef} aria-hidden><Example id={game.id} /></span>
         : <><Lightbulb size={24} strokeWidth={2.5} fill="#ffd74c" />{hint}</>}
@@ -137,7 +146,10 @@ export function StageHint({ example: [hint, action, result, kind] }: { example: 
   const lang = useLang()
   const t = uiText[lang]
   return <button className="hint picture-hint stage-hint" aria-pressed={pictures}
-    aria-label={hint + (pictures ? t.showWords : t.showPictures)} onClick={() => show(!pictures)}>
+    aria-label={hint + (pictures ? t.showWords : t.showPictures)} onClick={() => {
+      sfx('pop', { pitch: pictures ? 0.92 : 1.08, vol: 0.65 })
+      show(!pictures)
+    }}>
     {pictures ? <span className="stage-example" aria-hidden>
       <span><Art name={action} size={36} /><Art name="backhand-index-pointing-up" size={23} className="stage-pointer" /></span>
       {kind === 'choice' ? <Heart size={20} fill="#ff82a6" /> : <ArrowRight size={20} strokeWidth={3} />}

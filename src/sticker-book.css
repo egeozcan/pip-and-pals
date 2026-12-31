@@ -105,9 +105,11 @@ html:has(.sticker-book[open]) { overflow: hidden }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sticker-book[open] { animation: game-arrival .2s ease-out }
+  .book-page-turn { animation: page-flip .26s var(--pop) }
   .sticker[data-earned=true] img { animation: sticker-pop .45s cubic-bezier(.15,1.7,.3,1) }
 }
 @keyframes sticker-pop { from { scale: .58; rotate: -13deg } }
+@keyframes page-flip { from { opacity: .6; transform: scale(.97) } }
 @media (max-width: 760px) {
   .star-count .book-icon { width: 20px; margin-left: 2px }
   .reward .sticker { width: 41px; height: 41px }

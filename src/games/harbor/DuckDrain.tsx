@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { Bath, CircleHelp, Waves, Equal, MoveDown, MoveUp } from 'lucide-react'
 import { asset } from '../../assets'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, sfx, useStageHint } from '../../kit'
 import { Scene, Tile, Dock, Hand, Tick, pos, seq, dyes, useDelay } from './shared'
 const hats = [
   'crown',
@@ -99,7 +99,9 @@ export function DuckDrain({ round, win }: GameProps) {
     if (busy) return
     ask(false)
     send(i)
+    sfx(order.includes(i) ? 'squeak' : 'splash', { pitch: 0.92 + i * 0.08, vol: 0.72 })
     run(850, () => {
+      sfx('bubble', { vol: 0.55, pitch: 1.05 })
       line(order.includes(i) ? order.filter((j) => j !== i) : [...order, i])
       send(-1)
     })
@@ -143,7 +145,10 @@ export function DuckDrain({ round, win }: GameProps) {
               style={{ ...pos(100 - x(j), 52, 19.2), transition: 'left .45s' }}
               aria-label={'Lead duck ' + (i + 1)}
               aria-pressed={i === lead}
-              onClick={() => choose(i)}
+              onClick={() => {
+                sfx('squeak', { pitch: 0.95 + i * 0.1, vol: 0.75 })
+                choose(i)
+              }}
             >
               <span
                 className={depart ? 'hb-hop' : 'hb-bob'}
@@ -162,6 +167,7 @@ export function DuckDrain({ round, win }: GameProps) {
               hint
               go
               act={() => {
+                sfx('splash', { vol: 0.85 })
                 wave(true)
                 win()
               }}

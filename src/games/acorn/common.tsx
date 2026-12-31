@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Hand, Undo2 } from 'lucide-react'
-import { Art } from '../../kit'
+import { Art, sfx } from '../../kit'
 
 export const range = (n: number) => Array.from({ length: n }, (_, index) => index)
 
@@ -20,7 +20,7 @@ export function HintHand({ delay = 0 }: { delay?: number }) {
 }
 
 export function Undo({ onClick, disabled }: { onClick: () => void, disabled: boolean }) {
-  return <button className="ac-tile ac-undo" aria-label="Undo" onClick={onClick} disabled={disabled}>
+  return <button className="ac-tile ac-undo" aria-label="Undo" onClick={() => { sfx('undo', { vol: 0.7 }); onClick() }} disabled={disabled}>
     <Undo2 size={30} strokeWidth={3} />
   </button>
 }

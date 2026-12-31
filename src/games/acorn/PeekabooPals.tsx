@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Art, Done, useStageHint, type GameProps } from '../../kit'
+import { Art, Done, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Meadow, Sticker, shuffle } from './common'
 
 const snacks: Record<string, string> = {
@@ -23,6 +23,7 @@ export function PeekabooPals({ round, win }: GameProps) {
   const full = matches.length === count
   useStageHint(full ? (served.length ? 'picnic-done' : 'share-basket') : undefined)
   function picnic(animal: string) {
+    sfx('munch', { vol: 0.72 })
     feed({ animal, turn: snack.turn + 1 })
     if (!served.includes(animal)) serve([...served, animal])
   }
@@ -44,11 +45,15 @@ export function PeekabooPals({ round, win }: GameProps) {
     if (miss !== undefined) return
     setPeek(false)
     if (index === first || first === undefined) {
+      sfx('pop', { pitch: 1.05, vol: 0.7 })
       setFirst(index === first ? undefined : index)
     } else if (deck[index] !== deck[first]) {
+      sfx('boing', { vol: 0.52, pitch: 0.88 })
       setMiss(index)
       setMistakes(mistakes + 1)
     } else {
+      playScale(matches.length, 'bell')
+      sfx('sparkle', { vol: 0.7 })
       setFirst(undefined)
       setMatches([...matches, deck[index]])
       setMistakes(0)

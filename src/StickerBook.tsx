@@ -4,7 +4,7 @@ import { StickerScene } from './StickerScene'
 import { asset } from './assets'
 import { games } from './catalog'
 import { getBookPageTitle, getGameTitle, uiText } from './i18n'
-import { useLang, type Game } from './kit'
+import { sfx, useLang, type Game } from './kit'
 import './sticker-book.css'
 
 const pages: { title: string; scene: string; ids: string[]; guide?: string }[] = [
@@ -68,6 +68,7 @@ export function StickerBook({ page, turn, stars, close, open }: BookProps) {
   const [editing, edit] = useState(false)
   const origin = useRef<string | null>(null)
   function decorate(selector: string) {
+    sfx('sparkle', { vol: 0.65 })
     origin.current = selector
     edit(true)
   }
@@ -77,7 +78,10 @@ export function StickerBook({ page, turn, stars, close, open }: BookProps) {
       origin.current = null
     }
   }, [editing])
-  const move = (offset: number) => turn((page + pages.length + offset) % pages.length)
+  const move = (offset: number) => {
+    sfx('rustle', { pitch: offset > 0 ? 1.08 : 0.92, vol: 0.7 })
+    turn((page + pages.length + offset) % pages.length)
+  }
 
   useLayoutEffect(() => {
     const element = dialog.current!

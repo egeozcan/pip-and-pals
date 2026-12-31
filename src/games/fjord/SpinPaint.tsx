@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { ArrowLeft, Check, RotateCcw, RotateCw, Undo2 } from 'lucide-react'
-import { type GameProps } from '../../kit'
+import { type GameProps, sfx } from '../../kit'
 import { at, clamp, colors, Hand, Mark, point, range, Scene, Sparkles, Tick, useAim, type Point } from './shared'
 import './paint.css'
 
@@ -56,6 +56,7 @@ export function SpinPaint({ round, win }: GameProps) {
   function finish(p: Pour) {
     clearInterval(timer.current)
     if (p.points.length < 14) add(p, turn / 3)
+    sfx('sparkle', { vol: 0.55, pitch: 0.95 + (history.length % 5) * 0.08 })
     save([...history, p])
     active.current = undefined
     drawingId.current = undefined
@@ -67,6 +68,7 @@ export function SpinPaint({ round, win }: GameProps) {
     const here = point(e)
     tip.current = onBand(here)
     if (e.type === 'pointerdown') {
+      sfx('whoosh', { vol: 0.55, pitch: 0.95 + paint * 0.08 })
       drawingId.current = e.pointerId
       e.currentTarget.setPointerCapture(e.pointerId)
       move({ x: clamp(here.x, 5, 95), y: clamp(here.y, 5, 95) })

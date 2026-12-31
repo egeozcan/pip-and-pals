@@ -1,6 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, Undo2 } from 'lucide-react'
-import { Art, Backdrop } from '../../kit'
+import { Art, Backdrop, sfx } from '../../kit'
 
 export const seq = (n: number) => Array.from({ length: n }, (_, i) => i)
 export const midway = (i: number, n: number, step: number) => 50 + (i - (n - 1) / 2) * step
@@ -63,7 +63,14 @@ export function B({ x, y, w = 18, h, c = '', style, children, label, act, on, ba
     <button
       aria-label={label}
       aria-pressed={on}
-      onClick={act}
+      onClick={
+        act
+          ? () => {
+              if (go) sfx('yay', { vol: 0.78 })
+              act()
+            }
+          : undefined
+      }
       disabled={!act}
       className={'gr-at ' + (bare ? '' : 'gr-btn ') + (go ? 'gr-go ' : '') + c}
       style={{ ...at(x, y, w, h), ...style }}
@@ -87,7 +94,17 @@ export function Tick() {
 }
 export function Undo({ x = 11, y = 88, act, label = 'Undo' }: Partial<Tap>) {
   return (
-    <B {...{ x, y, act, label }}>
+    <B
+      {...{ x, y, label }}
+      act={
+        act
+          ? () => {
+              sfx('undo', { vol: 0.7 })
+              act()
+            }
+          : undefined
+      }
+    >
       <Undo2 />
     </B>
   )
@@ -172,11 +189,11 @@ export function Eyes({
           {sleep || wink === side ? (
             <path d="M-6 0q6 8 12 0" fill="none" stroke={ink} strokeWidth="3.5" />
           ) : (
-            <>
+            <g className="char-blink">
               <ellipse rx="6.3" ry="8.5" />
               <circle cx="-2" cy="-3.3" r="2.7" fill="white" />
               <circle cx="2.3" cy="3" r="1.3" fill="#ffdae5" />
-            </>
+            </g>
           )}
         </g>
       ))}
@@ -192,6 +209,9 @@ export function Smile({ y = 61 }: { y?: number }) {
   )
 }
 export function Spark({ color = '#ffc13a' }: { color?: string }) {
+  useEffect(() => {
+    sfx('sparkle', { vol: 0.58 })
+  }, [])
   return (
     <span aria-hidden className="gr-spark">
       {seq(10).map((i) => (

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownUp, ChefHat, ChevronRight } from 'lucide-react'
-import { type GameProps, useStageHint } from '../../kit'
+import { type GameProps, playScale, sfx, useStageHint } from '../../kit'
 import { At, B, Eyes, Finish, Piece, Spark, Stage, Svg, Tick, Undo, flip, ink, midway, seq } from './shared'
 
 const orders = [
@@ -228,6 +228,7 @@ export function SnackStack({ round, win }: GameProps) {
             w={44}
             h={45}
             act={() => {
+              sfx('chomp', { vol: 0.8, pitch: 0.96 + bites[i] * 0.08 })
               const next = (bites[i] + 1) % (p.bands.length + 1)
               bite(bites.map((v, j) => (j === i ? next : v)))
               if (next) perform(p.bands[p.bands.length - next])
@@ -291,9 +292,12 @@ export function SnackStack({ round, win }: GameProps) {
               key={i}
               act={() => {
                 if (remaining.startsWith(s)) {
+                  playScale(bands.length, 'marimba')
+                  sfx('pop', { vol: 0.6 })
                   set([...bands, s])
                   catchFood('')
                 } else {
+                  sfx('boing', { vol: 0.55, pitch: 0.88 })
                   catchFood(s)
                   toss(tries + 1)
                 }
@@ -322,6 +326,7 @@ export function SnackStack({ round, win }: GameProps) {
             label="Turn pair over"
             c="gr-turn-pair"
             act={() => {
+              sfx('whoosh', { vol: 0.55, pitch: 1.15 })
               turn(!reverse)
               catchFood('')
             }}
@@ -350,6 +355,7 @@ export function SnackStack({ round, win }: GameProps) {
             w={35}
             h={20}
             act={() => {
+              sfx('yay', { vol: 0.72 })
               pack([...packed, { bands, pointy }])
               set([])
               turn(false)

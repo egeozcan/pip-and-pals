@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, note, sfx, useStageHint } from '../../kit'
 import {
   At,
   B,
@@ -158,6 +158,7 @@ export function OwlInn({ round, win }: GameProps) {
               key={j + '-' + k}
               label={'Dream ' + (j + 1) + ' room ' + (k + 1) + ' ' + art[v]}
               act={() => {
+                note(['C5', 'E5', 'G5', 'A5', 'C6'][(j * 3 + k) % 5], { type: 'bell', vol: 0.38 })
                 visit([j, k])
                 const id = j + '-' + k
                 if (!stars.includes(id)) collect([...stars, id])
@@ -254,7 +255,10 @@ export function OwlInn({ round, win }: GameProps) {
           hand={move === j}
           later={!!undo || round > 0 || book.length > 0}
           act={() => {
-            add(pull(owls, j))
+            const next = pull(owls, j)
+            sfx('click', { pitch: 0.95 + j * 0.08, vol: 0.68 })
+            if (next.every((v) => v >= 0)) sfx('hum', { vol: 0.55 })
+            add(next)
             show(-1)
           }}
         >

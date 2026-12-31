@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CloudRain, Snowflake, Hammer, Sun, Moon, Undo2 } from 'lucide-react'
-import { Art, type GameProps, useStageHint } from '../../kit'
+import { Art, type GameProps, note, sfx, useStageHint } from '../../kit'
 import { asset } from '../../assets'
 import { Scene, Tile, Dock, Hand, pos, seq, dyes } from './shared'
 type Stone = { seed: string; layers: boolean[] }
@@ -136,10 +136,12 @@ export function CrystalForge({ round, win }: GameProps) {
   const open = crack === 2
   const night = light % 2 === 1
   function chill(snow: boolean) {
+    sfx(snow ? 'sparkle' : 'splash', { vol: 0.72, pitch: 0.95 + layers.length * 0.08 })
     remember([...steps, layers.length])
     cool([...layers, ...Array(snow ? 2 : 1).fill(snow)].slice(0, goal))
   }
   function undo() {
+    sfx('undo', { vol: 0.7 })
     if (crack) split(0)
     else if (steps.length) {
       cool(layers.slice(0, steps.at(-1)))
@@ -147,6 +149,7 @@ export function CrystalForge({ round, win }: GameProps) {
     } else add('')
   }
   function finish() {
+    sfx('yay', { vol: 0.78 })
     keep([...saved, stone])
     add('')
     cool([])
@@ -232,7 +235,10 @@ export function CrystalForge({ round, win }: GameProps) {
                     transition: 'left .4s,top .4s',
                     filter: night ? 'hue-rotate(110deg) brightness(1.25) drop-shadow(0 0 1cqmin white)' : '',
                   }}
-                  onClick={() => place(i)}
+                  onClick={() => {
+                    note(i ? 'G5' : 'E5', { type: 'bell', vol: 0.45 })
+                    place(i)
+                  }}
                 >
                   <Gems {...s} />
                   {favorite < 0 && !i && <Hand />}
@@ -245,7 +251,10 @@ export function CrystalForge({ round, win }: GameProps) {
               name="Switch light"
               disabled={flying}
               hint={favorite >= 0 && !light}
-              act={() => lamp(light + 1)}
+              act={() => {
+                sfx('sparkle', { pitch: night ? 1.15 : 0.85, vol: 0.65 })
+                lamp(light + 1)
+              }}
             >
               {night ? <Sun /> : <Moon />}
             </Tile>
@@ -255,6 +264,7 @@ export function CrystalForge({ round, win }: GameProps) {
               disabled={flying || favorite < 0 || !light}
               hint
               act={() => {
+                sfx('whoosh', { vol: 0.8 })
                 launch(true)
                 win()
               }}
@@ -289,7 +299,12 @@ export function CrystalForge({ round, win }: GameProps) {
                 aria-label="Chip stone"
                 style={pos(50, 47, 67, 56)}
                 disabled={!full}
-                onClick={() => split(crack + 1)}
+                onClick={() => {
+                  const next = crack + 1
+                  sfx('thud', { vol: 0.7, pitch: 0.9 + next * 0.12 })
+                  if (next === 2) sfx('sparkle', { vol: 0.85 })
+                  split(next)
+                }}
               >
                 <StoneArt stone={stone} goal={goal} n={n} crack={crack} />
                 {full && (
@@ -330,7 +345,7 @@ export function CrystalForge({ round, win }: GameProps) {
               <Tile go name="Keep crystals" act={finish} hint />
             ) : !seed ? (
               seq(3).map((i) => (
-                <Tile key={i} name={'Mineral ' + minerals[i]} hint={!i} act={() => add(minerals[i])}>
+                <Tile key={i} name={'Mineral ' + minerals[i]} hint={!i} act={() => { sfx('pop', { pitch: 0.96 + i * 0.1, vol: 0.75 }); add(minerals[i]) }}>
                   <Art name={minerals[i]} />
                 </Tile>
               ))

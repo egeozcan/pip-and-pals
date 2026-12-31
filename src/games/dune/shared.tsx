@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { Art, Backdrop } from '../../kit'
+import { Art, Backdrop, sfx } from '../../kit'
 
 type BoardProps = { id: string; children: ReactNode; className?: string }
 
@@ -23,6 +23,9 @@ export function Hand({ left = false }: { left?: boolean }) {
 }
 
 export function Burst({ color = '#ffcb36' }: { color?: string }) {
+  useEffect(() => {
+    sfx('sparkle', { vol: 0.6 })
+  }, [])
   return <span className="du-burst" aria-hidden>{Array.from({ length: 10 }, (_, n) =>
     <i key={n} style={{ rotate: n * 36 + 'deg', background: n % 2 ? 'white' : color }} />)}</span>
 }
@@ -31,8 +34,10 @@ export function Face({ x, y, scale = 1 }: { x: number; y: number; scale?: number
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} fill="#243150">
       {[-1, 1].map(side => <g key={side}>
-        <ellipse cx={side * 10} cy="0" rx="3.1" ry="4.3" />
-        <circle cx={side * 10 - 1} cy="-1.7" r="1.25" fill="white" />
+        <g className="char-blink">
+          <ellipse cx={side * 10} cy="0" rx="3.1" ry="4.3" />
+          <circle cx={side * 10 - 1} cy="-1.7" r="1.25" fill="white" />
+        </g>
         <ellipse cx={side * 15} cy="5" rx="4" ry="2.3" fill="#ff827f" />
       </g>)}
       <path d="M-4 4 Q0 10 4 4" stroke="#243150" strokeLinecap="round" strokeWidth="2.2" fill="none" />

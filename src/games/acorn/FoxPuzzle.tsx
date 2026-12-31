@@ -1,6 +1,6 @@
 import { asset } from '../../assets'
 import { useState } from 'react'
-import { Art, Done, useStageHint, type GameProps } from '../../kit'
+import { Art, Done, playScale, sfx, useStageHint, type GameProps } from '../../kit'
 import { HintHand, Sticker, range, shuffle } from './common'
 
 const weather = [
@@ -44,9 +44,12 @@ export function FoxPuzzle({ round, win }: GameProps) {
   const gridTemplateColumns = 'repeat(' + columns + ', 1fr)'
   function tryPiece(id: number) {
     if (id !== picked) {
+      sfx('boing', { vol: 0.5, pitch: 0.88 })
       setPeek({ id, turn: peek.turn + 1 })
       return
     }
+    playScale(placed.length, 'marimba')
+    sfx('pop', { vol: 0.7 })
     const next = [...placed, id]
     place(next)
     setPeek({ id: -1, turn: 0 })
